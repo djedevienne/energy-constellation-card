@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.0.1
+ * Documentation: README.md · Version: 1.1.0
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -19,7 +19,8 @@
  *       children:
  *         - { name: Oven, entity: sensor.oven_power }
  * Node keys: name, entity, entities, type (power|group|switch|climate|temperature|percent|text), icon, color,
- *            threshold, max, power (temperature), label (percent), value (text), note, children.
+ *            threshold, max, power (temperature), label (percent), value (text), note, children,
+ *            watts (switch/climate: estimated W while it is on, added to its circuit).
  * Card keys: title, height, language (fr|en), editable (false hides the pencil), link, link_icon, link_title.
  * (Code comments are in French: the card was born in a French home.)
  */
@@ -92,7 +93,9 @@ const EC_EN = {
   'Carte introuvable (tableau de bord en mode YAML ?) : copiez le YAML et collez-le dans la carte.': 'Card not found (YAML-mode dashboard?): copy the YAML and paste it into the card.',
   'Constellation enregistrée': 'Constellation saved', 'Enregistrement impossible : ': 'Could not save: ',
   'Config YAML copiée dans le presse-papiers': 'YAML config copied to the clipboard', 'Copie impossible dans ce navigateur': 'Copying is not possible in this browser',
-  'Déplacer sous « {a} »': 'Move under “{a}”'
+  'Déplacer sous « {a} »': 'Move under “{a}”',
+  ' · estimé': ' · estimated', 'Puissance quand il est allumé (W)': 'Power when on (W)', 'ex. 750': 'e.g. 750',
+  'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. The device then counts as an estimated measurement: it lights up, grows and adds to its circuit.'
 };
 function ecT(s, v) {
   let r = ecLang === 'en' && EC_EN[s] !== undefined ? EC_EN[s] : s;
@@ -125,6 +128,14 @@ function ecLire(hass, e) {
   return { v: u === 'kW' ? v * 1000 : (u === 'MW' ? v * 1e6 : v), s };
 }
 
+// « allumé » pour une puissance estimée : on/off des interrupteurs et détecteurs, chauffe/froid des thermostats
+function ecAllume(hass, e, k) {
+  const s = hass.states[e];
+  if (!s || s.state === 'unavailable' || s.state === 'unknown' || s.state === 'off') return false;
+  if (k === 'clim') { const act = s.attributes.hvac_action; return act ? !['idle', 'off'].includes(act) : true; }
+  return s.state === 'on';
+}
+
 function ecEvaluer(hass, nd) {
   const r = nd.e ? ecLire(hass, nd.e) : null;
   const down = (x) => ({ v: x.txt, s: 'down' });
@@ -151,15 +162,18 @@ function ecEvaluer(hass, nd) {
     }
     case 'sum': {
       const xs = (nd.es || []).map((e) => ecLire(hass, e)).filter((x) => !x.down);
-      if (!xs.length) return (nd.es || []).length ? { v: ecT('indisponible'), s: 'down' } : { v: '—', s: 'idle' };
-      const t = Math.max(0, xs.reduce((a, x) => a + x.v, 0));
+      // appareils à puissance estimée (watts:) : comptés quand ils sont allumés
+      const vs = (nd.vs || []).filter((x) => hass.states[x.e]);
+      if (!xs.length && !vs.length) return (nd.es || []).length ? { v: ecT('indisponible'), s: 'down' } : { v: '—', s: 'idle' };
+      const t = Math.max(0, xs.reduce((a, x) => a + x.v, 0) + vs.reduce((a, x) => a + (ecAllume(hass, x.e, x.k) ? x.w : 0), 0));
       return { v: ecFW(t), s: t > 5 ? 'live' : 'idle', w: t };
     }
     case 'rad': return r.down ? down(r) : { v: (r.v > (nd.on || 5) ? ecFW(r.v) : ecT('arrêt')) + ' · max ' + ecFW(nd.max), s: r.v > (nd.on || 5) ? 'live' : 'idle', w: r.v };
     case 'sw': {
       const s = hass.states[nd.e];
       if (!s || s.state === 'unavailable') return { v: ecT('indisponible'), s: 'down' };
-      return s.state === 'on' ? { v: ecT('en marche'), s: 'live' } : { v: ecT('arrêt'), s: 'idle' };
+      if (s.state !== 'on') return { v: ecT('arrêt'), s: 'idle' };
+      return nd.watts ? { v: ecFW(nd.watts) + ecT(' · estimé'), s: 'live', w: nd.watts } : { v: ecT('en marche'), s: 'live' };
     }
     case 'temp': {
       if (r.down) return down(r);
@@ -173,7 +187,9 @@ function ecEvaluer(hass, nd) {
       if (s.state === 'off') return { v: ecT('arrêt'), s: 'idle' };
       const a = s.attributes, act = a.hvac_action ? EC_ACT[a.hvac_action] : null;
       const cons = a.temperature != null ? ' · ' + ecFN(Number(a.temperature)) + ' °C' : '';
-      return { v: ecT(act || EC_CLIM[s.state] || s.state) + cons, s: a.hvac_action === 'idle' ? 'idle' : 'live' };
+      const marche = ecAllume(hass, nd.e, 'clim');
+      if (nd.watts && marche) return { v: ecFW(nd.watts) + ecT(' · estimé') + ' · ' + ecT(act || EC_CLIM[s.state] || s.state), s: 'live', w: nd.watts };
+      return { v: ecT(act || EC_CLIM[s.state] || s.state) + cons, s: marche ? 'live' : 'idle' };
     }
     case 'txt': return { v: nd.v || '', s: 'idle' };
     default: {
@@ -246,7 +262,7 @@ const ecSansAccent = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,
 // filtres de la recherche d'entités, selon ce qu'on attend
 const EC_FILTRES = {
   power: (s) => ['W', 'kW'].includes(s.attributes.unit_of_measurement) || s.attributes.device_class === 'power',
-  switch: (s) => /^(switch|input_boolean|light|fan)\./.test(s.entity_id),
+  switch: (s) => /^(switch|input_boolean|light|fan|binary_sensor)\./.test(s.entity_id),
   climate: (s) => /^(climate|water_heater)\./.test(s.entity_id),
   temperature: (s) => s.attributes.device_class === 'temperature' || s.attributes.unit_of_measurement === '°C',
   percent: (s) => s.attributes.unit_of_measurement === '%'
@@ -258,13 +274,16 @@ function ceModele(cfg, hass, edit) {
   const plat = (e) => { const x = hass.entities && hass.entities[e]; const p = x && x.platform; if (p && !EC_PROTO[p]) EC_PROTO[p] = [p, '#A3AEB8']; return p || 'calc'; };
   const icone = (e, k) => { const s = e && hass.states[e]; return (s && s.attributes.icon) || EC_ICO[k] || 'mdi:flash'; };
   const mesures = (n) => n.kids.flatMap((c) => (c.k === 'sum' ? c.es : c.e && (c.k === 'w' || c.k === 'rad') ? [c.e] : []));
+  // puissances estimées (watts:) des interrupteurs / thermostats, ajoutées aux sommes des groupes
+  const estimees = (n) => n.kids.flatMap((c) => (c.k === 'sum' ? c.vs || [] : c.e && c.watts && (c.k === 'sw' || c.k === 'clim') ? [{ e: c.e, w: c.watts, k: c.k }] : []));
   const build = (d, par, dep, hue, list) => {
     let k = EC_TYPES[d.type || 'power'] || 'w';
     if (k === 'w' && d.max) k = 'rad';
     const n = { name: String(d.name), e: d.entity, k, note: d.note, on: d.threshold, max: d.max, lw: d.power, label: d.label, v: d.value, pw0: 0, par, dep, hue, d, list };
+    if (Number(d.watts) > 0) n.watts = Number(d.watts);
     n.kids = (d.children || []).map((c) => build(c, n, dep + 1, hue, d.children));
     if (d.entities) { n.k = 'sum'; n.es = [].concat(d.entities); n.e = undefined; }
-    else if (!d.entity && k === 'w') { n.k = 'sum'; n.es = mesures(n); }
+    else if (!d.entity && k === 'w') { n.k = 'sum'; n.es = mesures(n); n.vs = estimees(n); }
     n.p = n.k === 'sum' ? 'calc' : plat(n.e);
     n.icon = d.icon || icone(n.e, n.k);
     n.kind = dep === 1 || n.kids.length ? 'hub' : 'leaf';
@@ -273,7 +292,7 @@ function ceModele(cfg, hass, edit) {
   const h = cfg.home || {};
   const centre = { name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h };
   centre.kids = (cfg.nodes || []).map((d, i) => build(d, centre, 1, /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : CE_PALETTE[i % CE_PALETTE.length], cfg.nodes));
-  if (h.entity) { centre.e = h.entity; centre.k = 'w'; centre.p = plat(h.entity); } else { centre.k = 'sum'; centre.es = mesures(centre); centre.p = 'calc'; }
+  if (h.entity) { centre.e = h.entity; centre.k = 'w'; centre.p = plat(h.entity); } else { centre.k = 'sum'; centre.es = mesures(centre); centre.vs = estimees(centre); centre.p = 'calc'; }
   const src = [], S = cfg.sources || {};
   const mk = (slot, nom, ico, k, hue, deg) => {
     const d = S[slot], base = { pw0: 0, par: null, dep: 0, hue, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
@@ -1470,6 +1489,10 @@ class EnergyConstellationCard extends HTMLElement {
         const lib = { power: 'Capteur de puissance (W)', switch: 'Interrupteur', climate: 'Climatisation / thermostat', temperature: 'Capteur de température', percent: 'Capteur en %' }[typ];
         plus(champ(lib, this._edEntite(get, 'entity', typ, nommer)));
       }
+      if (typ === 'switch' || typ === 'climate') {
+        plus(texte('watts', 'Puissance quand il est allumé (W)', 'ex. 750', { num: true,
+          aide: 'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.' }));
+      }
       if (typ === 'power') {
         const r = plus(ceEl('div', 'row2'));
         r.append(texte('threshold', 'En marche au-delà de (W)', '5', { num: true }), texte('max', 'Puissance max (W)', '', { num: true }));
@@ -1623,7 +1646,7 @@ class EnergyConstellationCard extends HTMLElement {
     const pr = S.PROTO[n.p] || S.PROTO.modbus;
     d.querySelector('.stat small').textContent = ecT('Mesure : ') + ecT(pr[0]);
     d.querySelector('.hist').hidden = !(n.e || n.es);
-    const puissance = ['w', 'sum', 'rad', 'prod', 'net'].includes(n.k);
+    const puissance = ['w', 'sum', 'rad', 'prod', 'net'].includes(n.k) || !!n.watts;
     d.querySelector('.big small').textContent = ecT(n.k === 'batt' ? 'Batterie' : n.k === 'temp' ? 'Température' : n.k === 'clim' ? 'État' : puissance ? 'Puissance en direct' : 'État');
     const v = d.querySelector('.big .v');
     v.textContent = n.kind === 'source' || !puissance ? (r.v || '—') : (n.w > 0 ? S.fW(n.w) : (r.s === 'down' ? '—' : '0 W'));
@@ -1700,4 +1723,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.0.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.1.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

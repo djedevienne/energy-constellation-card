@@ -132,13 +132,30 @@ Les autres types d'appareils, dans **Type** :
 |---|---|---|
 | Mesure en watts | tout ce qui mesure une puissance | au-delà de 5 W (réglable avec **En marche au-delà de**) |
 | Groupe | un ensemble d'appareils sans compteur propre | ses enfants consomment |
-| Interrupteur | un relais ou une prise sans mesure | l'interrupteur est allumé |
+| Interrupteur | un relais, une prise, une lampe ou un détecteur sans mesure (avec puissance estimée en option) | il est allumé |
 | Climatisation / thermostat | une clim, une unité de PAC | elle chauffe, refroidit ou déshumidifie |
 | Température | un ballon d'eau chaude, un radiateur | le capteur de puissance associé dépasse 5 W |
 | Pourcentage | un routeur solaire, une vitesse de pompe | au-delà de 0 % |
 | Texte fixe | une note sur la carte | jamais |
 
 **Puissance max (W)** affiche la puissance nominale à côté de la valeur (*« 1,2 kW · max 2 kW »*), pratique pour les radiateurs.
+
+#### Pas une prise connectée par appareil ? Donnez-lui une puissance estimée
+
+Pas besoin d'un compteur partout. Si un appareil est piloté par un **interrupteur, un relais ou un thermostat** et que vous savez ce qu'il consomme, choisissez le type **Interrupteur** ou **Climatisation / thermostat**, l'entité, et remplissez **Puissance quand il est allumé (W)** — par exemple `750` pour une pompe de piscine.
+
+Tant qu'il est allumé, l'orbe se comporte exactement comme une vraie mesure : elle s'allume, grossit, affiche *« 750 W · estimé »*, et **sa puissance s'ajoute à son circuit** et aux pourcentages. Idéal pour les radiateurs sur relais, pompes, chaudières, clims, ou tout appareil dont on connaît la puissance sur l'étiquette.
+
+```yaml
+- name: Pompe piscine
+  type: switch            # marche aussi avec light., fan., input_boolean., binary_sensor.
+  entity: switch.pompe_piscine
+  watts: 750
+- name: Clim chambre
+  type: climate           # comptée quand elle chauffe, refroidit ou déshumidifie
+  entity: climate.chambre
+  watts: 900
+```
 
 ### Étape 6 — Réorganiser
 
@@ -202,6 +219,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `color` | Premier niveau seulement : couleur de la branche, ex. `'#FF7C9E'` |
 | `threshold` | W au-delà desquels l'appareil est « en marche » (5 par défaut) |
 | `max` | Puissance nominale en W, affichée à côté de la valeur |
+| `watts` | Types `switch` / `climate` : puissance estimée en W quand il est allumé — comptée comme une mesure |
 | `power` | Type `temperature` : capteur de puissance qui indique la chauffe |
 | `label` | Type `percent` : mot affiché avant la valeur |
 | `value` | Type `text` : le texte |
@@ -212,7 +230,7 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 
 ## 7. Comment les valeurs sont calculées
 
-- **Groupe** (sans entité) : la somme de ses enfants qui mesurent une puissance — et, pour un enfant qui est lui-même un groupe, de ses propres enfants. Interrupteurs, thermostats et températures sont affichés mais pas additionnés.
+- **Groupe** (sans entité) : la somme de ses enfants qui mesurent une puissance — et, pour un enfant qui est lui-même un groupe, de ses propres enfants. Interrupteurs et thermostats ne comptent que s'ils ont une puissance estimée (`watts`) ; les températures sont affichées mais pas additionnées.
 - Les **pourcentages** (*« 36 % »*) sont des parts de la valeur du centre.
 - **Couleur des valeurs** : vert sous 100 W, jaune jusqu'à 500 W, orange jusqu'à 1,5 kW, rouge au-delà.
 - **Taille et éclat des orbes** suivent la puissance, jusqu'à 6 kW.

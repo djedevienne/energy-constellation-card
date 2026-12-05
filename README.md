@@ -132,13 +132,30 @@ Other device types are available in **Type**:
 |---|---|---|
 | Power sensor (W) | anything that measures power | above 5 W (change it with **On above**) |
 | Group | a set of devices without its own meter | its children draw power |
-| Switch | a relay or plug without measurement | the switch is on |
+| Switch | a relay, plug, light or sensor without measurement (optionally with an estimated power) | it is on |
 | Climate / thermostat | an air conditioner, a heat pump unit | it heats, cools or dries |
 | Temperature | a water heater tank, a radiator | the linked power sensor is above 5 W |
 | Percentage | a power diverter, a pump speed | above 0 % |
 | Fixed text | a note on the map | never |
 
 **Max power (W)** displays the rated power next to the value (*"1.2 kW · max 2 kW"*), handy for heaters.
+
+#### No smart plug on every device? Give it an estimated power
+
+You don't need a meter everywhere. If something is driven by a **switch, relay or thermostat** and you know what it draws, set the type to **Switch** or **Climate / thermostat**, pick the entity, and fill in **Power when on (W)** — say `750` for a pool pump.
+
+While it is on, the orb behaves exactly like a measured one: it lights up, grows, shows *"750 W · estimated"*, and **its power is added to its circuit** and to the percentages. Perfect for electric heaters on relays, pumps, boilers, air conditioners or anything whose consumption you know from its label.
+
+```yaml
+- name: Pool pump
+  type: switch            # also works with light., fan., input_boolean., binary_sensor.
+  entity: switch.pool_pump
+  watts: 750
+- name: Bedroom AC
+  type: climate           # counts while it heats, cools or dries
+  entity: climate.bedroom
+  watts: 900
+```
 
 ### Step 6 — Rearrange
 
@@ -202,6 +219,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `color` | First level only: colour of the branch, e.g. `'#FF7C9E'` |
 | `threshold` | W above which the device counts as "on" (default 5) |
 | `max` | Rated power in W, shown next to the value |
+| `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
 | `power` | `temperature` type: power sensor telling that it is heating |
 | `label` | `percent` type: word shown before the value |
 | `value` | `text` type: the text |
@@ -212,7 +230,7 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 
 ## 7. How the values are calculated
 
-- **Group** (no entity): the sum of its children that measure power — and, for a child that is itself a group, of its own children. Switches, thermostats and temperatures are shown but not added up.
+- **Group** (no entity): the sum of its children that measure power — and, for a child that is itself a group, of its own children. Switches and thermostats count only if they have an estimated power (`watts`); temperatures are shown but not added up.
 - **Percentages** (*"36 %"*) are shares of the centre's value.
 - **Colours of the values**: green below 100 W, yellow up to 500 W, orange up to 1.5 kW, red above.
 - **Orb size and glow** follow the power, up to 6 kW.

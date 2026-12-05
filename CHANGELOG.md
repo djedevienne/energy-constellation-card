@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- **Estimated power**: `watts:` on a switch or climate node (field *Power when on* in the editor). While it is on, the orb counts as a measurement and is added to its circuit — no smart plug needed.
+- The *Switch* type also accepts `binary_sensor.` entities.
+
 ## 1.0.1
 
 - The confirmation message (saved, moved, deleted…) no longer covers the bottom bar.

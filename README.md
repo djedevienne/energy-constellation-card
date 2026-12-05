@@ -1,3 +1,5 @@
+<p align="center"><img src="images/icon.png" width="128" alt="Energy Constellation"></p>
+
 # Energy Constellation
 
 **La consommation de votre maison en constellation vivante.**

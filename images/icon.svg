@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="fond" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#23443f"/><stop offset=".45" stop-color="#132a29"/><stop offset="1" stop-color="#060b0c"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#E9C27A" stop-opacity=".55"/><stop offset="1" stop-color="#E9C27A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="soleil" cx="36%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#FFF6E2"/><stop offset=".4" stop-color="#E9C27A"/><stop offset=".85" stop-color="#8A6A2E"/><stop offset="1" stop-color="#4A3814"/>
+    </radialGradient>
+    <radialGradient id="o1" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFE7F0"/><stop offset=".45" stop-color="#FF7C9E"/><stop offset="1" stop-color="#6B2236"/></radialGradient>
+    <radialGradient id="o2" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#EDE6FF"/><stop offset=".45" stop-color="#A88BFF"/><stop offset="1" stop-color="#3B2B70"/></radialGradient>
+    <radialGradient id="o3" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#E6F7FF"/><stop offset=".45" stop-color="#7DB0FF"/><stop offset="1" stop-color="#20406E"/></radialGradient>
+    <radialGradient id="o4" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFF3D6"/><stop offset=".45" stop-color="#FFB04A"/><stop offset="1" stop-color="#6E4210"/></radialGradient>
+    <radialGradient id="o5" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#E2FFF4"/><stop offset=".45" stop-color="#5EE6B5"/><stop offset="1" stop-color="#145E45"/></radialGradient>
+    <filter id="flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fond)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#E9C27A" stroke-opacity=".35" stroke-width="3"/>
+  <!-- orbites -->
+  <ellipse cx="256" cy="262" rx="190" ry="118" fill="none" stroke="#8FE0CF" stroke-opacity=".18" stroke-width="2" stroke-dasharray="3 10"/>
+  <ellipse cx="256" cy="262" rx="120" ry="76" fill="none" stroke="#8FE0CF" stroke-opacity=".14" stroke-width="2" stroke-dasharray="3 10"/>
+  <!-- faisceaux -->
+  <g stroke-linecap="round">
+    <line x1="256" y1="262" x2="256" y2="92" stroke="#7DB0FF" stroke-width="7" stroke-opacity=".55"/>
+    <line x1="256" y1="262" x2="112" y2="150" stroke="#FFB04A" stroke-width="9" stroke-opacity=".55"/>
+    <line x1="256" y1="262" x2="402" y2="150" stroke="#5EE6B5" stroke-width="5" stroke-opacity=".5"/>
+    <line x1="256" y1="262" x2="138" y2="372" stroke="#FF7C9E" stroke-width="6" stroke-opacity=".55"/>
+    <line x1="256" y1="262" x2="384" y2="364" stroke="#A88BFF" stroke-width="8" stroke-opacity=".55"/>
+    <line x1="384" y1="364" x2="446" y2="300" stroke="#A88BFF" stroke-width="3" stroke-opacity=".6" stroke-dasharray="2 8"/>
+    <line x1="384" y1="364" x2="420" y2="436" stroke="#A88BFF" stroke-width="3" stroke-opacity=".6" stroke-dasharray="2 8"/>
+    <line x1="138" y1="372" x2="74" y2="420" stroke="#FF7C9E" stroke-width="3" stroke-opacity=".6" stroke-dasharray="2 8"/>
+  </g>
+  <!-- étoiles -->
+  <g fill="#CFF5EA"><circle cx="70" cy="80" r="2.4" opacity=".7"/><circle cx="444" cy="70" r="2" opacity=".6"/><circle cx="470" cy="210" r="1.8" opacity=".5"/><circle cx="46" cy="260" r="2" opacity=".5"/><circle cx="196" cy="462" r="2.2" opacity=".55"/><circle cx="330" cy="58" r="1.6" opacity=".5"/></g>
+  <!-- orbes -->
+  <circle cx="256" cy="262" r="118" fill="url(#halo)"/>
+  <circle cx="256" cy="92" r="24" fill="url(#o3)"/><circle cx="256" cy="92" r="34" fill="#7DB0FF" opacity=".25" filter="url(#flou)"/>
+  <circle cx="112" cy="150" r="27" fill="url(#o4)"/><circle cx="112" cy="150" r="38" fill="#FFB04A" opacity=".25" filter="url(#flou)"/>
+  <circle cx="402" cy="150" r="22" fill="url(#o5)"/>
+  <circle cx="138" cy="372" r="25" fill="url(#o1)"/><circle cx="138" cy="372" r="36" fill="#FF7C9E" opacity=".22" filter="url(#flou)"/>
+  <circle cx="384" cy="364" r="31" fill="url(#o2)"/><circle cx="384" cy="364" r="44" fill="#A88BFF" opacity=".22" filter="url(#flou)"/>
+  <circle cx="446" cy="300" r="9" fill="url(#o2)"/><circle cx="420" cy="436" r="8" fill="url(#o2)"/><circle cx="74" cy="420" r="9" fill="url(#o1)"/>
+  <circle cx="256" cy="262" r="62" fill="url(#soleil)"/>
+  <circle cx="256" cy="262" r="62" fill="none" stroke="#FFF3D6" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="256" cy="262" r="84" fill="none" stroke="#E9C27A" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9"/>
+  <ellipse cx="234" cy="238" rx="20" ry="13" fill="#fff" opacity=".45"/>
+  <!-- éclair -->
+  <path d="M266 222 L236 268 L256 268 L246 304 L278 254 L258 254 Z" fill="#3B2A0C" opacity=".75"/>
+</svg>

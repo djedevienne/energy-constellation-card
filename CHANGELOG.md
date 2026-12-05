@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The confirmation message (saved, moved, deleted…) no longer covers the bottom bar.
+
 ## 1.0.0
 
 First public release.

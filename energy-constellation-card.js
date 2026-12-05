@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.0.0
+ * Documentation: README.md · Version: 1.0.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -463,7 +463,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .ebar .btn.ok:hover{background:#f3d79c}
 .ebar .btn[disabled]{opacity:.45;cursor:default}
 .wrap.edit .kpi,.wrap.edit .hint{opacity:0;pointer-events:none}
-.toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;padding:9px 16px;border-radius:11px;font-size:12.5px;background:rgba(10,22,23,.92);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:opacity .3s}
+.toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:9;padding:9px 16px;border-radius:11px;font-size:12.5px;background:rgba(10,22,23,.92);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:opacity .3s}
 .toast.err2{border-color:#E2626B;color:#ffc9cc}
 .toast.off{opacity:0;pointer-events:none}
 .ed{gap:12px}
@@ -1700,4 +1700,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.0.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.0.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

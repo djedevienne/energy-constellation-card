@@ -71,6 +71,10 @@ Vous avez une constellation de départ avec un seul circuit. Quittez le mode éd
 
 ## 4. Tutoriel : construire sa constellation avec l'éditeur
 
+![L'éditeur visuel en action](images/editor.gif)
+
+*Ajouter un appareil, choisir son capteur, glisser une branche sur un autre circuit, enregistrer — sans YAML.*
+
 ### Étape 1 — Passer en mode édition
 
 Cliquez sur le **✏️ crayon** en haut de la carte. Un cadre doré et une barre d'édition apparaissent.

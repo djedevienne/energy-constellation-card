@@ -71,6 +71,10 @@ You now have a starter constellation with a single circuit. Leave the dashboard 
 
 ## 4. Tutorial: build your constellation with the editor
 
+![The visual editor in action](images/editor.gif)
+
+*Add a device, pick its sensor, drag a branch to another circuit, save — no YAML.*
+
 ### Step 1 — Enter edit mode
 
 Click the **✏️ pencil** at the top of the card. A gold frame and an editing bar appear.

@@ -1,0 +1,18 @@
+# The smallest useful constellation: one sensor for the whole home and two circuits.
+# Put the card in a "Panel" view so it fills the page.
+type: custom:energy-constellation-card
+home:
+  entity: sensor.home_power
+sources:
+  grid:
+    entity: sensor.grid_power
+nodes:
+  - name: Kitchen
+    entity: sensor.kitchen_power
+    children:
+      - name: Oven
+        entity: sensor.oven_power
+      - name: Fridge
+        entity: sensor.fridge_power
+  - name: Office
+    entity: sensor.office_power

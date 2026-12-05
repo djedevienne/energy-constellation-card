@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+First public release.
+
+- Animated constellation: home in the centre, grid / solar / battery as sources, circuits and devices as orbs.
+- Zoom on any orb: circuits as glass cards, devices in a fan, detail panel with a 6-hour history.
+- Visual editor inside the card: add, move (drag and drop), reorder, delete, set sensors and icons, then save to the dashboard.
+- Node types: power, group (sum of children), switch, climate, temperature, percent, text.
+- English and French, following the Home Assistant language (`language:` to force it).

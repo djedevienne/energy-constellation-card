@@ -1,0 +1,70 @@
+# The demo home shown in the screenshots: every source, every node type, groups and nested circuits.
+type: custom:energy-constellation-card
+title: Energy constellation
+home:
+  name: Home
+  entity: sensor.home_power          # optional: without it, the home is the sum of the circuits below
+sources:
+  grid:
+    entity: sensor.grid_power        # positive = import, negative = export (add "invert: true" if yours is the other way round)
+  solar:
+    entity: sensor.solar_power
+  battery:
+    entity: sensor.battery_soc       # state of charge, in %
+    power: sensor.battery_power      # positive = discharging to the home, negative = charging
+nodes:
+  - name: Lighting
+    icon: mdi:lightbulb-group
+    color: '#F3D36B'
+    entity: sensor.lighting_power
+  - name: Water heater
+    icon: mdi:water-boiler
+    color: '#4FD6E6'
+    entity: sensor.water_heater_power
+    children:
+      - name: Tank
+        type: temperature
+        entity: sensor.water_heater_temperature
+        power: sensor.water_heater_power    # the orb lights up while this sensor is above 5 W
+  - name: Heating                   # no entity: a group, worth the sum of its measured children
+    icon: mdi:fire
+    color: '#FF7C9E'
+    children:
+      - name: Heat pump
+        entity: sensor.heat_pump_power
+        threshold: 100              # "on" above 100 W (default 5 W)
+        children:
+          - { name: Living room, type: climate, entity: climate.living_room }
+          - { name: Bedroom, type: climate, entity: climate.bedroom }
+      - name: Bathroom heater
+        entity: sensor.bathroom_heater_power
+        max: 2000                   # rated power, shown next to the value
+  - name: Sockets
+    icon: mdi:power-socket-eu
+    color: '#A88BFF'
+    children:
+      - name: Kitchen
+        entity: sensor.kitchen_power
+        children:
+          - { name: Oven, entity: sensor.oven_power }
+          - { name: Dishwasher, entity: sensor.dishwasher_power }
+          - { name: Fridge, entity: sensor.fridge_power }
+          - { name: Kettle, entity: sensor.kettle_power }
+          - { name: Coffee machine, entity: sensor.coffee_machine_power }
+      - name: Laundry
+        children:
+          - { name: Washing machine, entity: sensor.washing_machine_power }
+          - { name: Dryer, entity: sensor.dryer_power }
+      - name: Office
+        entity: sensor.office_power
+        children:
+          - { name: Desktop PC, entity: sensor.desktop_power }
+          - { name: Monitors, entity: sensor.monitors_power }
+          - { name: Printer, entity: sensor.printer_power }
+  - name: Garage
+    icon: mdi:garage
+    color: '#7FE0B0'
+    children:
+      - { name: EV charger, entity: sensor.ev_charger_power }
+      - { name: Freezer, entity: sensor.freezer_power }
+      - { name: Network rack, entity: sensor.network_rack_power }

@@ -1,0 +1,25 @@
+name: Release
+
+# Push a tag such as v1.0.0: a GitHub release is created with the card attached,
+# which is what HACS / the Marketplace downloads.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version in the file matches the tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "Version: $v" energy-constellation-card.js || { echo "Version $v not found in the file header"; exit 1; }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: energy-constellation-card.js
+          generate_release_notes: true

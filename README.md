@@ -3,9 +3,9 @@
 **Your home's power consumption as a living constellation.**
 The home glows in the centre, the grid, solar panels and battery feed it with beams of light, and every circuit and device orbits around it — bigger, brighter and faster when it draws more power. Click any orb to zoom in.
 
-![The constellation](images/constellation.png)
+**🇬🇧 English** · [🇫🇷 Français — tutoriel complet en français](README.fr.md)
 
-*[Version française](README.fr.md)*
+![The constellation](images/constellation.png)
 
 - **Live**: orbs grow and glow with the power they draw, particles flow from the sources to the home and on to each device.
 - **Zoom**: click an orb and its circuits turn into glass cards, their devices fan out, and a detail panel shows the last 6 hours.

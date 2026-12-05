@@ -3,9 +3,9 @@
 **La consommation de votre maison en constellation vivante.**
 La maison brille au centre, le réseau, les panneaux solaires et la batterie l'alimentent en faisceaux de lumière, et chaque circuit, chaque appareil gravite autour : plus gros, plus lumineux et plus rapide quand il consomme davantage. Cliquez sur une orbe pour zoomer dessus.
 
-![La constellation](images/constellation-fr.png)
+**🇫🇷 Français** · [🇬🇧 English](README.md)
 
-*[English version](README.md)*
+![La constellation](images/constellation-fr.png)
 
 - **En direct** : les orbes grossissent et s'illuminent avec la puissance, des particules circulent des sources vers la maison puis vers chaque appareil.
 - **Zoom** : un clic sur une orbe, et ses circuits deviennent des cartes en verre, leurs appareils se déploient en éventail, un panneau montre les 6 dernières heures.
@@ -92,6 +92,8 @@ Cliquez dessus pour les régler :
 Si votre capteur compte dans l'autre sens, cochez **Inverser le signe**.
 Pas de solaire ou de batterie ? Laissez-les vides : ils ne s'afficheront pas.
 
+![Réglage d'une source](images/source-fr.png)
+
 ### Étape 3 — Régler le centre
 
 Cliquez sur la grande orbe dorée au milieu. Donnez un nom à votre maison, et si vous l'avez, un capteur de **consommation totale**.
@@ -111,6 +113,8 @@ Chaque circuit a sa couleur, que toute sa branche reprend. Changez-la avec **Cou
 ### Étape 5 — Ajouter les appareils
 
 Sélectionnez un circuit, cliquez sur son **+ doré** (ou **Ajouter un appareil dessous** dans le panneau). Une nouvelle orbe apparaît, et le panneau s'ouvre avec la recherche de capteur prête :
+
+![Ajout d'un appareil](images/add-device-fr.png)
 
 - Tapez quelques lettres du nom ou de l'identifiant : la liste ne montre que les capteurs en W ou kW, avec leur valeur actuelle.
 - Quand vous en choisissez un, l'appareil prend son nom automatiquement (vous pouvez le changer).
@@ -138,7 +142,7 @@ Les autres types d'appareils, dans **Type** :
 - **Réordonner** entre frères et sœurs : **Avant** / **Après** dans le panneau.
 - **Supprimer** : **Supprimer**, puis confirmer. Le panneau indique combien d'appareils partent avec.
 
-![Déplacer un appareil](images/move.png)
+![Déplacer un appareil](images/move-fr.png)
 
 ### Étape 7 — Enregistrer
 
@@ -154,7 +158,7 @@ Cliquez sur **Enregistrer**. La carte se réécrit dans votre tableau de bord et
 - **Revenir** : le fil d'Ariane en haut à gauche, ou la touche **Échap**.
 - La barre du bas montre toujours la maison, le réseau, le solaire et la batterie d'un coup d'œil.
 
-![Zoom sur un circuit](images/focus.png)
+![Zoom sur un circuit](images/focus-fr.png)
 
 ## 6. Référence de la configuration
 

@@ -1,0 +1,278 @@
+# Energy Constellation
+
+**Your home's power consumption as a living constellation.**
+The home glows in the centre, the grid, solar panels and battery feed it with beams of light, and every circuit and device orbits around it — bigger, brighter and faster when it draws more power. Click any orb to zoom in.
+
+[🇫🇷 Français](README.md) · **🇬🇧 English**
+
+![The constellation](images/constellation.gif)
+
+- **Live**: orbs grow and glow with the power they draw, particles flow from the sources to the home and on to each device.
+- **Zoom**: click an orb and its circuits turn into glass cards, their devices fan out, and a detail panel shows the last 6 hours.
+- **Built-in visual editor**: build your whole constellation without writing YAML — add, move, reorder and set up orbs right on the canvas.
+- **Any sensor**: anything in W or kW, plus switches, thermostats, temperatures and percentages.
+- **No dependencies**, a single file, English and French.
+
+---
+
+## Contents
+
+1. [Requirements](#1-requirements)
+2. [Installation](#2-installation)
+3. [Add the card to a dashboard](#3-add-the-card-to-a-dashboard)
+4. [Tutorial: build your constellation with the editor](#4-tutorial-build-your-constellation-with-the-editor)
+5. [Using the constellation](#5-using-the-constellation)
+6. [Configuration reference](#6-configuration-reference)
+7. [How the values are calculated](#7-how-the-values-are-calculated)
+8. [Troubleshooting](#8-troubleshooting)
+
+---
+
+## 1. Requirements
+
+- Home Assistant 2024.1 or newer.
+- **Power sensors**, in W or kW: smart plugs, energy meters (Shelly EM, Refoss, IoTaWatt…), solar inverter, battery. The more you have, the richer the constellation — but two or three are enough to start.
+- An administrator account to use the visual editor (other users only see the constellation).
+
+## 2. Installation
+
+### Option A — Marketplace / HACS (recommended)
+
+1. Open the **Marketplace** (HACS on older versions of Home Assistant).
+2. Search for **Energy Constellation** and install it.
+   *Not listed yet?* Open the **⋮** menu → **Custom repositories**, paste `https://github.com/djedevienne/energy-constellation-card`, choose the **Dashboard** (plugin) category, then install.
+3. Reload your browser (**Ctrl + F5**, or clear the cache of the companion app).
+
+The resource is added for you.
+
+### Option B — Manual
+
+1. Download `energy-constellation-card.js` from the [latest release](https://github.com/djedevienne/energy-constellation-card/releases/latest).
+2. Copy it to `/config/www/energy-constellation/energy-constellation-card.js` (create the folder).
+3. **Settings → Dashboards → ⋮ → Resources → Add resource**:
+   - URL: `/local/energy-constellation/energy-constellation-card.js?v=1`
+   - Type: **JavaScript module**
+4. Reload your browser (**Ctrl + F5**).
+
+> When you update the file by hand, change `?v=1` to `?v=2`, and so on, otherwise browsers keep the old version.
+
+## 3. Add the card to a dashboard
+
+The constellation needs room: give it **a whole view**.
+
+1. Open a dashboard → **✏️ Edit** → **+ Add view**.
+2. Pick the **Panel (single card)** view type, give it a name and an icon (`mdi:creation` suits it well), save.
+3. In this view, **+ Add card** → search for **Energy Constellation** → **Save**.
+
+You now have a starter constellation with a single circuit. Leave the dashboard edit mode (**Done**) — the rest happens in the card itself.
+
+> In a *Sections* view, give the card the full width and a height, for example `height: 80vh`.
+> On a wall tablet in kiosk mode, use `height: 100vh` (or `calc(100vh - 76px)` if something sits above the card).
+
+## 4. Tutorial: build your constellation with the editor
+
+![The visual editor in action](images/editor.gif)
+
+*Add a device, pick its sensor, drag a branch to another circuit, save — no YAML.*
+
+### Step 1 — Enter edit mode
+
+Click the **✏️ pencil** at the top of the card. A gold frame and an editing bar appear.
+Everything you do now happens on a copy: nothing changes until you click **Save**, and **Cancel** throws everything away.
+
+![Edit mode](images/edit.png)
+
+### Step 2 — Connect the sources
+
+The grid, solar and battery are the three orbs at the top. In edit mode, the missing ones are drawn as dotted ghosts.
+Click one to set it up:
+
+| Source | Sensor to choose | Sign convention |
+|---|---|---|
+| **Grid** | grid power, in W | positive = import, negative = export |
+| **Solar** | solar production, in W | always positive |
+| **Battery** | state of charge, in % — plus the battery power, in W | power: positive = discharging to the home, negative = charging |
+
+If your sensor counts the other way round, tick **Invert the sign**.
+You don't have solar or a battery? Just leave them empty: they will not be shown.
+
+![Setting up a source](images/source.png)
+
+### Step 3 — Set the centre
+
+Click the big golden orb in the middle. Give your home a name, and optionally a **total consumption** sensor.
+Without one, the centre is the sum of your circuits.
+
+### Step 4 — Add your circuits
+
+Select the centre: a **gold +** appears next to it. Each click on it adds a circuit — the large orbs around the home (*Heating*, *Kitchen*, *Garage*…).
+
+For each circuit, choose its **type**:
+
+- **Power sensor (W)** if you have a meter on that circuit (a clamp on the breaker, for instance);
+- **Group (sum of children)** if you don't: the circuit is simply the sum of the devices you put under it.
+
+Each circuit gets its own colour, which its whole branch inherits. You can change it with **Branch colour**.
+
+### Step 5 — Add the devices
+
+Select a circuit, click its **gold +** (or **Add a device below** in the panel). A new orb appears, and the panel opens with the sensor search ready:
+
+![Adding a device](images/add-device.png)
+
+- Type a few letters of the name or the entity ID: the list only shows sensors in W or kW, with their current value.
+- When you pick one, the device takes its name automatically (you can change it).
+- The icon comes from the entity; type another one (`mdi:fridge`, `mdi:washing-machine`…) to replace it. Browse them on [materialdesignicons.com](https://pictogrammers.com/library/mdi/).
+
+Devices can have children of their own: a heat pump with its indoor units, a socket circuit with its smart plugs… go as deep as you like.
+
+Other device types are available in **Type**:
+
+| Type | Use it for | The orb is "on" when |
+|---|---|---|
+| Power sensor (W) | anything that measures power | above 5 W (change it with **On above**) |
+| Group | a set of devices without its own meter | its children draw power |
+| Switch | a relay, plug, light or sensor without measurement (optionally with an estimated power) | it is on |
+| Climate / thermostat | an air conditioner, a heat pump unit | it heats, cools or dries |
+| Temperature | a water heater tank, a radiator | the linked power sensor is above 5 W |
+| Percentage | a power diverter, a pump speed | above 0 % |
+| Fixed text | a note on the map | never |
+
+**Max power (W)** displays the rated power next to the value (*"1.2 kW · max 2 kW"*), handy for heaters.
+
+#### No smart plug on every device? Give it an estimated power
+
+You don't need a meter everywhere. If something is driven by a **switch, relay or thermostat** and you know what it draws, set the type to **Switch** or **Climate / thermostat**, pick the entity, and fill in **Power when on (W)** — say `750` for a pool pump.
+
+While it is on, the orb behaves exactly like a measured one: it lights up, grows, shows *"750 W · estimated"*, and **its power is added to its circuit** and to the percentages. Perfect for electric heaters on relays, pumps, boilers, air conditioners or anything whose consumption you know from its label.
+
+```yaml
+- name: Pool pump
+  type: switch            # also works with light., fan., input_boolean., binary_sensor.
+  entity: switch.pool_pump
+  watts: 750
+- name: Bedroom AC
+  type: climate           # counts while it heats, cools or dries
+  entity: climate.bedroom
+  watts: 900
+```
+
+### Step 6 — Rearrange
+
+- **Move**: drag an orb onto another one. The target lights up in turquoise with *"Move under …"*. Release to move it — with everything below it.
+- **Reorder** among brothers and sisters: **Earlier** / **Later** in the panel.
+- **Delete**: **Delete**, then confirm. The panel tells you how many devices go with it.
+
+![Moving a device](images/move.png)
+
+### Step 7 — Adjust the look
+
+Click **Appearance** in the editing bar. Every change shows up live:
+
+| Setting | What it does |
+|---|---|
+| **Ellipse width** | *Automatic* (default) stretches the constellation to fit the screen — wide on a 21:9 monitor, tighter on a tablet. Untick it to choose the width yourself. |
+| **Line thickness** | Thinner or bolder links and beams. |
+| **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. |
+| **Theme** | *Cosmos*: glow, particles and stars. *Minimal*: no glow, flat background taken from your Home Assistant theme. |
+
+In YAML:
+
+```yaml
+appearance:
+  stretch: auto      # or a number between 0.9 and 2.8
+  lines: 1.6
+  idle: 0.85
+  theme: minimal     # or cosmos
+```
+
+### Step 8 — Save
+
+Click **Save**. The card rewrites itself in your dashboard and leaves edit mode.
+
+> **YAML button**: copies the full configuration to your clipboard. Use it to keep a backup, to share your layout, or with dashboards in YAML mode (the editor cannot save those: paste the YAML into the card yourself).
+
+## 5. Using the constellation
+
+- **Pan**: drag the background. **Zoom**: mouse wheel or pinch, or the **− / +** buttons. **⛶** fits everything back on screen.
+- **Click an orb** with children: the camera flies to it, its circuits line up as cards and the devices of the selected card fan out. Click another card to switch fans, a device to see its details.
+- **Detail panel**: live power, share of the home consumption, the last 6 hours, number of devices downstream and how many are running. **History** opens the Home Assistant history of the sensor.
+- **Go back**: the breadcrumb at the top left, or the **Escape** key.
+- The bar at the bottom always shows the home, grid, solar and battery at a glance.
+
+![Zoom on a circuit](images/focus.png)
+
+## 6. Configuration reference
+
+Everything the editor does is plain YAML. You can also write it by hand (**✏️ Edit dashboard → ⋮ on the card → Edit in YAML**).
+
+### Card
+
+| Key | Default | Description |
+|---|---|---|
+| `title` | Energy constellation | Title at the top left |
+| `height` | full view height | Any CSS height: `80vh`, `900px`, `calc(100vh - 76px)` |
+| `language` | Home Assistant language | `en` or `fr` |
+| `editable` | `true` | `false` hides the pencil |
+| `appearance` | see below | `stretch`, `lines`, `idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
+| `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
+| `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
+| `sources` | — | `grid`, `solar`, `battery` (see below) |
+| `nodes` | **required** | The circuits, each with its `children` |
+
+### Sources
+
+| Key | Description |
+|---|---|
+| `entity` | Power sensor (grid, solar) or state of charge in % (battery) |
+| `power` | Battery only: battery power sensor |
+| `invert` | `true` flips the sign (grid and battery) |
+| `name`, `icon`, `note` | Optional |
+
+### Nodes (circuits and devices)
+
+| Key | Description |
+|---|---|
+| `name` | **Required** |
+| `entity` | The sensor. Without it (and without `entities`), the node is a group: the sum of its measured children |
+| `entities` | A list of power sensors to add up |
+| `type` | `power` (default), `group`, `switch`, `climate`, `temperature`, `percent`, `text` |
+| `icon` | `mdi:…` — default: the entity's icon |
+| `color` | First level only: colour of the branch, e.g. `'#FF7C9E'` |
+| `threshold` | W above which the device counts as "on" (default 5) |
+| `max` | Rated power in W, shown next to the value |
+| `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
+| `power` | `temperature` type: power sensor telling that it is heating |
+| `label` | `percent` type: word shown before the value |
+| `value` | `text` type: the text |
+| `note` | Free text, shown in the detail panel |
+| `children` | The nodes below |
+
+Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`examples/full.yaml`](examples/full.yaml) (the home in the screenshots).
+
+## 7. How the values are calculated
+
+- **Group** (no entity): the sum of its children that measure power — and, for a child that is itself a group, of its own children. Switches and thermostats count only if they have an estimated power (`watts`); temperatures are shown but not added up.
+- **Percentages** (*"36 %"*) are shares of the centre's value.
+- **Colours of the values**: green below 100 W, yellow up to 500 W, orange up to 1.5 kW, red above.
+- **Orb size and glow** follow the power, up to 6 kW.
+- A child may draw more than its parent if your meters disagree: the constellation shows what the sensors say, it does not correct them.
+
+## 8. Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| *Custom element doesn't exist: energy-constellation-card* | The resource is missing or the browser has the old list. Check **Settings → Dashboards → Resources**, then **Ctrl + F5**. On the companion app: **Settings → Companion app → Debugging → Reset frontend cache**. |
+| No pencil | Only administrators can edit, and `editable: false` hides it. |
+| *Card not found* when saving | The dashboard is in YAML mode, or contains two identical constellations. Use the **YAML** button and paste the result into the card. |
+| Export shows as import, charging as discharging | Tick **Invert the sign** on the source (or `invert: true`). |
+| A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`). |
+| The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |
+| The update does not show up | Reload with **Ctrl + F5**; for a manual install, increase `?v=` in the resource URL. |
+
+---
+
+Found a bug, have an idea? [Open an issue](https://github.com/djedevienne/energy-constellation-card/issues).
+
+Visual inspiration: the *Control — AI Policy Platform* concept shot on Dribbble. Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/).
+MIT licence.

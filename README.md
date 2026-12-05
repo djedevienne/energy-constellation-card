@@ -1,278 +1,278 @@
 # Energy Constellation
 
-**Your home's power consumption as a living constellation.**
-The home glows in the centre, the grid, solar panels and battery feed it with beams of light, and every circuit and device orbits around it — bigger, brighter and faster when it draws more power. Click any orb to zoom in.
+**La consommation de votre maison en constellation vivante.**
+La maison brille au centre, le réseau, les panneaux solaires et la batterie l'alimentent en faisceaux de lumière, et chaque circuit, chaque appareil gravite autour : plus gros, plus lumineux et plus rapide quand il consomme davantage. Cliquez sur une orbe pour zoomer dessus.
 
-**🇬🇧 English** · [🇫🇷 Français — tutoriel complet en français](README.fr.md)
+**🇫🇷 Français** · [🇬🇧 English version](README.en.md)
 
-![The constellation](images/constellation.gif)
+![La constellation](images/constellation.gif)
 
-- **Live**: orbs grow and glow with the power they draw, particles flow from the sources to the home and on to each device.
-- **Zoom**: click an orb and its circuits turn into glass cards, their devices fan out, and a detail panel shows the last 6 hours.
-- **Built-in visual editor**: build your whole constellation without writing YAML — add, move, reorder and set up orbs right on the canvas.
-- **Any sensor**: anything in W or kW, plus switches, thermostats, temperatures and percentages.
-- **No dependencies**, a single file, English and French.
+- **En direct** : les orbes grossissent et s'illuminent avec la puissance, des particules circulent des sources vers la maison puis vers chaque appareil.
+- **Zoom** : un clic sur une orbe, et ses circuits deviennent des cartes en verre, leurs appareils se déploient en éventail, un panneau montre les 6 dernières heures.
+- **Éditeur visuel intégré** : construisez toute votre constellation sans écrire de YAML — ajoutez, déplacez, réordonnez et réglez les orbes directement dessus.
+- **N'importe quel capteur** : tout ce qui est en W ou kW, plus les interrupteurs, thermostats, températures et pourcentages.
+- **Aucune dépendance**, un seul fichier, en français et en anglais.
 
 ---
 
-## Contents
+## Sommaire
 
-1. [Requirements](#1-requirements)
+1. [Prérequis](#1-prérequis)
 2. [Installation](#2-installation)
-3. [Add the card to a dashboard](#3-add-the-card-to-a-dashboard)
-4. [Tutorial: build your constellation with the editor](#4-tutorial-build-your-constellation-with-the-editor)
-5. [Using the constellation](#5-using-the-constellation)
-6. [Configuration reference](#6-configuration-reference)
-7. [How the values are calculated](#7-how-the-values-are-calculated)
-8. [Troubleshooting](#8-troubleshooting)
+3. [Ajouter la carte à un tableau de bord](#3-ajouter-la-carte-à-un-tableau-de-bord)
+4. [Tutoriel : construire sa constellation avec l'éditeur](#4-tutoriel--construire-sa-constellation-avec-léditeur)
+5. [Utiliser la constellation](#5-utiliser-la-constellation)
+6. [Référence de la configuration](#6-référence-de-la-configuration)
+7. [Comment les valeurs sont calculées](#7-comment-les-valeurs-sont-calculées)
+8. [Dépannage](#8-dépannage)
 
 ---
 
-## 1. Requirements
+## 1. Prérequis
 
-- Home Assistant 2024.1 or newer.
-- **Power sensors**, in W or kW: smart plugs, energy meters (Shelly EM, Refoss, IoTaWatt…), solar inverter, battery. The more you have, the richer the constellation — but two or three are enough to start.
-- An administrator account to use the visual editor (other users only see the constellation).
+- Home Assistant 2024.1 ou plus récent.
+- Des **capteurs de puissance**, en W ou kW : prises connectées, compteurs d'énergie (Shelly EM, Refoss, IoTaWatt…), onduleur solaire, batterie. Plus vous en avez, plus la constellation est riche — mais deux ou trois suffisent pour commencer.
+- Un compte administrateur pour utiliser l'éditeur visuel (les autres utilisateurs voient seulement la constellation).
 
 ## 2. Installation
 
-### Option A — Marketplace / HACS (recommended)
+### Option A — Marketplace / HACS (recommandé)
 
-1. Open the **Marketplace** (HACS on older versions of Home Assistant).
-2. Search for **Energy Constellation** and install it.
-   *Not listed yet?* Open the **⋮** menu → **Custom repositories**, paste `https://github.com/djedevienne/energy-constellation-card`, choose the **Dashboard** (plugin) category, then install.
-3. Reload your browser (**Ctrl + F5**, or clear the cache of the companion app).
+1. Ouvrez la **Marketplace** (HACS sur les anciennes versions de Home Assistant).
+2. Cherchez **Energy Constellation** et installez-la.
+   *Pas encore listée ?* Menu **⋮** → **Dépôts personnalisés**, collez `https://github.com/djedevienne/energy-constellation-card`, choisissez la catégorie **Tableau de bord** (plugin), puis installez.
+3. Rechargez le navigateur (**Ctrl + F5**, ou videz le cache de l'application compagnon).
 
-The resource is added for you.
+La ressource est ajoutée automatiquement.
 
-### Option B — Manual
+### Option B — Manuelle
 
-1. Download `energy-constellation-card.js` from the [latest release](https://github.com/djedevienne/energy-constellation-card/releases/latest).
-2. Copy it to `/config/www/energy-constellation/energy-constellation-card.js` (create the folder).
-3. **Settings → Dashboards → ⋮ → Resources → Add resource**:
-   - URL: `/local/energy-constellation/energy-constellation-card.js?v=1`
-   - Type: **JavaScript module**
-4. Reload your browser (**Ctrl + F5**).
+1. Téléchargez `energy-constellation-card.js` depuis la [dernière version](https://github.com/djedevienne/energy-constellation-card/releases/latest).
+2. Copiez-le dans `/config/www/energy-constellation/energy-constellation-card.js` (créez le dossier).
+3. **Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource** :
+   - URL : `/local/energy-constellation/energy-constellation-card.js?v=1`
+   - Type : **Module JavaScript**
+4. Rechargez le navigateur (**Ctrl + F5**).
 
-> When you update the file by hand, change `?v=1` to `?v=2`, and so on, otherwise browsers keep the old version.
+> Quand vous remplacez le fichier à la main, passez `?v=1` à `?v=2`, et ainsi de suite, sinon les navigateurs gardent l'ancienne version.
 
-## 3. Add the card to a dashboard
+## 3. Ajouter la carte à un tableau de bord
 
-The constellation needs room: give it **a whole view**.
+La constellation a besoin de place : donnez-lui **une vue entière**.
 
-1. Open a dashboard → **✏️ Edit** → **+ Add view**.
-2. Pick the **Panel (single card)** view type, give it a name and an icon (`mdi:creation` suits it well), save.
-3. In this view, **+ Add card** → search for **Energy Constellation** → **Save**.
+1. Ouvrez un tableau de bord → **✏️ Modifier** → **+ Ajouter une vue**.
+2. Choisissez le type de vue **Panneau (une seule carte)**, donnez-lui un nom et une icône (`mdi:creation` lui va bien), enregistrez.
+3. Dans cette vue, **+ Ajouter une carte** → cherchez **Energy Constellation** → **Enregistrer**.
 
-You now have a starter constellation with a single circuit. Leave the dashboard edit mode (**Done**) — the rest happens in the card itself.
+Vous avez une constellation de départ avec un seul circuit. Quittez le mode édition du tableau de bord (**Terminé**) : la suite se passe dans la carte elle-même.
 
-> In a *Sections* view, give the card the full width and a height, for example `height: 80vh`.
-> On a wall tablet in kiosk mode, use `height: 100vh` (or `calc(100vh - 76px)` if something sits above the card).
+> Dans une vue *Sections*, donnez à la carte toute la largeur et une hauteur, par exemple `height: 80vh`.
+> Sur une tablette murale en mode kiosque, utilisez `height: 100vh` (ou `calc(100vh - 76px)` si quelque chose est au-dessus de la carte).
 
-## 4. Tutorial: build your constellation with the editor
+## 4. Tutoriel : construire sa constellation avec l'éditeur
 
-![The visual editor in action](images/editor.gif)
+![L'éditeur visuel en action](images/editor.gif)
 
-*Add a device, pick its sensor, drag a branch to another circuit, save — no YAML.*
+*Ajouter un appareil, choisir son capteur, glisser une branche sur un autre circuit, enregistrer — sans YAML.*
 
-### Step 1 — Enter edit mode
+### Étape 1 — Passer en mode édition
 
-Click the **✏️ pencil** at the top of the card. A gold frame and an editing bar appear.
-Everything you do now happens on a copy: nothing changes until you click **Save**, and **Cancel** throws everything away.
+Cliquez sur le **✏️ crayon** en haut de la carte. Un cadre doré et une barre d'édition apparaissent.
+Tout ce que vous faites maintenant porte sur une copie : rien ne change avant **Enregistrer**, et **Annuler** abandonne tout.
 
-![Edit mode](images/edit.png)
+![Mode édition](images/edit-fr.png)
 
-### Step 2 — Connect the sources
+### Étape 2 — Brancher les sources
 
-The grid, solar and battery are the three orbs at the top. In edit mode, the missing ones are drawn as dotted ghosts.
-Click one to set it up:
+Le réseau, le solaire et la batterie sont les trois orbes du haut. En mode édition, celles qui manquent sont dessinées en pointillés.
+Cliquez dessus pour les régler :
 
-| Source | Sensor to choose | Sign convention |
+| Source | Capteur à choisir | Convention de signe |
 |---|---|---|
-| **Grid** | grid power, in W | positive = import, negative = export |
-| **Solar** | solar production, in W | always positive |
-| **Battery** | state of charge, in % — plus the battery power, in W | power: positive = discharging to the home, negative = charging |
+| **Réseau** | puissance réseau, en W | positif = import, négatif = export |
+| **Solaire** | production solaire, en W | toujours positive |
+| **Batterie** | charge en % — plus la puissance de la batterie, en W | puissance : positif = décharge vers la maison, négatif = charge |
 
-If your sensor counts the other way round, tick **Invert the sign**.
-You don't have solar or a battery? Just leave them empty: they will not be shown.
+Si votre capteur compte dans l'autre sens, cochez **Inverser le signe**.
+Pas de solaire ou de batterie ? Laissez-les vides : ils ne s'afficheront pas.
 
-![Setting up a source](images/source.png)
+![Réglage d'une source](images/source-fr.png)
 
-### Step 3 — Set the centre
+### Étape 3 — Régler le centre
 
-Click the big golden orb in the middle. Give your home a name, and optionally a **total consumption** sensor.
-Without one, the centre is the sum of your circuits.
+Cliquez sur la grande orbe dorée au milieu. Donnez un nom à votre maison, et si vous l'avez, un capteur de **consommation totale**.
+Sans lui, le centre est la somme de vos circuits.
 
-### Step 4 — Add your circuits
+### Étape 4 — Ajouter vos circuits
 
-Select the centre: a **gold +** appears next to it. Each click on it adds a circuit — the large orbs around the home (*Heating*, *Kitchen*, *Garage*…).
+Sélectionnez le centre : un **+ doré** apparaît à côté. Chaque clic ajoute un circuit — les grosses orbes autour de la maison (*Chauffage*, *Cuisine*, *Garage*…).
 
-For each circuit, choose its **type**:
+Pour chaque circuit, choisissez son **type** :
 
-- **Power sensor (W)** if you have a meter on that circuit (a clamp on the breaker, for instance);
-- **Group (sum of children)** if you don't: the circuit is simply the sum of the devices you put under it.
+- **Mesure en watts** si vous avez un compteur sur ce circuit (une pince sur le disjoncteur, par exemple) ;
+- **Groupe (somme des enfants)** sinon : le circuit vaut simplement la somme des appareils que vous mettez dessous.
 
-Each circuit gets its own colour, which its whole branch inherits. You can change it with **Branch colour**.
+Chaque circuit a sa couleur, que toute sa branche reprend. Changez-la avec **Couleur de la branche**.
 
-### Step 5 — Add the devices
+### Étape 5 — Ajouter les appareils
 
-Select a circuit, click its **gold +** (or **Add a device below** in the panel). A new orb appears, and the panel opens with the sensor search ready:
+Sélectionnez un circuit, cliquez sur son **+ doré** (ou **Ajouter un appareil dessous** dans le panneau). Une nouvelle orbe apparaît, et le panneau s'ouvre avec la recherche de capteur prête :
 
-![Adding a device](images/add-device.png)
+![Ajout d'un appareil](images/add-device-fr.png)
 
-- Type a few letters of the name or the entity ID: the list only shows sensors in W or kW, with their current value.
-- When you pick one, the device takes its name automatically (you can change it).
-- The icon comes from the entity; type another one (`mdi:fridge`, `mdi:washing-machine`…) to replace it. Browse them on [materialdesignicons.com](https://pictogrammers.com/library/mdi/).
+- Tapez quelques lettres du nom ou de l'identifiant : la liste ne montre que les capteurs en W ou kW, avec leur valeur actuelle.
+- Quand vous en choisissez un, l'appareil prend son nom automatiquement (vous pouvez le changer).
+- L'icône vient de l'entité ; tapez-en une autre (`mdi:fridge`, `mdi:washing-machine`…) pour la remplacer. Elles sont toutes sur [materialdesignicons.com](https://pictogrammers.com/library/mdi/).
 
-Devices can have children of their own: a heat pump with its indoor units, a socket circuit with its smart plugs… go as deep as you like.
+Les appareils peuvent avoir leurs propres enfants : une pompe à chaleur avec ses unités intérieures, un circuit de prises avec ses prises connectées… aussi profond que vous voulez.
 
-Other device types are available in **Type**:
+Les autres types d'appareils, dans **Type** :
 
-| Type | Use it for | The orb is "on" when |
+| Type | Pour | L'orbe est « en marche » quand |
 |---|---|---|
-| Power sensor (W) | anything that measures power | above 5 W (change it with **On above**) |
-| Group | a set of devices without its own meter | its children draw power |
-| Switch | a relay, plug, light or sensor without measurement (optionally with an estimated power) | it is on |
-| Climate / thermostat | an air conditioner, a heat pump unit | it heats, cools or dries |
-| Temperature | a water heater tank, a radiator | the linked power sensor is above 5 W |
-| Percentage | a power diverter, a pump speed | above 0 % |
-| Fixed text | a note on the map | never |
+| Mesure en watts | tout ce qui mesure une puissance | au-delà de 5 W (réglable avec **En marche au-delà de**) |
+| Groupe | un ensemble d'appareils sans compteur propre | ses enfants consomment |
+| Interrupteur | un relais, une prise, une lampe ou un détecteur sans mesure (avec puissance estimée en option) | il est allumé |
+| Climatisation / thermostat | une clim, une unité de PAC | elle chauffe, refroidit ou déshumidifie |
+| Température | un ballon d'eau chaude, un radiateur | le capteur de puissance associé dépasse 5 W |
+| Pourcentage | un routeur solaire, une vitesse de pompe | au-delà de 0 % |
+| Texte fixe | une note sur la carte | jamais |
 
-**Max power (W)** displays the rated power next to the value (*"1.2 kW · max 2 kW"*), handy for heaters.
+**Puissance max (W)** affiche la puissance nominale à côté de la valeur (*« 1,2 kW · max 2 kW »*), pratique pour les radiateurs.
 
-#### No smart plug on every device? Give it an estimated power
+#### Pas une prise connectée par appareil ? Donnez-lui une puissance estimée
 
-You don't need a meter everywhere. If something is driven by a **switch, relay or thermostat** and you know what it draws, set the type to **Switch** or **Climate / thermostat**, pick the entity, and fill in **Power when on (W)** — say `750` for a pool pump.
+Pas besoin d'un compteur partout. Si un appareil est piloté par un **interrupteur, un relais ou un thermostat** et que vous savez ce qu'il consomme, choisissez le type **Interrupteur** ou **Climatisation / thermostat**, l'entité, et remplissez **Puissance quand il est allumé (W)** — par exemple `750` pour une pompe de piscine.
 
-While it is on, the orb behaves exactly like a measured one: it lights up, grows, shows *"750 W · estimated"*, and **its power is added to its circuit** and to the percentages. Perfect for electric heaters on relays, pumps, boilers, air conditioners or anything whose consumption you know from its label.
+Tant qu'il est allumé, l'orbe se comporte exactement comme une vraie mesure : elle s'allume, grossit, affiche *« 750 W · estimé »*, et **sa puissance s'ajoute à son circuit** et aux pourcentages. Idéal pour les radiateurs sur relais, pompes, chaudières, clims, ou tout appareil dont on connaît la puissance sur l'étiquette.
 
 ```yaml
-- name: Pool pump
-  type: switch            # also works with light., fan., input_boolean., binary_sensor.
-  entity: switch.pool_pump
+- name: Pompe piscine
+  type: switch            # marche aussi avec light., fan., input_boolean., binary_sensor.
+  entity: switch.pompe_piscine
   watts: 750
-- name: Bedroom AC
-  type: climate           # counts while it heats, cools or dries
-  entity: climate.bedroom
+- name: Clim chambre
+  type: climate           # comptée quand elle chauffe, refroidit ou déshumidifie
+  entity: climate.chambre
   watts: 900
 ```
 
-### Step 6 — Rearrange
+### Étape 6 — Réorganiser
 
-- **Move**: drag an orb onto another one. The target lights up in turquoise with *"Move under …"*. Release to move it — with everything below it.
-- **Reorder** among brothers and sisters: **Earlier** / **Later** in the panel.
-- **Delete**: **Delete**, then confirm. The panel tells you how many devices go with it.
+- **Déplacer** : faites glisser une orbe sur une autre. La cible s'entoure de turquoise avec *« Déplacer sous … »*. Relâchez pour la déplacer, avec tout ce qu'elle contient.
+- **Réordonner** entre frères et sœurs : **Avant** / **Après** dans le panneau.
+- **Supprimer** : **Supprimer**, puis confirmer. Le panneau indique combien d'appareils partent avec.
 
-![Moving a device](images/move.png)
+![Déplacer un appareil](images/move-fr.png)
 
-### Step 7 — Adjust the look
+### Étape 7 — Régler l'apparence
 
-Click **Appearance** in the editing bar. Every change shows up live:
+Cliquez sur **Apparence** dans la barre d'édition. Chaque réglage s'applique en direct :
 
-| Setting | What it does |
+| Réglage | Effet |
 |---|---|
-| **Ellipse width** | *Automatic* (default) stretches the constellation to fit the screen — wide on a 21:9 monitor, tighter on a tablet. Untick it to choose the width yourself. |
-| **Line thickness** | Thinner or bolder links and beams. |
-| **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. |
-| **Theme** | *Cosmos*: glow, particles and stars. *Minimal*: no glow, flat background taken from your Home Assistant theme. |
+| **Largeur de l'ellipse** | *Automatique* (par défaut) étire la constellation selon l'écran — large sur un écran 21:9, plus serrée sur une tablette. Décochez pour choisir vous-même. |
+| **Épaisseur des traits** | Liens et faisceaux plus fins ou plus épais. |
+| **Visibilité des appareils éteints** | Rend plus visibles les liens et les noms des appareils qui ne consomment rien. |
+| **Thème** | *Cosmos* : lueurs, particules et étoiles. *Sobre* : sans lueurs, fond uni repris de votre thème Home Assistant. |
 
-In YAML:
+En YAML :
 
 ```yaml
 appearance:
-  stretch: auto      # or a number between 0.9 and 2.8
+  stretch: auto      # ou un nombre entre 0.9 et 2.8
   lines: 1.6
   idle: 0.85
-  theme: minimal     # or cosmos
+  theme: minimal     # ou cosmos
 ```
 
-### Step 8 — Save
+### Étape 8 — Enregistrer
 
-Click **Save**. The card rewrites itself in your dashboard and leaves edit mode.
+Cliquez sur **Enregistrer**. La carte se réécrit dans votre tableau de bord et quitte le mode édition.
 
-> **YAML button**: copies the full configuration to your clipboard. Use it to keep a backup, to share your layout, or with dashboards in YAML mode (the editor cannot save those: paste the YAML into the card yourself).
+> **Bouton YAML** : copie toute la configuration dans le presse-papiers. Pour garder une sauvegarde, partager votre disposition, ou pour les tableaux de bord en mode YAML (l'éditeur ne peut pas les enregistrer : collez vous-même le YAML dans la carte).
 
-## 5. Using the constellation
+## 5. Utiliser la constellation
 
-- **Pan**: drag the background. **Zoom**: mouse wheel or pinch, or the **− / +** buttons. **⛶** fits everything back on screen.
-- **Click an orb** with children: the camera flies to it, its circuits line up as cards and the devices of the selected card fan out. Click another card to switch fans, a device to see its details.
-- **Detail panel**: live power, share of the home consumption, the last 6 hours, number of devices downstream and how many are running. **History** opens the Home Assistant history of the sensor.
-- **Go back**: the breadcrumb at the top left, or the **Escape** key.
-- The bar at the bottom always shows the home, grid, solar and battery at a glance.
+- **Se déplacer** : faites glisser le fond. **Zoomer** : molette ou pincement, ou les boutons **− / +**. **⛶** recadre tout.
+- **Cliquer sur une orbe** qui a des enfants : la caméra s'y envole, ses circuits s'alignent en cartes et les appareils de la carte choisie se déploient en éventail. Cliquez sur une autre carte pour changer d'éventail, sur un appareil pour voir son détail.
+- **Panneau de détail** : puissance en direct, part de la consommation de la maison, les 6 dernières heures, nombre d'appareils en aval et combien sont en marche. **Historique** ouvre l'historique Home Assistant du capteur.
+- **Revenir** : le fil d'Ariane en haut à gauche, ou la touche **Échap**.
+- La barre du bas montre toujours la maison, le réseau, le solaire et la batterie d'un coup d'œil.
 
-![Zoom on a circuit](images/focus.png)
+![Zoom sur un circuit](images/focus-fr.png)
 
-## 6. Configuration reference
+## 6. Référence de la configuration
 
-Everything the editor does is plain YAML. You can also write it by hand (**✏️ Edit dashboard → ⋮ on the card → Edit in YAML**).
+Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire à la main (**✏️ Modifier le tableau de bord → ⋮ sur la carte → Modifier en YAML**).
 
-### Card
+### Carte
 
-| Key | Default | Description |
+| Clé | Par défaut | Description |
 |---|---|---|
-| `title` | Energy constellation | Title at the top left |
-| `height` | full view height | Any CSS height: `80vh`, `900px`, `calc(100vh - 76px)` |
-| `language` | Home Assistant language | `en` or `fr` |
-| `editable` | `true` | `false` hides the pencil |
-| `appearance` | see below | `stretch`, `lines`, `idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
-| `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
-| `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
-| `sources` | — | `grid`, `solar`, `battery` (see below) |
-| `nodes` | **required** | The circuits, each with its `children` |
+| `title` | Constellation énergie | Titre en haut à gauche |
+| `height` | hauteur de la vue | Toute hauteur CSS : `80vh`, `900px`, `calc(100vh - 76px)` |
+| `language` | langue de Home Assistant | `fr` ou `en` |
+| `editable` | `true` | `false` masque le crayon |
+| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
+| `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
+| `home` | — | Le centre : `name`, `entity` (puissance totale, facultatif), `icon`, `note` |
+| `sources` | — | `grid`, `solar`, `battery` (voir ci-dessous) |
+| `nodes` | **obligatoire** | Les circuits, chacun avec ses `children` |
 
 ### Sources
 
-| Key | Description |
+| Clé | Description |
 |---|---|
-| `entity` | Power sensor (grid, solar) or state of charge in % (battery) |
-| `power` | Battery only: battery power sensor |
-| `invert` | `true` flips the sign (grid and battery) |
-| `name`, `icon`, `note` | Optional |
+| `entity` | Capteur de puissance (réseau, solaire) ou charge en % (batterie) |
+| `power` | Batterie seulement : capteur de puissance de la batterie |
+| `invert` | `true` inverse le signe (réseau et batterie) |
+| `name`, `icon`, `note` | Facultatifs |
 
-### Nodes (circuits and devices)
+### Nœuds (circuits et appareils)
 
-| Key | Description |
+| Clé | Description |
 |---|---|
-| `name` | **Required** |
-| `entity` | The sensor. Without it (and without `entities`), the node is a group: the sum of its measured children |
-| `entities` | A list of power sensors to add up |
-| `type` | `power` (default), `group`, `switch`, `climate`, `temperature`, `percent`, `text` |
-| `icon` | `mdi:…` — default: the entity's icon |
-| `color` | First level only: colour of the branch, e.g. `'#FF7C9E'` |
-| `threshold` | W above which the device counts as "on" (default 5) |
-| `max` | Rated power in W, shown next to the value |
-| `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
-| `power` | `temperature` type: power sensor telling that it is heating |
-| `label` | `percent` type: word shown before the value |
-| `value` | `text` type: the text |
-| `note` | Free text, shown in the detail panel |
-| `children` | The nodes below |
+| `name` | **Obligatoire** |
+| `entity` | Le capteur. Sans lui (et sans `entities`), le nœud est un groupe : la somme de ses enfants mesurés |
+| `entities` | Une liste de capteurs de puissance à additionner |
+| `type` | `power` (par défaut), `group`, `switch`, `climate`, `temperature`, `percent`, `text` |
+| `icon` | `mdi:…` — par défaut, l'icône de l'entité |
+| `color` | Premier niveau seulement : couleur de la branche, ex. `'#FF7C9E'` |
+| `threshold` | W au-delà desquels l'appareil est « en marche » (5 par défaut) |
+| `max` | Puissance nominale en W, affichée à côté de la valeur |
+| `watts` | Types `switch` / `climate` : puissance estimée en W quand il est allumé — comptée comme une mesure |
+| `power` | Type `temperature` : capteur de puissance qui indique la chauffe |
+| `label` | Type `percent` : mot affiché avant la valeur |
+| `value` | Type `text` : le texte |
+| `note` | Texte libre, affiché dans le panneau de détail |
+| `children` | Les nœuds en dessous |
 
-Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`examples/full.yaml`](examples/full.yaml) (the home in the screenshots).
+Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`examples/full.yaml`](examples/full.yaml) (la maison des captures).
 
-## 7. How the values are calculated
+## 7. Comment les valeurs sont calculées
 
-- **Group** (no entity): the sum of its children that measure power — and, for a child that is itself a group, of its own children. Switches and thermostats count only if they have an estimated power (`watts`); temperatures are shown but not added up.
-- **Percentages** (*"36 %"*) are shares of the centre's value.
-- **Colours of the values**: green below 100 W, yellow up to 500 W, orange up to 1.5 kW, red above.
-- **Orb size and glow** follow the power, up to 6 kW.
-- A child may draw more than its parent if your meters disagree: the constellation shows what the sensors say, it does not correct them.
+- **Groupe** (sans entité) : la somme de ses enfants qui mesurent une puissance — et, pour un enfant qui est lui-même un groupe, de ses propres enfants. Interrupteurs et thermostats ne comptent que s'ils ont une puissance estimée (`watts`) ; les températures sont affichées mais pas additionnées.
+- Les **pourcentages** (*« 36 % »*) sont des parts de la valeur du centre.
+- **Couleur des valeurs** : vert sous 100 W, jaune jusqu'à 500 W, orange jusqu'à 1,5 kW, rouge au-delà.
+- **Taille et éclat des orbes** suivent la puissance, jusqu'à 6 kW.
+- Un enfant peut consommer plus que son parent si vos compteurs ne sont pas d'accord : la constellation montre ce que disent les capteurs, elle ne les corrige pas.
 
-## 8. Troubleshooting
+## 8. Dépannage
 
-| Problem | Solution |
+| Problème | Solution |
 |---|---|
-| *Custom element doesn't exist: energy-constellation-card* | The resource is missing or the browser has the old list. Check **Settings → Dashboards → Resources**, then **Ctrl + F5**. On the companion app: **Settings → Companion app → Debugging → Reset frontend cache**. |
-| No pencil | Only administrators can edit, and `editable: false` hides it. |
-| *Card not found* when saving | The dashboard is in YAML mode, or contains two identical constellations. Use the **YAML** button and paste the result into the card. |
-| Export shows as import, charging as discharging | Tick **Invert the sign** on the source (or `invert: true`). |
-| A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`). |
-| The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |
-| The update does not show up | Reload with **Ctrl + F5**; for a manual install, increase `?v=` in the resource URL. |
+| *Custom element doesn't exist: energy-constellation-card* | La ressource manque ou le navigateur a l'ancienne liste. Vérifiez **Paramètres → Tableaux de bord → Ressources**, puis **Ctrl + F5**. Dans l'application compagnon : **Paramètres → Application compagnon → Débogage → Réinitialiser le cache du frontend**. |
+| Pas de crayon | Seuls les administrateurs peuvent modifier, et `editable: false` le masque. |
+| *Carte introuvable* à l'enregistrement | Le tableau de bord est en mode YAML, ou contient deux constellations identiques. Utilisez le bouton **YAML** et collez le résultat dans la carte. |
+| L'export s'affiche en import, la charge en décharge | Cochez **Inverser le signe** sur la source (ou `invert: true`). |
+| Un appareil est toujours « en marche » | Sa veille dépasse 5 W : augmentez **En marche au-delà de** (`threshold`). |
+| La recherche ne montre pas mon capteur | Elle ne liste que les capteurs qui correspondent au type : en W/kW pour *Mesure*, `switch.`/`light.`/`fan.` pour *Interrupteur*, `climate.` pour *Climatisation*, °C pour *Température*, % pour *Pourcentage*. |
+| La mise à jour n'apparaît pas | Rechargez avec **Ctrl + F5** ; en installation manuelle, augmentez `?v=` dans l'URL de la ressource. |
 
 ---
 
-Found a bug, have an idea? [Open an issue](https://github.com/djedevienne/energy-constellation-card/issues).
+Un bug, une idée ? [Ouvrez une issue](https://github.com/djedevienne/energy-constellation-card/issues).
 
-Visual inspiration: the *Control — AI Policy Platform* concept shot on Dribbble. Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/).
-MIT licence.
+Inspiration visuelle : le concept *Control — AI Policy Platform* publié sur Dribbble. Icônes : [Material Design Icons](https://pictogrammers.com/library/mdi/).
+Licence MIT.

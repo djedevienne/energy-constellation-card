@@ -1,7 +1,9 @@
 name: Release
 
-# Push a tag such as v1.0.0: a GitHub release is created with the card attached,
+# Push a tag such as v1.2.0: a GitHub release is created with the card attached,
 # which is what HACS / the Marketplace downloads.
+# A tag with a suffix (v1.2.0-beta.1) becomes a pre-release: only users who enabled
+# beta versions are offered it.
 on:
   push:
     tags:
@@ -22,4 +24,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: energy-constellation-card.js
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true

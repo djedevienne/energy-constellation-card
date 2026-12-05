@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.2.0
+ * Documentation: README.md · Version: 1.2.1-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -1055,9 +1055,19 @@ class EnergyConstellationCard extends HTMLElement {
     const a = n.al * ceClamp((this._gA - 0.3) / 0.5, 0, 1), C = this._M.centre;
     if (a < 0.05 || n === this._fn && this._fk > 0.2) return;
     if (n.kind === 'centre') {
-      const y = n.sy + n.sr * 2.2 + 14;
-      this._txt(n.titre || ecT('Maison'), n.sx, y, `600 17px ${CE_SANS}`, `rgba(${ecTh.ink},${(0.96 * a).toFixed(3)})`, 'center');
-      this._chip(this._court(n), n.sx, y + 22, CE_CENTRE, 'center', a);
+      // nom de la maison : placé dans la direction la plus libre (loin des faisceaux), de préférence en bas
+      const angs = this._M.src.concat(C.kids).filter((k) => k.al > 0.05).map((k) => Math.atan2(k.sy - n.sy, k.sx - n.sx));
+      const ecart = (u, v) => { const d = Math.abs(u - v) % 6.2832; return d > 3.1416 ? 6.2832 - d : d; };
+      const note = (u) => (angs.length ? Math.min(...angs.map((v) => ecart(u, v))) : 3.14) - 0.25 * ecart(u, 1.5708) / 3.1416;
+      let best = this._angM != null ? this._angM : 1.5708, bs = note(best);
+      for (let k = 0; k < 36; k++) { const u = k * 0.17453; const s = note(u); if (s > bs + 0.06) { best = u; bs = s; } }
+      this._angM = best;
+      const cs = Math.cos(best), sn = Math.sin(best), d = n.sr * 1.3 + 30;
+      const px = n.sx + cs * d, py = n.sy + sn * d;
+      const al = cs > 0.35 ? 'left' : cs < -0.35 ? 'right' : 'center';
+      const y = sn > 0.35 ? py + 6 : sn < -0.35 ? py - 32 : py - 12;
+      this._txt(n.titre || ecT('Maison'), px, y, `600 17px ${CE_SANS}`, `rgba(${ecTh.ink},${(0.96 * a).toFixed(3)})`, al);
+      this._chip(this._court(n), px, y + 22, CE_CENTRE, al, a);
       return;
     }
     const side = n.sx < C.sx - 6 ? -1 : 1, al = side < 0 ? 'right' : 'left';
@@ -1900,4 +1910,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.2.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.2.1-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

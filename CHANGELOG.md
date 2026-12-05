@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The home's name and power are placed in the freest direction around the centre, instead of always below it, so they no longer sit on a beam.
+
 ## 1.2.0
 
 - **Appearance panel** in the editor (pencil → Appearance), applied live: ellipse width, line thickness, visibility of idle devices, theme.

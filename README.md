@@ -5,7 +5,7 @@ The home glows in the centre, the grid, solar panels and battery feed it with be
 
 **🇬🇧 English** · [🇫🇷 Français — tutoriel complet en français](README.fr.md)
 
-![The constellation](images/constellation.png)
+![The constellation](images/constellation.gif)
 
 - **Live**: orbs grow and glow with the power they draw, particles flow from the sources to the home and on to each device.
 - **Zoom**: click an orb and its circuits turn into glass cards, their devices fan out, and a detail panel shows the last 6 hours.

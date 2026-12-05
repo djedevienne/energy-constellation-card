@@ -5,7 +5,7 @@ La maison brille au centre, le réseau, les panneaux solaires et la batterie l'a
 
 **🇫🇷 Français** · [🇬🇧 English](README.md)
 
-![La constellation](images/constellation-fr.png)
+![La constellation](images/constellation.gif)
 
 - **En direct** : les orbes grossissent et s'illuminent avec la puissance, des particules circulent des sources vers la maison puis vers chaque appareil.
 - **Zoom** : un clic sur une orbe, et ses circuits deviennent des cartes en verre, leurs appareils se déploient en éventail, un panneau montre les 6 dernières heures.

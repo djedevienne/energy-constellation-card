@@ -175,6 +175,9 @@ Click **Appearance** in the editing bar. Every change shows up live:
 |---|---|
 | **Ellipse width** | *Automatic* (default) stretches the constellation to fit the screen — wide on a 21:9 monitor, tighter on a tablet. Untick it to choose the width yourself. |
 | **Line thickness** | Thinner or bolder links and beams. |
+| **Orb content** | What is drawn **inside** the orbs: nothing, the icon, the power, the name or the share of the home. Each orb can have its own (click it → *Orb content*), including your own **SVG or PNG image** (`/local/…`). Only shown when the orb is big enough. |
+| **Orb size** | Bigger orbs, handy with content inside. |
+| **Labels** | *Name and values*, *Name only* or *Hidden* (shown on hover). |
 | **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. |
 | **Theme** | 10 moods, see below. Circuits without their own colour take the theme palette; *Theme colours for every circuit* removes custom colours. |
 
@@ -186,6 +189,9 @@ appearance:
   lines: 1.6
   idle: 0.85
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
+  orb: icon          # orb content: none, icon, power, name, percent
+  orb_scale: 1.5     # orb size (0.6 to 2.5)
+  labels: name       # labels: all, name, none
 ```
 
 The 10 themes — left to right, top to bottom: Cosmos, Minimal, Nebula, Northern lights, Ember, Ocean, Neon, Art deco, Blueprint, Arctic (light).
@@ -247,6 +253,8 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `color` | First level only: colour of the branch, e.g. `'#FF7C9E'` |
 | `threshold` | W above which the device counts as "on" (default 5) |
 | `max` | Rated power in W, shown next to the value |
+| `orb` | This orb's content: `none`, `icon`, `image`, `power`, `name`, `percent` (overrides the general setting) — also for `home` and the sources |
+| `image` | With `orb: image`: address of an SVG or PNG, e.g. `/local/logos/oven.svg` |
 | `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
 | `power` | `temperature` type: power sensor telling that it is heating |
 | `label` | `percent` type: word shown before the value |

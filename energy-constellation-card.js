@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.2.1-beta.1
+ * Documentation: README.md · Version: 1.3.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -23,7 +23,9 @@
  *            watts (switch/climate: estimated W while it is on, added to its circuit).
  * Card keys: title, height, language (fr|en), editable (false hides the pencil), link, link_icon, link_title.
  * appearance: { stretch: auto|0.9-2.8 (ellipse width), lines: 0.5-3 (line thickness), idle: 0-1 (visibility of idle
- *              devices), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic } — also set live from the editor (pencil → Appearance).
+ *              devices), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic,
+ *              orb: none|icon|power|name|percent (orb content), orb_scale: 0.6-2.5, labels: all|name|none }
+ * Node / home / source keys: orb: none|icon|image|power|name|percent (overrides appearance.orb), image: /local/x.svg — also set live from the editor (pencil → Appearance).
  * (Code comments are in French: the card was born in a French home.)
  */
 let CE_PALETTE = ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'];
@@ -105,6 +107,12 @@ const EC_EN = {
   '{a} circuit(s) gardent leur propre couleur.': '{a} circuit(s) keep their own colour.', 'Les circuits prennent les couleurs du thème.': 'Circuits take the theme colours.',
   'Couleurs du thème pour tous les circuits': 'Theme colours for every circuit',
   'Valeurs par défaut': 'Reset to defaults',
+  'Par défaut (réglage Apparence)': 'Default (Appearance setting)', 'Rien': 'Nothing', 'Image (SVG, PNG)': 'Image (SVG, PNG)', 'Puissance': 'Power',
+  'Pourcentage de la maison': 'Share of the home', 'Contenu de l’orbe': 'Orb content', 'Adresse de l’image': 'Image address', '/local/mon-image.svg': '/local/my-image.svg',
+  'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.': 'An SVG or PNG: put it in /config/www/ and enter /local/file-name.',
+  'Rien (sphère seule)': 'Nothing (plain sphere)', 'Contenu des orbes': 'Orb content',
+  'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.': 'For every orb; each orb can have its own (click it). Only shown when the orb is big enough.',
+  'Taille des orbes': 'Orb size', 'Nom et valeurs': 'Name and values', 'Nom seul': 'Name only', 'Masquées (visibles au survol)': 'Hidden (shown on hover)', 'Étiquettes': 'Labels',
   ' · estimé': ' · estimated', 'Puissance quand il est allumé (W)': 'Power when on (W)', 'ex. 750': 'e.g. 750',
   'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. The device then counts as an estimated measurement: it lights up, grows and adds to its circuit.'
 };
@@ -290,7 +298,7 @@ function ceModele(cfg, hass, edit) {
   const build = (d, par, dep, hue, list) => {
     let k = EC_TYPES[d.type || 'power'] || 'w';
     if (k === 'w' && d.max) k = 'rad';
-    const n = { name: String(d.name), e: d.entity, k, note: d.note, on: d.threshold, max: d.max, lw: d.power, label: d.label, v: d.value, pw0: 0, par, dep, hue, d, list };
+    const n = { name: String(d.name), e: d.entity, k, note: d.note, on: d.threshold, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
     if (Number(d.watts) > 0) n.watts = Number(d.watts);
     n.kids = (d.children || []).map((c) => build(c, n, dep + 1, hue, d.children));
     if (d.entities) { n.k = 'sum'; n.es = [].concat(d.entities); n.e = undefined; }
@@ -301,13 +309,13 @@ function ceModele(cfg, hass, edit) {
     return n;
   };
   const h = cfg.home || {};
-  const centre = { name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h };
+  const centre = { name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, orb: EC_ORB.includes(h.orb) ? h.orb : undefined, img: h.image, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h };
   centre.kids = (cfg.nodes || []).map((d, i) => build(d, centre, 1, /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : CE_PALETTE[i % CE_PALETTE.length], cfg.nodes));
   if (h.entity) { centre.e = h.entity; centre.k = 'w'; centre.p = plat(h.entity); } else { centre.k = 'sum'; centre.es = mesures(centre); centre.vs = estimees(centre); centre.p = 'calc'; }
   const src = [], S = cfg.sources || {};
   const mk = (slot, nom, ico, k, hue, deg) => {
     const d = S[slot], base = { pw0: 0, par: null, dep: 0, hue, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
-    if (d && d.entity) src.push(Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, note: d.note, p: plat(d.entity), d }));
+    if (d && d.entity) src.push(Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d }));
     else if (edit) src.push(Object.assign(base, { name: ecT(nom), icon: ico, ghost: true, p: 'calc', d: d || {} }));
   };
   mk('grid', 'Réseau', 'mdi:transmission-tower', 'net', CE_LINKY, -90);
@@ -370,13 +378,44 @@ function ecTheme(id) {
   return ecTh;
 }
 
+// ---- contenu des orbes : icônes MDI (chemin SVG lu sur un ha-icon caché) et images (SVG/PNG) mises en cache ----
+const EC_ORB = ['none', 'icon', 'image', 'power', 'name', 'percent'];
+const EC_ICO_CACHE = new Map(), EC_IMG_CACHE = new Map();
+function ecIcone(nom) {
+  if (!nom) return null;
+  const e = EC_ICO_CACHE.get(nom);
+  if (e) return e.p;
+  if (!customElements.get('ha-icon')) return null;           // HA pas encore prêt : on réessaiera
+  const ent = { p: null }; EC_ICO_CACHE.set(nom, ent);
+  let box = document.getElementById('ec-icones');
+  if (!box) { box = document.createElement('div'); box.id = 'ec-icones'; box.style.cssText = 'position:fixed;left:-9999px;top:0;width:24px;height:24px;overflow:hidden;pointer-events:none'; document.body.append(box); }
+  const el = document.createElement('ha-icon'); el.setAttribute('icon', nom); box.append(el);
+  let essais = 0;
+  const lire = () => {
+    const sv = el.shadowRoot && el.shadowRoot.querySelector('ha-svg-icon');
+    let d = sv && (sv.path || (sv.shadowRoot && sv.shadowRoot.querySelector('path') && sv.shadowRoot.querySelector('path').getAttribute('d')));
+    if (!d) { const p = el.querySelector('path'); d = p && p.getAttribute('d'); }
+    if (d) { ent.p = new Path2D(d); el.remove(); } else if (essais++ < 40) setTimeout(lire, 150); else el.remove();
+  };
+  setTimeout(lire, 30);
+  return null;
+}
+function ecImage(url) {
+  if (!url) return null;
+  let e = EC_IMG_CACHE.get(url);
+  if (!e) { e = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = e.im.naturalWidth > 0; }; e.im.src = url; EC_IMG_CACHE.set(url, e); }
+  return e.ok ? e.im : null;
+}
+
 // apparence (appearance:) : largeur de l'ellipse, épaisseur des traits, visibilité des éléments éteints, thème
 function ecApparence(cfg) {
   const a = (cfg && cfg.appearance) || {};
   const num = (v, d, lo, hi) => (v !== '' && v != null && Number.isFinite(Number(v)) ? ceClamp(Number(v), lo, hi) : d);
   return {
     stretch: a.stretch === undefined || a.stretch === 'auto' ? 'auto' : num(a.stretch, CE_KX, 0.9, 2.8),
-    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), theme: EC_THEMES[a.theme] ? a.theme : 'cosmos'
+    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), theme: EC_THEMES[a.theme] ? a.theme : 'cosmos',
+    orb: EC_ORB.includes(a.orb) ? a.orb : 'none', orbScale: num(a.orb_scale, 1, 0.6, 2.5),
+    labels: ['all', 'name', 'none'].includes(a.labels) ? a.labels : 'all'
   };
 }
 
@@ -880,7 +919,7 @@ class EnergyConstellationCard extends HTMLElement {
       const cible = n.w > 0 ? cePW(n.w) : (n.live ? 0.12 : 0);
       n.pw0 += (cible - n.pw0) * 0.06;
       let R = n.kind === 'centre' ? 48 : n.kind === 'source' ? 23 : n.dep === 1 ? 19 + 18 * n.pw0 : n.kids.length ? 12 + 12 * n.pw0 : (n.live ? 6.5 + 7 * n.pw0 : 5);
-      R *= zs;
+      R *= zs * (n.kind === 'centre' ? 1 : AP.orbScale);
       if (n === this._fn) R += (60 - R) * this._fk;
       n.sr = R * (0.25 + 0.75 * p);
       n.al = ceClamp(p * 1.5, 0, 1) * (n === this._fn ? Math.max(this._gA, this._fk) : this._gA);
@@ -1031,7 +1070,50 @@ class EnergyConstellationCard extends HTMLElement {
     }
     if (down) { c.strokeStyle = ceRgba('#E2626B', 0.8 * a); c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, R + 3, 0, 6.283); c.stroke(); }
     c.restore();
+    this._contenu(n, x, y, R, a, hue, vivant);
     if (a > 0.3 || n === this._fn) this._hits.push({ n, x, y, r: Math.max(R + 6, 12) });
+  }
+
+  // contenu de l'orbe (orb: icon | image | power | name | percent | none), si elle est assez grande pour rester lisible
+  _contenu(n, x, y, R, a, hue, vivant) {
+    const AP = this._ap || ecApparence({});
+    const mode = n.orb || AP.orb;
+    if (!mode || mode === 'none' || R < 9 || a < 0.05) return;
+    const c = this._ctx, al = a * (vivant ? 1 : 0.65);
+    const [r, g, b] = ceRgb(hue), clair = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.72;
+    const coul = clair ? `rgba(22,34,43,${(0.85 * al).toFixed(3)})` : `rgba(255,255,255,${(0.95 * al).toFixed(3)})`;
+    c.save();
+    if (mode === 'icon') {
+      const p = ecIcone(n.icon);
+      if (p) {
+        const s = R * 1.15;
+        c.translate(x - s / 2, y - s / 2); c.scale(s / 24, s / 24);
+        c.shadowColor = clair ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.55)'; c.shadowBlur = 3;
+        c.fillStyle = coul; c.fill(p);
+      }
+    } else if (mode === 'image') {
+      const im = ecImage(n.img);
+      if (im) {
+        const s = R * 1.55, k = Math.min(s / im.naturalWidth, s / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+        c.beginPath(); c.arc(x, y, R * 0.92, 0, 6.283); c.clip();
+        c.globalAlpha = al; c.drawImage(im, x - w / 2, y - h / 2, w, h);
+      }
+    } else {
+      let t = mode === 'power' ? (n.w > 0 ? EC.fW(n.w) : (n.res && n.res.s === 'down' ? '—' : '0 W'))
+        : mode === 'percent' ? (n.kind === 'centre' ? '100 %' : (this._pct(n) !== null ? this._pct(n) + ' %' : ''))
+        : (n.titre || n.name);
+      if (mode === 'power' && n.k === 'batt') t = String((n.res && n.res.v) || '').split(' · ')[0];
+      if (!t) { c.restore(); return; }
+      let fs = Math.min(R * 0.62, 26);
+      c.font = `700 ${fs}px ${mode === 'name' ? CE_SANS : CE_MONO}`;
+      const lim = R * 1.7, mw = c.measureText(t).width;
+      if (mw > lim) { fs = Math.max(7, fs * lim / mw); c.font = `700 ${fs}px ${mode === 'name' ? CE_SANS : CE_MONO}`; }
+      if (fs < 7.5) { c.restore(); return; }
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.shadowColor = clair ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.7)'; c.shadowBlur = 4;
+      c.fillStyle = coul; c.fillText(t, x, y + fs * 0.04);
+    }
+    c.restore();
   }
 
   _txt(s, x, y, font, col, align) {
@@ -1055,6 +1137,8 @@ class EnergyConstellationCard extends HTMLElement {
     const a = n.al * ceClamp((this._gA - 0.3) / 0.5, 0, 1), C = this._M.centre;
     if (a < 0.05 || n === this._fn && this._fk > 0.2) return;
     if (n.kind === 'centre') {
+      const labC = (this._ap && this._ap.labels) || 'all';
+      if (labC === 'none' && this._hov !== n) return;
       // nom de la maison : placé dans la direction la plus libre (loin des faisceaux), de préférence en bas
       const angs = this._M.src.concat(C.kids).filter((k) => k.al > 0.05).map((k) => Math.atan2(k.sy - n.sy, k.sx - n.sx));
       const ecart = (u, v) => { const d = Math.abs(u - v) % 6.2832; return d > 3.1416 ? 6.2832 - d : d; };
@@ -1067,17 +1151,21 @@ class EnergyConstellationCard extends HTMLElement {
       const al = cs > 0.35 ? 'left' : cs < -0.35 ? 'right' : 'center';
       const y = sn > 0.35 ? py + 6 : sn < -0.35 ? py - 32 : py - 12;
       this._txt(n.titre || ecT('Maison'), px, y, `600 17px ${CE_SANS}`, `rgba(${ecTh.ink},${(0.96 * a).toFixed(3)})`, al);
-      this._chip(this._court(n), px, y + 22, CE_CENTRE, al, a);
+      if (labC === 'all' || this._hov === n) this._chip(this._court(n), px, y + 22, CE_CENTRE, al, a);
       return;
     }
     const side = n.sx < C.sx - 6 ? -1 : 1, al = side < 0 ? 'right' : 'left';
     const x = n.sx + side * (n.sr + (n.kind === 'leaf' ? 8 : 13) + (n.kind === 'hub' ? n.sr * 0.25 : 0));
     const hov = this._hov === n, zoom = this._s >= 1.05;
+    // étiquettes : all = nom + valeurs ; name = nom seul ; none = rien (sauf au survol)
+    const lab = (this._ap && this._ap.labels) || 'all';
+    if (lab === 'none' && !hov) return;
+    const chips = lab === 'all' || hov;
     if (n.kind === 'leaf') {
       // appareil éteint : nom seul, en discret (sinon il passe inaperçu, ex. le four)
       if (!(hov || zoom || n.live || n.res.s === 'down')) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
       this._txt(n.name, x, n.sy - 9, `500 11.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((n.live || hov ? 0.9 : 0.6) * a).toFixed(3)})`, al);
-      this._chip(this._court(n), x, n.sy + 9, this._couleur(n), al, a);
+      if (chips) this._chip(this._court(n), x, n.sy + 9, this._couleur(n), al, a);
       return;
     }
     const grand = n.dep === 1 || n.kind === 'source';
@@ -1087,6 +1175,7 @@ class EnergyConstellationCard extends HTMLElement {
     const p = n.kind === 'hub' ? this._pct(n) : null, pt = p !== null ? p + ' %' : null;
     let xv = x;
     if (pt && side < 0) { this._ctx.font = `600 11px ${CE_MONO}`; xv = x - this._ctx.measureText(pt).width - 12 - 5; }
+    if (!chips) return;
     const b = this._chip(this._court(n), xv, n.sy + 10, this._couleur(n), al, a);
     if (pt) this._chip(pt, side > 0 ? b[1] + 5 : x, n.sy + 10, '#CFE7E1', al, a * 0.85);
   }
@@ -1564,6 +1653,16 @@ class EnergyConstellationCard extends HTMLElement {
       return champ('Icône', w, 'Vide = icône de l’entité. Format mdi:nom (materialdesignicons.com).');
     };
     const btn = (ic, lib, cls, fn) => { const b = ceEl('button', 'btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = `<ha-icon icon="${ic}"></ha-icon>`; b.append(ecT(lib)); b.addEventListener('click', fn); return b; };
+    // contenu de l'orbe (orb:) et image (image:) : réglables pour chaque orbe
+    const orbe = () => {
+      const s = ceEl('select');
+      [['', 'Par défaut (réglage Apparence)'], ['none', 'Rien'], ['icon', 'Icône'], ['image', 'Image (SVG, PNG)'], ['power', 'Puissance'], ['name', 'Nom'], ['percent', 'Pourcentage de la maison']]
+        .forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); s.append(o); });
+      s.value = get().orb || '';
+      s.addEventListener('change', () => { if (s.value) get().orb = s.value; else delete get().orb; this._edModif(true); });
+      plus(champ('Contenu de l’orbe', s));
+      if (get().orb === 'image') plus(texte('image', 'Adresse de l’image', '/local/mon-image.svg', { aide: 'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.' }));
+    };
     const nommer = (id) => {
       // nom automatique depuis l'entité quand le nom est encore celui par défaut
       const o = get(), s = id && this._hass.states[id];
@@ -1573,6 +1672,7 @@ class EnergyConstellationCard extends HTMLElement {
 
     if (centre) {
       plus(texte('name', 'Nom', 'Maison', { requis: true }));
+      orbe();
       plus(champ('Consommation totale (W)', this._edEntite(get, 'entity', 'power', () => this._edModif(true)),
         'Facultatif. Vide = somme des circuits mesurés.'));
       plus(texte('note', 'Note', '', { multi: true }));
@@ -1585,6 +1685,7 @@ class EnergyConstellationCard extends HTMLElement {
       if (n.slot === 'battery') plus(champ('Puissance de la batterie (W)', this._edEntite(get, 'power', 'power', () => this._edModif(false)), 'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).'));
       plus(texte('name', 'Nom', n.name));
       plus(ico());
+      orbe();
       if (n.slot !== 'solar') {
         const l = ceEl('label', 'chk'), c = ceEl('input'); c.type = 'checkbox'; c.checked = !!get().invert;
         c.addEventListener('change', () => { if (c.checked) get().invert = true; else delete get().invert; this._edModif(false); });
@@ -1631,6 +1732,7 @@ class EnergyConstellationCard extends HTMLElement {
       if (typ === 'temperature') plus(champ('Capteur qui indique la chauffe (W)', this._edEntite(get, 'power', 'power', () => this._edModif(false)), 'Facultatif : au-delà de 5 W, l’orbe s’allume.'));
       if (typ === 'percent') plus(texte('label', 'Libellé', 'ex. routage'));
       plus(ico());
+      orbe();
       if (n.dep === 1) {
         const c = ceEl('input'); c.type = 'color'; c.value = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : n.hue;
         c.addEventListener('input', () => { d.color = c.value; P.style.setProperty('--c', c.value); clearTimeout(tm); tm = setTimeout(() => this._edModif(false), 120); });
@@ -1687,7 +1789,17 @@ class EnergyConstellationCard extends HTMLElement {
     cb.addEventListener('change', () => { if (cb.checked) delete ap().stretch; else ap().stretch = Number(larg.querySelector('input').value); appliquer(true); });
     const lw = champ('Largeur de l’ellipse', larg, 'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.');
     lw.insertBefore(auto, larg);
-    champ('Épaisseur des traits', curseur(0.5, 3, 0.1, A0.lines, (v) => '× ' + ecFN(v, 1), (v) => { if (v === 1) delete ap().lines; else ap().lines = v; appliquer(false); }));
+    const so = ceEl('select');
+    [['none', 'Rien (sphère seule)'], ['icon', 'Icône'], ['power', 'Puissance'], ['name', 'Nom'], ['percent', 'Pourcentage de la maison']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); so.append(o); });
+    so.value = A0.orb;
+    so.addEventListener('change', () => { if (so.value === 'none') delete ap().orb; else ap().orb = so.value; appliquer(false); });
+    champ('Contenu des orbes', so, 'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.');
+    champ('Taille des orbes', curseur(0.6, 2.5, 0.05, A0.orbScale, (v) => '× ' + ecFN(v, 2), (v) => { if (v === 1) delete ap().orb_scale; else ap().orb_scale = v; appliquer(false); }));
+    const se = ceEl('select');
+    [['all', 'Nom et valeurs'], ['name', 'Nom seul'], ['none', 'Masquées (visibles au survol)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); se.append(o); });
+    se.value = A0.labels;
+    se.addEventListener('change', () => { if (se.value === 'all') delete ap().labels; else ap().labels = se.value; appliquer(false); });
+    champ('Étiquettes', se);    champ('Épaisseur des traits', curseur(0.5, 3, 0.1, A0.lines, (v) => '× ' + ecFN(v, 1), (v) => { if (v === 1) delete ap().lines; else ap().lines = v; appliquer(false); }));
     champ('Visibilité des appareils éteints', curseur(0, 1, 0.05, A0.idle, (v) => Math.round(v * 100) + ' %', (v) => { if (v === 0) delete ap().idle; else ap().idle = v; appliquer(false); }),
       'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.');
     const th = ceEl('select');
@@ -1910,4 +2022,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.2.1-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.3.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

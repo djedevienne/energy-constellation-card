@@ -175,6 +175,9 @@ Cliquez sur **Apparence** dans la barre d'édition. Chaque réglage s'applique e
 |---|---|
 | **Largeur de l'ellipse** | *Automatique* (par défaut) étire la constellation selon l'écran — large sur un écran 21:9, plus serrée sur une tablette. Décochez pour choisir vous-même. |
 | **Épaisseur des traits** | Liens et faisceaux plus fins ou plus épais. |
+| **Contenu des orbes** | Ce qui s'affiche **dans** les orbes : rien, l'icône, la puissance, le nom ou le pourcentage de la maison. Chaque orbe peut avoir le sien (cliquez dessus → *Contenu de l'orbe*), y compris une **image SVG ou PNG** à vous (`/local/…`). Affiché seulement si l'orbe est assez grande. |
+| **Taille des orbes** | Des orbes plus grosses, pratique avec du contenu dedans. |
+| **Étiquettes** | *Nom et valeurs*, *Nom seul* ou *Masquées* (visibles au survol). |
 | **Visibilité des appareils éteints** | Rend plus visibles les liens et les noms des appareils qui ne consomment rien. |
 | **Thème** | 10 ambiances, voir ci-dessous. Les circuits sans couleur imposée prennent la palette du thème ; le bouton *Couleurs du thème pour tous les circuits* retire les couleurs personnalisées. |
 
@@ -186,6 +189,9 @@ appearance:
   lines: 1.6
   idle: 0.85
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
+  orb: icon          # contenu des orbes : none, icon, power, name, percent
+  orb_scale: 1.5     # taille des orbes (0.6 à 2.5)
+  labels: name       # étiquettes : all, name, none
 ```
 
 Les 10 thèmes — de gauche à droite et de haut en bas : Cosmos, Sobre, Nébuleuse, Aurore boréale, Braise, Océan, Néon, Art déco, Plan d'architecte, Arctique (clair).
@@ -247,6 +253,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `color` | Premier niveau seulement : couleur de la branche, ex. `'#FF7C9E'` |
 | `threshold` | W au-delà desquels l'appareil est « en marche » (5 par défaut) |
 | `max` | Puissance nominale en W, affichée à côté de la valeur |
+| `orb` | Contenu de cette orbe : `none`, `icon`, `image`, `power`, `name`, `percent` (remplace le réglage général) — aussi pour `home` et les sources |
+| `image` | Avec `orb: image` : adresse d'un SVG ou PNG, ex. `/local/logos/four.svg` |
 | `watts` | Types `switch` / `climate` : puissance estimée en W quand il est allumé — comptée comme une mesure |
 | `power` | Type `temperature` : capteur de puissance qui indique la chauffe |
 | `label` | Type `percent` : mot affiché avant la valeur |

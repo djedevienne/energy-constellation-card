@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- **Orb content**: show the icon, the power, the name, the share of the home or your own SVG/PNG image inside the orbs (`orb:`, `image:`), per orb or for all of them (Appearance).
+- **Orb size** slider (`orb_scale`) and **labels** mode: name and values, name only, or hidden (`labels`).
+- Includes 1.2.1: the home's label is placed away from the beams.
+
 ## 1.2.1
 
 - The home's name and power are placed in the freest direction around the centre, instead of always below it, so they no longer sit on a beam.

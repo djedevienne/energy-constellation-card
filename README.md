@@ -165,7 +165,28 @@ While it is on, the orb behaves exactly like a measured one: it lights up, grows
 
 ![Moving a device](images/move.png)
 
-### Step 7 — Save
+### Step 7 — Adjust the look
+
+Click **Appearance** in the editing bar. Every change shows up live:
+
+| Setting | What it does |
+|---|---|
+| **Ellipse width** | *Automatic* (default) stretches the constellation to fit the screen — wide on a 21:9 monitor, tighter on a tablet. Untick it to choose the width yourself. |
+| **Line thickness** | Thinner or bolder links and beams. |
+| **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. |
+| **Theme** | *Cosmos*: glow, particles and stars. *Minimal*: no glow, flat background taken from your Home Assistant theme. |
+
+In YAML:
+
+```yaml
+appearance:
+  stretch: auto      # or a number between 0.9 and 2.8
+  lines: 1.6
+  idle: 0.85
+  theme: minimal     # or cosmos
+```
+
+### Step 8 — Save
 
 Click **Save**. The card rewrites itself in your dashboard and leaves edit mode.
 
@@ -193,6 +214,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `height` | full view height | Any CSS height: `80vh`, `900px`, `calc(100vh - 76px)` |
 | `language` | Home Assistant language | `en` or `fr` |
 | `editable` | `true` | `false` hides the pencil |
+| `appearance` | see below | `stretch`, `lines`, `idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
 | `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
 | `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (see below) |

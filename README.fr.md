@@ -165,7 +165,28 @@ Tant qu'il est allumé, l'orbe se comporte exactement comme une vraie mesure : e
 
 ![Déplacer un appareil](images/move-fr.png)
 
-### Étape 7 — Enregistrer
+### Étape 7 — Régler l'apparence
+
+Cliquez sur **Apparence** dans la barre d'édition. Chaque réglage s'applique en direct :
+
+| Réglage | Effet |
+|---|---|
+| **Largeur de l'ellipse** | *Automatique* (par défaut) étire la constellation selon l'écran — large sur un écran 21:9, plus serrée sur une tablette. Décochez pour choisir vous-même. |
+| **Épaisseur des traits** | Liens et faisceaux plus fins ou plus épais. |
+| **Visibilité des appareils éteints** | Rend plus visibles les liens et les noms des appareils qui ne consomment rien. |
+| **Thème** | *Cosmos* : lueurs, particules et étoiles. *Sobre* : sans lueurs, fond uni repris de votre thème Home Assistant. |
+
+En YAML :
+
+```yaml
+appearance:
+  stretch: auto      # ou un nombre entre 0.9 et 2.8
+  lines: 1.6
+  idle: 0.85
+  theme: minimal     # ou cosmos
+```
+
+### Étape 8 — Enregistrer
 
 Cliquez sur **Enregistrer**. La carte se réécrit dans votre tableau de bord et quitte le mode édition.
 
@@ -193,6 +214,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `height` | hauteur de la vue | Toute hauteur CSS : `80vh`, `900px`, `calc(100vh - 76px)` |
 | `language` | langue de Home Assistant | `fr` ou `en` |
 | `editable` | `true` | `false` masque le crayon |
+| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
 | `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
 | `home` | — | Le centre : `name`, `entity` (puissance totale, facultatif), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (voir ci-dessous) |

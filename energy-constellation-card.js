@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.1.0
+ * Documentation: README.md · Version: 1.2.0
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -22,6 +22,8 @@
  *            threshold, max, power (temperature), label (percent), value (text), note, children,
  *            watts (switch/climate: estimated W while it is on, added to its circuit).
  * Card keys: title, height, language (fr|en), editable (false hides the pencil), link, link_icon, link_title.
+ * appearance: { stretch: auto|0.9-2.8 (ellipse width), lines: 0.5-3 (line thickness), idle: 0-1 (visibility of idle
+ *              devices), theme: cosmos|minimal } — also set live from the editor (pencil → Appearance).
  * (Code comments are in French: the card was born in a French home.)
  */
 const CE_PALETTE = ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'];
@@ -94,6 +96,12 @@ const EC_EN = {
   'Constellation enregistrée': 'Constellation saved', 'Enregistrement impossible : ': 'Could not save: ',
   'Config YAML copiée dans le presse-papiers': 'YAML config copied to the clipboard', 'Copie impossible dans ce navigateur': 'Copying is not possible in this browser',
   'Déplacer sous « {a} »': 'Move under “{a}”',
+  'Apparence': 'Appearance', 'Toute la constellation': 'Whole constellation', 'Automatique, selon la largeur de l’écran': 'Automatic, from the screen width',
+  'Largeur de l’ellipse': 'Ellipse width', 'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.': 'Spread the orbs to fill a wide screen, or bring them closer on a tablet.',
+  'Épaisseur des traits': 'Line thickness', 'Visibilité des appareils éteints': 'Visibility of idle devices',
+  'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.': 'Makes the links and names of devices that draw nothing right now easier to see.',
+  'Thème': 'Theme', 'Cosmos (lueurs, particules, étoiles)': 'Cosmos (glow, particles, stars)', 'Sobre (sans lueurs, fond du thème Home Assistant)': 'Minimal (no glow, Home Assistant theme background)',
+  'Valeurs par défaut': 'Reset to defaults',
   ' · estimé': ' · estimated', 'Puissance quand il est allumé (W)': 'Power when on (W)', 'ex. 750': 'e.g. 750',
   'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. The device then counts as an estimated measurement: it lights up, grows and adds to its circuit.'
 };
@@ -314,9 +322,22 @@ function ceModele(cfg, hass, edit) {
 
 // ---- disposition radiale (monde) : ellipse aplatie, départs en éventail sous les sources ----
 const CE_KX = 1.32, CE_KY = 0.8, CE_RAY = [0, 250, 455, 630, 780];
-function ceDisposer(M) {
+
+// apparence (appearance:) : largeur de l'ellipse, épaisseur des traits, visibilité des éléments éteints, thème
+function ecApparence(cfg) {
+  const a = (cfg && cfg.appearance) || {};
+  const num = (v, d, lo, hi) => (v !== '' && v != null && Number.isFinite(Number(v)) ? ceClamp(Number(v), lo, hi) : d);
+  return {
+    stretch: a.stretch === undefined || a.stretch === 'auto' ? 'auto' : num(a.stretch, CE_KX, 0.9, 2.8),
+    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), theme: a.theme === 'minimal' ? 'minimal' : 'cosmos'
+  };
+}
+
+// kx : étirement horizontal de l'ellipse (1.32 = rendu d'origine ; « auto » l'adapte à la largeur, voir _etirer)
+function ceDisposer(M, kx = CE_KX) {
+  M.kx = kx;
   const poids = (n) => (n.kids.length ? n.kids.reduce((a, c) => a + poids(c), 0) : 1);
-  const pose = (n, r) => { n.wx = Math.cos(n.ang) * r * CE_KX; n.wy = Math.sin(n.ang) * r * CE_KY; };
+  const pose = (n, r) => { n.wx = Math.cos(n.ang) * r * kx; n.wy = Math.sin(n.ang) * r * CE_KY; };
   const ray = (d) => (CE_RAY[d] !== undefined ? CE_RAY[d] : 780 + (d - 4) * 140);
   const placer = (n, a0, a1) => {
     n.ang = (a0 + a1) / 2;
@@ -348,6 +369,13 @@ const CE_CSS = `
 .wrap{position:relative;height:100%;overflow:hidden;color:var(--ink);font-family:${CE_SANS};font-size:13px;user-select:none;-webkit-user-select:none;
   background:radial-gradient(ellipse 75% 65% at 50% 40%,#23443f 0%,#15302f 34%,#0c1819 66%,#060a0b 100%)}
 .wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
+/* thème sobre : fond uni du thème Home Assistant, sans vignette */
+.wrap.min{background:var(--ha-card-background,var(--card-background-color,#1c1f22))}
+.wrap.min::after{display:none}
+@media (max-width:1300px){.ebar .tip{display:none}}
+.ed input[type=range]{padding:0;height:26px;accent-color:#E9C27A;background:none;border:0;box-shadow:none}
+.ed .rg{display:flex;align-items:center;gap:10px}
+.ed .rg output{font:12px ${CE_MONO};color:var(--ink);min-width:46px;text-align:right}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas.drag{cursor:grabbing} canvas.hov{cursor:pointer}
 .wrap.foc canvas{cursor:default}
@@ -564,7 +592,8 @@ class EnergyConstellationCard extends HTMLElement {
     const lg = cfg.language || (this._hass.locale && this._hass.locale.language) || this._hass.language || ecLang;
     ecLang = /^fr/i.test(lg) ? 'fr' : 'en';
     const M = ceModele(cfg, this._hass);
-    ceDisposer(M);
+    this._ap = ecApparence(cfg);
+    ceDisposer(M);   // provisoire : _taille() l'ajuste à la largeur une fois la carte mesurée
     this._M = M;
     this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, ...(n.es || [])].filter(Boolean)))];
     if (cfg.height || cfg.hauteur) this.style.height = cfg.height || cfg.hauteur;
@@ -594,6 +623,7 @@ class EnergyConstellationCard extends HTMLElement {
         <div class="ebar" id="ebar" hidden>
           <span class="lb"><ha-icon icon="mdi:pencil"></ha-icon>${ecT('Mode édition')}</span>
           <span class="tip" id="etip"></span>
+          <button type="button" class="btn" id="eap"><ha-icon icon="mdi:palette-outline"></ha-icon>${ecT('Apparence')}</button>
           <button type="button" class="btn" id="eyaml" title="${ecT('Copier la config YAML')}"><ha-icon icon="mdi:code-braces"></ha-icon>YAML</button>
           <button type="button" class="btn" id="eann">${ecT('Annuler')}</button>
           <button type="button" class="btn ok" id="eok">${ecT('Enregistrer')}</button>
@@ -614,6 +644,7 @@ class EnergyConstellationCard extends HTMLElement {
     $('eann').addEventListener('click', () => this._editer(false));
     $('eok').addEventListener('click', () => this._edEnregistrer());
     $('eyaml').addEventListener('click', () => this._edYaml());
+    $('eap').addEventListener('click', () => this._edApparence());
     $('etip').textContent = ecT(tactile ? 'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer' : 'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer');
     // link: chemin d'une autre vue (bouton à côté de la constellation), link_icon / link_title facultatifs
     if (!cfg.link) $('vues').hidden = true;
@@ -643,11 +674,29 @@ class EnergyConstellationCard extends HTMLElement {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this._W = W; this._H = H; this._dpr = dpr;
     this._cv.width = Math.round(W * dpr); this._cv.height = Math.round(H * dpr);
+    if (!this._foc) this._etirer(this._M);
     if (this._foc) {
       const { ax, ay } = this._ancre(), n = this._foc;
       this._tw = null; this._tx = ax - n.wx * this._s; this._ty = ay - n.wy * this._s;
       this._renderFocus(false);
     } else if (!this._user) this._ajuster(false);
+  }
+
+  // largeur de l'ellipse : fixe (appearance.stretch) ou « auto », calculée pour que la constellation
+  // ait les proportions de la zone disponible (plus large sur un écran 21:9, plus serrée sur une tablette)
+  _etirer(M) {
+    const A = this._ap || ecApparence({});
+    let kx = A.stretch;
+    if (kx === 'auto') {
+      const W0 = this._W, H0 = this._H;
+      if (!W0 || !H0) { ceDisposer(M); return; }
+      ceDisposer(M, 1);
+      const B = M.bornes, xw = B.x1 - B.x0 - 300, h = B.y1 - B.y0;
+      const W = this._edit && W0 > 1000 ? W0 - 392 : W0, aw = W - 40, ah = H0 - 64 - (this._edit ? 24 : 104);
+      kx = xw > 0 && ah > 0 ? ceClamp((aw / ah * h - 300) / xw, 1.05, 2.4) : CE_KX;
+    }
+    ceDisposer(M, kx);
+    this.$('wrap').classList.toggle('min', A.theme === 'minimal');
   }
 
   // cadrage de toute la constellation (place réservée en haut pour les outils, en bas pour les chiffres)
@@ -751,8 +800,9 @@ class EnergyConstellationCard extends HTMLElement {
     ctx.setTransform(this._dpr, 0, 0, this._dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // poussière d'étoiles
-    this._stars.forEach((p) => {
+    // poussière d'étoiles (pas dans le thème sobre)
+    const AP = this._ap || ecApparence({}), sobre = AP.theme === 'minimal';
+    if (!sobre) this._stars.forEach((p) => {
       const y = ((p.y + t * p.v * 0.2) % 1) * H, a = p.a * (0.6 + 0.4 * Math.sin(t * 0.8 + p.ph));
       ctx.fillStyle = `rgba(190,240,225,${a.toFixed(3)})`;
       ctx.beginPath(); ctx.arc(p.x * W, y, p.r, 0, 6.283); ctx.fill();
@@ -780,18 +830,21 @@ class EnergyConstellationCard extends HTMLElement {
         const r = CE_RAY[d] * s * ceEase((intro - 0.2 * d) / 1.2);
         if (r <= 0) return;
         ctx.strokeStyle = `rgba(150,225,210,${(0.07 * gA).toFixed(3)})`;
-        ctx.beginPath(); ctx.ellipse(C.sx, C.sy, r * CE_KX, r * CE_KY, 0, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(C.sx, C.sy, r * M.kx, r * CE_KY, 0, 0, 6.283); ctx.stroke();
       });
       ctx.restore();
     }
 
-    // liens
+    // liens : épaisseur (lines) et visibilité des éléments éteints (idle) réglables dans « Apparence »
+    const L = AP.lines, I = AP.idle;
     ctx.lineCap = 'round';
     const faisceau = (n) => {
       const a = Math.min(n.al, C.al);
       if (a < 0.01) return;
-      if (n.live && (n.w > 0 || n.kind === 'source')) this._beam(n.sx, n.sy, C.sx, C.sy, 0.7 + 1.4 * n.pw0, 1.6 + 10 * Math.max(n.pw0, 0.1), n.hue, a);
-      else { ctx.strokeStyle = `rgba(200,228,220,${(0.13 * a).toFixed(3)})`; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
+      const kb = 0.5 + 0.5 * L;
+      if (sobre && n.live && (n.w > 0 || n.kind === 'source')) { ctx.strokeStyle = ceRgba(n.hue, 0.85 * a); ctx.lineWidth = (1.4 + 4 * n.pw0) * L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
+      else if (n.live && (n.w > 0 || n.kind === 'source')) this._beam(n.sx, n.sy, C.sx, C.sy, (0.7 + 1.4 * n.pw0) * kb, (1.6 + 10 * Math.max(n.pw0, 0.1)) * kb, n.hue, a);
+      else { ctx.strokeStyle = `rgba(200,228,220,${((0.13 + 0.32 * I) * a).toFixed(3)})`; ctx.lineWidth = L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
     };
     M.src.forEach(faisceau);
     C.kids.forEach(faisceau);
@@ -801,17 +854,17 @@ class EnergyConstellationCard extends HTMLElement {
       ctx.beginPath(); ctx.moveTo(P.sx, P.sy); ctx.lineTo(n.sx, n.sy);
       if (n.live) {
         ctx.setLineDash([3, 5]); ctx.lineDashOffset = -t * (16 + 34 * n.pw0);
-        ctx.strokeStyle = ceRgba(n.hue, 0.7 * a); ctx.lineWidth = 1 + 1.8 * n.pw0;
+        ctx.strokeStyle = ceRgba(n.hue, (0.7 + 0.25 * I) * a); ctx.lineWidth = (1 + 1.8 * n.pw0) * L;
       } else {
-        ctx.setLineDash([1.5, 4.5]); ctx.lineDashOffset = 0;
-        ctx.strokeStyle = `rgba(200,228,220,${(0.24 * a).toFixed(3)})`; ctx.lineWidth = 1;
+        ctx.setLineDash(I > 0.5 ? [3, 5] : [1.5, 4.5]); ctx.lineDashOffset = 0;
+        ctx.strokeStyle = `rgba(200,228,220,${((0.24 + 0.36 * I) * a).toFixed(3)})`; ctx.lineWidth = L;
       }
       ctx.stroke();
     });
     ctx.setLineDash([]);
 
     // particules : l'énergie circule des sources vers la maison, puis vers chaque appareil
-    if (!this._rm) {
+    if (!this._rm && !sobre) {
       ctx.globalCompositeOperation = 'lighter';
       M.src.forEach((n) => {
         if (!n.live || n.al < 0.05) return;
@@ -872,8 +925,9 @@ class EnergyConstellationCard extends HTMLElement {
     const pw = n.kind === 'centre' ? Math.max(0.35, n.pw0) : n.pw0, light = ceMix(hue, '#ffffff', 0.6);
     const foc = n === this._fn && this._fk > 0.05;
     c.save();
-    // halo
-    if (vivant) {
+    const sobre = this._ap && this._ap.theme === 'minimal';
+    // halo (pas dans le thème sobre)
+    if (vivant && !sobre) {
       c.globalCompositeOperation = 'lighter';
       const g = c.createRadialGradient(x, y, R * 0.6, x, y, R * (2.3 + 1.4 * pw));
       g.addColorStop(0, ceRgba(hue, (0.3 + 0.25 * pw) * a)); g.addColorStop(1, ceRgba(hue, 0));
@@ -881,8 +935,8 @@ class EnergyConstellationCard extends HTMLElement {
       c.globalCompositeOperation = 'source-over';
     }
     // couronne « onde » : des épines dont l'amplitude suit la puissance
-    if (n.kind !== 'leaf' && R > 9) {
-      const nb = Math.round(ceClamp(R * 2.4, 56, 150)), r0 = R * 1.14, amp = R * (vivant ? 0.1 + 0.62 * pw : 0.07);
+    if (n.kind !== 'leaf' && R > 9 && !sobre) {
+      const nb =Math.round(ceClamp(R * 2.4, 56, 150)), r0 = R * 1.14, amp = R * (vivant ? 0.1 + 0.62 * pw : 0.07);
       c.beginPath();
       for (let i = 0; i < nb; i++) {
         const an = i / nb * 6.283 + t * 0.04, nz = 0.5 + 0.5 * Math.sin(i * 1.93 + n.seed + t * 2.2) * Math.cos(i * 0.71 - t * 1.6 + n.seed);
@@ -947,7 +1001,7 @@ class EnergyConstellationCard extends HTMLElement {
     const hov = this._hov === n, zoom = this._s >= 1.05;
     if (n.kind === 'leaf') {
       // appareil éteint : nom seul, en discret (sinon il passe inaperçu, ex. le four)
-      if (!(hov || zoom || n.live || n.res.s === 'down')) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(255,255,255,${(0.38 * a).toFixed(3)})`, al); return; }
+      if (!(hov || zoom || n.live || n.res.s === 'down')) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(255,255,255,${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
       this._txt(n.name, x, n.sy - 9, `500 11.5px ${CE_SANS}`, `rgba(255,255,255,${((n.live || hov ? 0.9 : 0.6) * a).toFixed(3)})`, al);
       this._chip(this._court(n), x, n.sy + 9, this._couleur(n), al, a);
       return;
@@ -1250,8 +1304,10 @@ class EnergyConstellationCard extends HTMLElement {
 
   _rebatir() {
     const old = new Map((this._M ? this._M.all : []).map((n) => [this._cle(n), n]));
-    const M = ceModele(this._edit ? this._draft : this._config, this._hass, this._edit);
-    ceDisposer(M);
+    const cfgA = this._edit ? this._draft : this._config;
+    this._ap = ecApparence(cfgA);
+    const M = ceModele(cfgA, this._hass, this._edit);
+    this._etirer(M);
     M.all.forEach((n) => { const o = old.get(this._cle(n)); if (o) n.pw0 = o.pw0; });
     this._M = M;
     this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, ...(n.es || [])].filter(Boolean)))];
@@ -1521,6 +1577,56 @@ class EnergyConstellationCard extends HTMLElement {
     P.classList.remove('off');
   }
 
+  // panneau « Apparence » : réglages globaux appliqués en direct, enregistrés dans appearance:
+  _edApparence() {
+    this._esel = null;
+    const P = this.$('edp'), D = this._draft, A0 = ecApparence(D);
+    const ap = () => (D.appearance = D.appearance || {});
+    const appliquer = (relayout) => {
+      if (D.appearance && !Object.keys(D.appearance).length) delete D.appearance;
+      this._ap = ecApparence(D);
+      if (relayout) { this._etirer(this._M); if (!this._user) this._ajuster(false); }
+      this.$('wrap').classList.toggle('min', this._ap.theme === 'minimal');
+      this._edDirty(true);
+    };
+    P.style.setProperty('--c', CE_CENTRE);
+    P.innerHTML = `<button class="x" type="button" title="${ecT('Fermer')}"><ha-icon icon="mdi:close"></ha-icon></button>
+      <div class="cat"><ha-icon icon="mdi:palette-outline"></ha-icon><span>${ecT('Toute la constellation')}</span></div><h2>${ecT('Apparence')}</h2>`;
+    P.querySelector('.x').addEventListener('click', () => P.classList.add('off'));
+    const champ = (lib, el, aide) => {
+      const l = ceEl('label'); l.textContent = ecT(lib); l.append(el);
+      if (aide) { const a = ceEl('p', 'aide'); a.textContent = ecT(aide); l.append(a); }
+      P.append(l); return l;
+    };
+    const curseur = (min, max, pas, val, fmt, surChange) => {
+      const w = ceEl('div', 'rg'), r = ceEl('input'), o = ceEl('output');
+      r.type = 'range'; r.min = min; r.max = max; r.step = pas; r.value = val; o.textContent = fmt(val);
+      r.addEventListener('input', () => { o.textContent = fmt(Number(r.value)); surChange(Number(r.value)); });
+      w.append(r, o); return w;
+    };
+    // largeur de l'ellipse
+    const auto = ceEl('label', 'chk'), cb = ceEl('input');
+    cb.type = 'checkbox'; cb.checked = A0.stretch === 'auto';
+    auto.append(cb, ecT('Automatique, selon la largeur de l’écran'));
+    const larg = curseur(0.9, 2.8, 0.05, A0.stretch === 'auto' ? Math.round(this._M.kx * 100) / 100 : A0.stretch, (v) => '× ' + ecFN(v, 2), (v) => { ap().stretch = v; cb.checked = false; appliquer(true); });
+    cb.addEventListener('change', () => { if (cb.checked) delete ap().stretch; else ap().stretch = Number(larg.querySelector('input').value); appliquer(true); });
+    const lw = champ('Largeur de l’ellipse', larg, 'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.');
+    lw.insertBefore(auto, larg);
+    champ('Épaisseur des traits', curseur(0.5, 3, 0.1, A0.lines, (v) => '× ' + ecFN(v, 1), (v) => { if (v === 1) delete ap().lines; else ap().lines = v; appliquer(false); }));
+    champ('Visibilité des appareils éteints', curseur(0, 1, 0.05, A0.idle, (v) => Math.round(v * 100) + ' %', (v) => { if (v === 0) delete ap().idle; else ap().idle = v; appliquer(false); }),
+      'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.');
+    const th = ceEl('select');
+    [['cosmos', 'Cosmos (lueurs, particules, étoiles)'], ['minimal', 'Sobre (sans lueurs, fond du thème Home Assistant)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); th.append(o); });
+    th.value = A0.theme;
+    th.addEventListener('change', () => { if (th.value === 'cosmos') delete ap().theme; else ap().theme = th.value; appliquer(false); });
+    champ('Thème', th);
+    const acts = ceEl('div', 'acts'), rz = ceEl('button', 'btn');
+    rz.type = 'button'; rz.innerHTML = '<ha-icon icon="mdi:restore"></ha-icon>'; rz.append(ecT('Valeurs par défaut'));
+    rz.addEventListener('click', () => { delete D.appearance; appliquer(true); this._edApparence(); });
+    acts.append(rz); P.append(acts);
+    P.classList.remove('off');
+  }
+
   async _edEnregistrer() {
     const propre = ecNettoyer(this._draft);
     try { ecValider(propre); } catch (e) { this._toast(e.message, true); return; }
@@ -1723,4 +1829,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.1.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.2.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- **Appearance panel** in the editor (pencil → Appearance), applied live: ellipse width, line thickness, visibility of idle devices, theme.
+- **Automatic width**: the constellation stretches to the shape of the screen (wide monitors, tablets).
+- **Minimal theme**: no glow, particles or stars, flat background from the Home Assistant theme.
+- New `appearance:` option (`stretch`, `lines`, `idle`, `theme`). Thanks to the community for the suggestions.
+
 ## 1.1.0
 
 - **Estimated power**: `watts:` on a switch or climate node (field *Power when on* in the editor). While it is on, the orb counts as a measurement and is added to its circuit — no smart plug needed.

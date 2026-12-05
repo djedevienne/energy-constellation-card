@@ -174,7 +174,7 @@ Click **Appearance** in the editing bar. Every change shows up live:
 | **Ellipse width** | *Automatic* (default) stretches the constellation to fit the screen — wide on a 21:9 monitor, tighter on a tablet. Untick it to choose the width yourself. |
 | **Line thickness** | Thinner or bolder links and beams. |
 | **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. |
-| **Theme** | *Cosmos*: glow, particles and stars. *Minimal*: no glow, flat background taken from your Home Assistant theme. |
+| **Theme** | 10 moods, see below. Circuits without their own colour take the theme palette; *Theme colours for every circuit* removes custom colours. |
 
 In YAML:
 
@@ -183,8 +183,12 @@ appearance:
   stretch: auto      # or a number between 0.9 and 2.8
   lines: 1.6
   idle: 0.85
-  theme: minimal     # or cosmos
+  theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
 ```
+
+The 10 themes — left to right, top to bottom: Cosmos, Minimal, Nebula, Northern lights, Ember, Ocean, Neon, Art deco, Blueprint, Arctic (light).
+
+![The 10 themes](images/themes.jpg)
 
 ### Step 8 — Save
 

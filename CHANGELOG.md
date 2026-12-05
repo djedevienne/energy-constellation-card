@@ -4,7 +4,7 @@
 
 - **Appearance panel** in the editor (pencil → Appearance), applied live: ellipse width, line thickness, visibility of idle devices, theme.
 - **Automatic width**: the constellation stretches to the shape of the screen (wide monitors, tablets).
-- **Minimal theme**: no glow, particles or stars, flat background from the Home Assistant theme.
+- **10 themes**: Cosmos, Minimal (Home Assistant background, no effects), Nebula, Northern lights, Ember, Ocean, Neon, Art deco, Blueprint and Arctic (light). Each sets the background, the colours of the centre, sources and circuits, and the effects.
 - New `appearance:` option (`stretch`, `lines`, `idle`, `theme`). Thanks to the community for the suggestions.
 
 ## 1.1.0

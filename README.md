@@ -174,7 +174,7 @@ Cliquez sur **Apparence** dans la barre d'édition. Chaque réglage s'applique e
 | **Largeur de l'ellipse** | *Automatique* (par défaut) étire la constellation selon l'écran — large sur un écran 21:9, plus serrée sur une tablette. Décochez pour choisir vous-même. |
 | **Épaisseur des traits** | Liens et faisceaux plus fins ou plus épais. |
 | **Visibilité des appareils éteints** | Rend plus visibles les liens et les noms des appareils qui ne consomment rien. |
-| **Thème** | *Cosmos* : lueurs, particules et étoiles. *Sobre* : sans lueurs, fond uni repris de votre thème Home Assistant. |
+| **Thème** | 10 ambiances, voir ci-dessous. Les circuits sans couleur imposée prennent la palette du thème ; le bouton *Couleurs du thème pour tous les circuits* retire les couleurs personnalisées. |
 
 En YAML :
 
@@ -183,8 +183,12 @@ appearance:
   stretch: auto      # ou un nombre entre 0.9 et 2.8
   lines: 1.6
   idle: 0.85
-  theme: minimal     # ou cosmos
+  theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
 ```
+
+Les 10 thèmes — de gauche à droite et de haut en bas : Cosmos, Sobre, Nébuleuse, Aurore boréale, Braise, Océan, Néon, Art déco, Plan d'architecte, Arctique (clair).
+
+![Les 10 thèmes](images/themes.jpg)
 
 ### Étape 8 — Enregistrer
 

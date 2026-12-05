@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.2.0-beta.1
+ * Documentation: README.md · Version: 1.2.0-beta.2
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -23,11 +23,11 @@
  *            watts (switch/climate: estimated W while it is on, added to its circuit).
  * Card keys: title, height, language (fr|en), editable (false hides the pencil), link, link_icon, link_title.
  * appearance: { stretch: auto|0.9-2.8 (ellipse width), lines: 0.5-3 (line thickness), idle: 0-1 (visibility of idle
- *              devices), theme: cosmos|minimal } — also set live from the editor (pencil → Appearance).
+ *              devices), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic } — also set live from the editor (pencil → Appearance).
  * (Code comments are in French: the card was born in a French home.)
  */
-const CE_PALETTE = ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'];
-const CE_CENTRE = '#E9C27A', CE_LINKY = '#7DB0FF', CE_SOLAIRE = '#FFB04A', CE_BATT = '#5EE6B5';
+let CE_PALETTE = ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'];
+let CE_CENTRE = '#E9C27A', CE_LINKY = '#7DB0FF', CE_SOLAIRE = '#FFB04A', CE_BATT = '#5EE6B5';
 const CE_SANS = 'Roboto, "Segoe UI", system-ui, sans-serif', CE_MONO = '"JetBrains Mono", ui-monospace, Consolas, monospace';
 const CE_NS = 'http://www.w3.org/2000/svg';
 
@@ -100,7 +100,10 @@ const EC_EN = {
   'Largeur de l’ellipse': 'Ellipse width', 'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.': 'Spread the orbs to fill a wide screen, or bring them closer on a tablet.',
   'Épaisseur des traits': 'Line thickness', 'Visibilité des appareils éteints': 'Visibility of idle devices',
   'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.': 'Makes the links and names of devices that draw nothing right now easier to see.',
-  'Thème': 'Theme', 'Cosmos (lueurs, particules, étoiles)': 'Cosmos (glow, particles, stars)', 'Sobre (sans lueurs, fond du thème Home Assistant)': 'Minimal (no glow, Home Assistant theme background)',
+  'Thème': 'Theme', 'Cosmos': 'Cosmos', 'Sobre': 'Minimal', 'Nébuleuse': 'Nebula', 'Aurore boréale': 'Northern lights', 'Braise': 'Ember',
+  'Océan': 'Ocean', 'Néon': 'Neon', 'Art déco': 'Art deco', 'Plan d’architecte': 'Blueprint', 'Arctique (clair)': 'Arctic (light)',
+  '{a} circuit(s) gardent leur propre couleur.': '{a} circuit(s) keep their own colour.', 'Les circuits prennent les couleurs du thème.': 'Circuits take the theme colours.',
+  'Couleurs du thème pour tous les circuits': 'Theme colours for every circuit',
   'Valeurs par défaut': 'Reset to defaults',
   ' · estimé': ' · estimated', 'Puissance quand il est allumé (W)': 'Power when on (W)', 'ex. 750': 'e.g. 750',
   'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. The device then counts as an estimated measurement: it lights up, grows and adds to its circuit.'
@@ -323,13 +326,57 @@ function ceModele(cfg, hass, edit) {
 // ---- disposition radiale (monde) : ellipse aplatie, départs en éventail sous les sources ----
 const CE_KX = 1.32, CE_KY = 0.8, CE_RAY = [0, 250, 455, 630, 780];
 
+// ---- thèmes : fond, couleurs (centre, sources, palette des circuits), teintes du dessin et effets ----
+// ink / link / star / orbit : « r,g,b » ; fx : étoiles, halos, particules, couronnes, faisceaux lumineux
+const EC_FX_TOUT = { stars: true, glow: true, particles: true, spikes: true, beams: true };
+const EC_FX_RIEN = { stars: false, glow: false, particles: false, spikes: false, beams: false };
+const EC_THEMES = {
+  cosmos: { nom: 'Cosmos', bg: 'radial-gradient(ellipse 75% 65% at 50% 40%,#23443f 0%,#15302f 34%,#0c1819 66%,#060a0b 100%)',
+    ink: '255,255,255', link: '200,228,220', star: '190,240,225', orbit: '150,225,210', centre: '#E9C27A', grid: '#7DB0FF', solar: '#FFB04A', batt: '#5EE6B5',
+    palette: ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'], fx: EC_FX_TOUT, vig: true, gold: '#E9C27A', teal: '#4FE0C8' },
+  minimal: { nom: 'Sobre', bg: 'var(--ha-card-background,var(--card-background-color,#1c1f22))', inkHA: true,
+    ink: '255,255,255', link: '160,175,185', star: '0,0,0', orbit: '150,165,175', centre: '#E9C27A', grid: '#7DB0FF', solar: '#FFB04A', batt: '#5EE6B5',
+    palette: ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'], fx: EC_FX_RIEN, vig: false, gold: '#E9C27A', teal: '#4FE0C8' },
+  nebula: { nom: 'Nébuleuse', bg: 'radial-gradient(ellipse 75% 65% at 50% 40%,#3a1f4f 0%,#24123a 35%,#120a22 68%,#07040e 100%)',
+    ink: '255,255,255', link: '225,200,240', star: '255,190,230', orbit: '220,170,240', centre: '#FFD38A', grid: '#8FA8FF', solar: '#FF9E6B', batt: '#7EF0D0',
+    palette: ['#FF8AD8', '#B18CFF', '#7FB2FF', '#FFC07A', '#7EF0D0', '#FF7C9E', '#D7A6FF', '#9EE6FF'], fx: EC_FX_TOUT, vig: true, gold: '#F3B8FF', teal: '#C79BFF' },
+  aurora: { nom: 'Aurore boréale', bg: 'radial-gradient(ellipse 55% 30% at 28% 12%,rgba(60,255,170,.20),transparent 70%),radial-gradient(ellipse 45% 28% at 74% 8%,rgba(80,160,255,.18),transparent 70%),linear-gradient(180deg,#07241f 0%,#0a1a2e 45%,#050b14 100%)',
+    ink: '255,255,255', link: '190,240,225', star: '200,255,235', orbit: '120,240,200', centre: '#C8FFE8', grid: '#6FB7FF', solar: '#FFD36B', batt: '#5CFFB0',
+    palette: ['#5CFFB0', '#6FD8FF', '#B98CFF', '#FFE27A', '#FF8FB1', '#7AFFE4', '#8FB4FF', '#C6FF7A'], fx: EC_FX_TOUT, vig: true, gold: '#8CFFD0', teal: '#6FD8FF' },
+  ember: { nom: 'Braise', bg: 'radial-gradient(ellipse 75% 65% at 50% 45%,#3d1c10 0%,#2a120a 35%,#160805 68%,#080302 100%)',
+    ink: '255,245,235', link: '240,205,180', star: '255,180,120', orbit: '255,150,90', centre: '#FFC861', grid: '#FFB38A', solar: '#FFD25A', batt: '#9BE07A',
+    palette: ['#FF6B3D', '#FFB13D', '#FF3D5E', '#FFD86B', '#E8875A', '#FF9A8A', '#F2C14E', '#C9503B'], fx: EC_FX_TOUT, vig: true, gold: '#FFB061', teal: '#FF8A5C' },
+  ocean: { nom: 'Océan', bg: 'radial-gradient(ellipse 75% 65% at 50% 35%,#0f3a5c 0%,#0a2742 35%,#061628 68%,#020a14 100%)',
+    ink: '240,250,255', link: '180,220,245', star: '170,230,255', orbit: '120,200,255', centre: '#E8F6FF', grid: '#9FB8FF', solar: '#FFC46B', batt: '#3EF0C8',
+    palette: ['#3EC8FF', '#3EF0C8', '#7F9CFF', '#9AF0FF', '#5E8BFF', '#B5FFF0', '#4FD6E6', '#2FA8FF'], fx: EC_FX_TOUT, vig: true, gold: '#9BE7FF', teal: '#3EF0C8' },
+  neon: { nom: 'Néon', bg: 'radial-gradient(ellipse 80% 70% at 50% 45%,#2a0f45 0%,#170828 40%,#0a0414 70%,#030106 100%)',
+    ink: '255,255,255', link: '255,130,235', star: '255,150,240', orbit: '0,240,255', centre: '#FFE14D', grid: '#00E5FF', solar: '#FFB800', batt: '#39FF14',
+    palette: ['#FF2BD6', '#00E5FF', '#FFE14D', '#9D4DFF', '#39FF14', '#FF6B2B', '#2BFFD6', '#FF4D6D'], fx: EC_FX_TOUT, vig: true, gold: '#FF2BD6', teal: '#00E5FF' },
+  artdeco: { nom: 'Art déco', bg: 'radial-gradient(ellipse 75% 65% at 50% 40%,#1d1a14 0%,#12100c 45%,#080706 100%)',
+    ink: '250,240,220', link: '220,200,160', star: '230,200,140', orbit: '200,170,110', centre: '#E8C77A', grid: '#D8D2C4', solar: '#F2B544', batt: '#B8D8B0',
+    palette: ['#E8C77A', '#C9A55A', '#F3E3B5', '#B08A4A', '#D9B96E', '#A58E62', '#F0D8A0', '#8E7342'], fx: EC_FX_TOUT, vig: true, gold: '#E8C77A', teal: '#CDB27A' },
+  blueprint: { nom: 'Plan d’architecte', bg: 'linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/32px 32px,radial-gradient(ellipse at 50% 45%,#1a4a82 0%,#123a6b 55%,#0c2a50 100%)',
+    ink: '255,255,255', link: '220,235,255', star: '0,0,0', orbit: '220,235,255', centre: '#EAF3FF', grid: '#BFD9FF', solar: '#FFD27A', batt: '#A8F0D0',
+    palette: ['#FFFFFF', '#BFD9FF', '#FFD27A', '#A8F0D0', '#FFB3B3', '#D6C2FF', '#9EE7FF', '#F5F5A0'], fx: { stars: false, glow: false, particles: true, spikes: false, beams: false }, vig: false, gold: '#FFFFFF', teal: '#BFD9FF' },
+  arctic: { nom: 'Arctique (clair)', bg: 'radial-gradient(ellipse 75% 65% at 50% 40%,#ffffff 0%,#eef4fa 45%,#d9e4ee 100%)', clair: true,
+    ink: '30,45,60', link: '70,100,130', star: '0,0,0', orbit: '90,120,150', centre: '#E0A63A', grid: '#3A7BD5', solar: '#F08C1A', batt: '#1FAE7A',
+    palette: ['#E0A63A', '#1FA4C9', '#E0507A', '#7A5CE0', '#2FB585', '#F07A2A', '#3A7BD5', '#C94FB0'], fx: EC_FX_RIEN, vig: false, gold: '#C98A1E', teal: '#1F8FB0' }
+};
+// thème actif (global, comme la langue) : réappliqué par la carte avant de dessiner ou de construire
+let ecTh = EC_THEMES.cosmos;
+function ecTheme(id) {
+  ecTh = EC_THEMES[id] || EC_THEMES.cosmos;
+  CE_CENTRE = ecTh.centre; CE_LINKY = ecTh.grid; CE_SOLAIRE = ecTh.solar; CE_BATT = ecTh.batt; CE_PALETTE = ecTh.palette;
+  return ecTh;
+}
+
 // apparence (appearance:) : largeur de l'ellipse, épaisseur des traits, visibilité des éléments éteints, thème
 function ecApparence(cfg) {
   const a = (cfg && cfg.appearance) || {};
   const num = (v, d, lo, hi) => (v !== '' && v != null && Number.isFinite(Number(v)) ? ceClamp(Number(v), lo, hi) : d);
   return {
     stretch: a.stretch === undefined || a.stretch === 'auto' ? 'auto' : num(a.stretch, CE_KX, 0.9, 2.8),
-    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), theme: a.theme === 'minimal' ? 'minimal' : 'cosmos'
+    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), theme: EC_THEMES[a.theme] ? a.theme : 'cosmos'
   };
 }
 
@@ -370,8 +417,10 @@ const CE_CSS = `
   background:radial-gradient(ellipse 75% 65% at 50% 40%,#23443f 0%,#15302f 34%,#0c1819 66%,#060a0b 100%)}
 .wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
 /* thème sobre : fond uni du thème Home Assistant, sans vignette */
-.wrap.min{background:var(--ha-card-background,var(--card-background-color,#1c1f22))}
-.wrap.min::after{display:none}
+/* thèmes : fond posé en ligne par _appliquerTheme ; novig = sans vignette ; light = thème clair */
+.wrap.novig::after{display:none}
+.wrap.light .ttl b,.wrap.light .ftitle b{color:#1E2D3C;text-shadow:none}
+.wrap.light .ttl span,.wrap.light .hint{color:#5A6B7C}
 @media (max-width:1300px){.ebar .tip{display:none}}
 .ed input[type=range]{padding:0;height:26px;accent-color:#E9C27A;background:none;border:0;box-shadow:none}
 .ed .rg{display:flex;align-items:center;gap:10px}
@@ -591,8 +640,9 @@ class EnergyConstellationCard extends HTMLElement {
     const cfg = this._config || {};
     const lg = cfg.language || (this._hass.locale && this._hass.locale.language) || this._hass.language || ecLang;
     ecLang = /^fr/i.test(lg) ? 'fr' : 'en';
-    const M = ceModele(cfg, this._hass);
     this._ap = ecApparence(cfg);
+    ecTheme(this._ap.theme);
+    const M = ceModele(cfg, this._hass);
     ceDisposer(M);   // provisoire : _taille() l'ajuste à la largeur une fois la carte mesurée
     this._M = M;
     this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, ...(n.es || [])].filter(Boolean)))];
@@ -696,7 +746,21 @@ class EnergyConstellationCard extends HTMLElement {
       kx = xw > 0 && ah > 0 ? ceClamp((aw / ah * h - 300) / xw, 1.05, 2.4) : CE_KX;
     }
     ceDisposer(M, kx);
-    this.$('wrap').classList.toggle('min', A.theme === 'minimal');
+    this._appliquerTheme();
+  }
+
+  // thème : fond, vignette, mode clair, accents ; « Sobre » reprend la couleur du texte du thème Home Assistant
+  _appliquerTheme() {
+    const T = ecTheme((this._ap || ecApparence({})).theme), w = this.$('wrap');
+    w.style.background = T.bg;
+    w.classList.toggle('novig', !T.vig);
+    w.classList.toggle('light', !!T.clair);
+    w.style.setProperty('--gold', T.gold); w.style.setProperty('--teal', T.teal);
+    if (T.inkHA) {
+      const tx = getComputedStyle(this).getPropertyValue('--primary-text-color').trim();
+      const m = tx.match(/^#([0-9a-f]{6})$/i), r = tx.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/i);
+      T.ink = m ? ceRgb('#' + m[1]).join(',') : r ? [r[1], r[2], r[3]].join(',') : '255,255,255';
+    }
   }
 
   // cadrage de toute la constellation (place réservée en haut pour les outils, en bas pour les chiffres)
@@ -801,10 +865,10 @@ class EnergyConstellationCard extends HTMLElement {
     ctx.clearRect(0, 0, W, H);
 
     // poussière d'étoiles (pas dans le thème sobre)
-    const AP = this._ap || ecApparence({}), sobre = AP.theme === 'minimal';
-    if (!sobre) this._stars.forEach((p) => {
+    const AP = this._ap || ecApparence({}), T = ecTheme(AP.theme), sobre = !T.fx.beams;
+    if (T.fx.stars) this._stars.forEach((p) => {
       const y = ((p.y + t * p.v * 0.2) % 1) * H, a = p.a * (0.6 + 0.4 * Math.sin(t * 0.8 + p.ph));
-      ctx.fillStyle = `rgba(190,240,225,${a.toFixed(3)})`;
+      ctx.fillStyle = `rgba(${ecTh.star},${a.toFixed(3)})`;
       ctx.beginPath(); ctx.arc(p.x * W, y, p.r, 0, 6.283); ctx.fill();
     });
 
@@ -829,7 +893,7 @@ class EnergyConstellationCard extends HTMLElement {
       [1, 2, 3].forEach((d) => {
         const r = CE_RAY[d] * s * ceEase((intro - 0.2 * d) / 1.2);
         if (r <= 0) return;
-        ctx.strokeStyle = `rgba(150,225,210,${(0.07 * gA).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${ecTh.orbit},${((ecTh.clair ? 0.18 : 0.07) * gA).toFixed(3)})`;
         ctx.beginPath(); ctx.ellipse(C.sx, C.sy, r * M.kx, r * CE_KY, 0, 0, 6.283); ctx.stroke();
       });
       ctx.restore();
@@ -844,7 +908,7 @@ class EnergyConstellationCard extends HTMLElement {
       const kb = 0.5 + 0.5 * L;
       if (sobre && n.live && (n.w > 0 || n.kind === 'source')) { ctx.strokeStyle = ceRgba(n.hue, 0.85 * a); ctx.lineWidth = (1.4 + 4 * n.pw0) * L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
       else if (n.live && (n.w > 0 || n.kind === 'source')) this._beam(n.sx, n.sy, C.sx, C.sy, (0.7 + 1.4 * n.pw0) * kb, (1.6 + 10 * Math.max(n.pw0, 0.1)) * kb, n.hue, a);
-      else { ctx.strokeStyle = `rgba(200,228,220,${((0.13 + 0.32 * I) * a).toFixed(3)})`; ctx.lineWidth = L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
+      else { ctx.strokeStyle = `rgba(${ecTh.link},${((0.13 + 0.32 * I) * a).toFixed(3)})`; ctx.lineWidth = L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
     };
     M.src.forEach(faisceau);
     C.kids.forEach(faisceau);
@@ -857,14 +921,14 @@ class EnergyConstellationCard extends HTMLElement {
         ctx.strokeStyle = ceRgba(n.hue, (0.7 + 0.25 * I) * a); ctx.lineWidth = (1 + 1.8 * n.pw0) * L;
       } else {
         ctx.setLineDash(I > 0.5 ? [3, 5] : [1.5, 4.5]); ctx.lineDashOffset = 0;
-        ctx.strokeStyle = `rgba(200,228,220,${((0.24 + 0.36 * I) * a).toFixed(3)})`; ctx.lineWidth = L;
+        ctx.strokeStyle = `rgba(${ecTh.link},${((0.24 + 0.36 * I) * a).toFixed(3)})`; ctx.lineWidth = L;
       }
       ctx.stroke();
     });
     ctx.setLineDash([]);
 
     // particules : l'énergie circule des sources vers la maison, puis vers chaque appareil
-    if (!this._rm && !sobre) {
+    if (!this._rm && T.fx.particles) {
       ctx.globalCompositeOperation = 'lighter';
       M.src.forEach((n) => {
         if (!n.live || n.al < 0.05) return;
@@ -925,9 +989,9 @@ class EnergyConstellationCard extends HTMLElement {
     const pw = n.kind === 'centre' ? Math.max(0.35, n.pw0) : n.pw0, light = ceMix(hue, '#ffffff', 0.6);
     const foc = n === this._fn && this._fk > 0.05;
     c.save();
-    const sobre = this._ap && this._ap.theme === 'minimal';
-    // halo (pas dans le thème sobre)
-    if (vivant && !sobre) {
+    const fx = ecTh.fx;
+    // halo (selon le thème)
+    if (vivant && fx.glow) {
       c.globalCompositeOperation = 'lighter';
       const g = c.createRadialGradient(x, y, R * 0.6, x, y, R * (2.3 + 1.4 * pw));
       g.addColorStop(0, ceRgba(hue, (0.3 + 0.25 * pw) * a)); g.addColorStop(1, ceRgba(hue, 0));
@@ -935,7 +999,7 @@ class EnergyConstellationCard extends HTMLElement {
       c.globalCompositeOperation = 'source-over';
     }
     // couronne « onde » : des épines dont l'amplitude suit la puissance
-    if (n.kind !== 'leaf' && R > 9 && !sobre) {
+    if (n.kind !== 'leaf' && R > 9 && fx.spikes) {
       const nb =Math.round(ceClamp(R * 2.4, 56, 150)), r0 = R * 1.14, amp = R * (vivant ? 0.1 + 0.62 * pw : 0.07);
       c.beginPath();
       for (let i = 0; i < nb; i++) {
@@ -992,7 +1056,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (a < 0.05 || n === this._fn && this._fk > 0.2) return;
     if (n.kind === 'centre') {
       const y = n.sy + n.sr * 2.2 + 14;
-      this._txt(n.titre || ecT('Maison'), n.sx, y, `600 17px ${CE_SANS}`, `rgba(255,255,255,${(0.96 * a).toFixed(3)})`, 'center');
+      this._txt(n.titre || ecT('Maison'), n.sx, y, `600 17px ${CE_SANS}`, `rgba(${ecTh.ink},${(0.96 * a).toFixed(3)})`, 'center');
       this._chip(this._court(n), n.sx, y + 22, CE_CENTRE, 'center', a);
       return;
     }
@@ -1001,14 +1065,14 @@ class EnergyConstellationCard extends HTMLElement {
     const hov = this._hov === n, zoom = this._s >= 1.05;
     if (n.kind === 'leaf') {
       // appareil éteint : nom seul, en discret (sinon il passe inaperçu, ex. le four)
-      if (!(hov || zoom || n.live || n.res.s === 'down')) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(255,255,255,${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
-      this._txt(n.name, x, n.sy - 9, `500 11.5px ${CE_SANS}`, `rgba(255,255,255,${((n.live || hov ? 0.9 : 0.6) * a).toFixed(3)})`, al);
+      if (!(hov || zoom || n.live || n.res.s === 'down')) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
+      this._txt(n.name, x, n.sy - 9, `500 11.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((n.live || hov ? 0.9 : 0.6) * a).toFixed(3)})`, al);
       this._chip(this._court(n), x, n.sy + 9, this._couleur(n), al, a);
       return;
     }
     const grand = n.dep === 1 || n.kind === 'source';
     const fs = grand ? 15 : 12.5;
-    this._txt(n.name, x, n.sy - 10, `600 ${fs}px ${CE_SANS}`, `rgba(255,255,255,${((n.live || grand ? 0.96 : 0.6) * a).toFixed(3)})`, al);
+    this._txt(n.name, x, n.sy - 10, `600 ${fs}px ${CE_SANS}`, `rgba(${ecTh.ink},${((n.live || grand ? 0.96 : 0.6) * a).toFixed(3)})`, al);
     // puissance puis part de la maison, dans cet ordre de lecture des deux côtés
     const p = n.kind === 'hub' ? this._pct(n) : null, pt = p !== null ? p + ' %' : null;
     let xv = x;
@@ -1306,6 +1370,7 @@ class EnergyConstellationCard extends HTMLElement {
     const old = new Map((this._M ? this._M.all : []).map((n) => [this._cle(n), n]));
     const cfgA = this._edit ? this._draft : this._config;
     this._ap = ecApparence(cfgA);
+    ecTheme(this._ap.theme);
     const M = ceModele(cfgA, this._hass, this._edit);
     this._etirer(M);
     M.all.forEach((n) => { const o = old.get(this._cle(n)); if (o) n.pw0 = o.pw0; });
@@ -1586,7 +1651,7 @@ class EnergyConstellationCard extends HTMLElement {
       if (D.appearance && !Object.keys(D.appearance).length) delete D.appearance;
       this._ap = ecApparence(D);
       if (relayout) { this._etirer(this._M); if (!this._user) this._ajuster(false); }
-      this.$('wrap').classList.toggle('min', this._ap.theme === 'minimal');
+      this._appliquerTheme();
       this._edDirty(true);
     };
     P.style.setProperty('--c', CE_CENTRE);
@@ -1616,10 +1681,16 @@ class EnergyConstellationCard extends HTMLElement {
     champ('Visibilité des appareils éteints', curseur(0, 1, 0.05, A0.idle, (v) => Math.round(v * 100) + ' %', (v) => { if (v === 0) delete ap().idle; else ap().idle = v; appliquer(false); }),
       'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.');
     const th = ceEl('select');
-    [['cosmos', 'Cosmos (lueurs, particules, étoiles)'], ['minimal', 'Sobre (sans lueurs, fond du thème Home Assistant)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); th.append(o); });
+    Object.keys(EC_THEMES).forEach((v) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(EC_THEMES[v].nom); th.append(o); });
     th.value = A0.theme;
-    th.addEventListener('change', () => { if (th.value === 'cosmos') delete ap().theme; else ap().theme = th.value; appliquer(false); });
-    champ('Thème', th);
+    th.addEventListener('change', () => { if (th.value === 'cosmos') delete ap().theme; else ap().theme = th.value; appliquer(false); this._rebatir(); });
+    const perso = (D.nodes || []).filter((x) => x.color).length;
+    champ('Thème', th, perso ? ecT('{a} circuit(s) gardent leur propre couleur.', { a: perso }) : 'Les circuits prennent les couleurs du thème.');
+    if (perso) {
+      const bc = ceEl('button', 'btn'); bc.type = 'button'; bc.innerHTML = '<ha-icon icon="mdi:palette-swatch-outline"></ha-icon>'; bc.append(ecT('Couleurs du thème pour tous les circuits'));
+      bc.addEventListener('click', () => { (D.nodes || []).forEach((x) => delete x.color); this._edDirty(true); this._rebatir(); this._edApparence(); });
+      const w = ceEl('div', 'acts'); w.append(bc); P.append(w);
+    }
     const acts = ceEl('div', 'acts'), rz = ceEl('button', 'btn');
     rz.type = 'button'; rz.innerHTML = '<ha-icon icon="mdi:restore"></ha-icon>'; rz.append(ecT('Valeurs par défaut'));
     rz.addEventListener('click', () => { delete D.appearance; appliquer(true); this._edApparence(); });
@@ -1829,4 +1900,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.2.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.2.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

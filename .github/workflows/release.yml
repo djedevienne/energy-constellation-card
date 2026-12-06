@@ -27,7 +27,7 @@ jobs:
         run: |
           v="${GITHUB_REF_NAME#v}"; base="${v%%-*}"
           titre="$(grep -m1 "^## $base " CHANGELOG.md | sed "s/^## $base — //")"
-          echo "title=$GITHUB_REF_NAME${titre:+ — $titre}" >> "$GITHUB_OUTPUT"
+          echo "title=${titre:-$GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           awk -v ver="$base" '$0 ~ "^## "ver"( |$)" {f=1; next} /^## / {if (f) exit} f' CHANGELOG.md > notes.md
           if [ "$v" != "$base" ]; then
             printf '> ⚠️ **Bêta / Beta** — proposée seulement si les versions bêta sont activées · only offered when beta versions are enabled.\n\n' | cat - notes.md > notes2.md && mv notes2.md notes.md

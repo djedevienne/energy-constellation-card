@@ -2,7 +2,8 @@
 
 ## 1.4.0
 
-- **Single-phase stays the default**: three-phase is switched on in the grid panel (*Power supply*, ``supply: three``); until then no phase field or display appears.`n- **Three-phase**: phase sensors on the grid (`phases`, W or A) draw a 3-arc ring around it, a balance label (good / fair / poor, thresholds in `imbalance`) and a per-phase breakdown in its detail panel, naming the phase that carries too much.
+- **Single-phase stays the default**: a **Single-phase | Three-phase** selector in the Home and Grid panels (`supply: three`); in single-phase no phase field, dot or ring appears, and the phases already chosen are kept for later.
+- **Three-phase**: phase sensors on the grid (`phases`, W or A) draw a 3-arc ring around it, a balance label (good / fair / poor, thresholds in `imbalance`) and a per-phase breakdown in its detail panel, naming the phase that carries too much.
 - **Phase per device** (`phase: L1|L2|L3|tri|unknown`, inherited by children; *unknown* counts on no phase and the grid panel shows the unassigned share): coloured dot on each orb; the grid panel shows what the assigned devices explain, and without phase sensors the balance is estimated from them.
 
 ## 1.3.0

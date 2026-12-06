@@ -4,6 +4,7 @@ name: Release
 # which is what HACS / the Marketplace downloads.
 # A tag with a suffix (v1.2.0-beta.1) becomes a pre-release: only users who enabled
 # beta versions are offered it.
+# The release text is the summary of that version in CHANGELOG.md (section "## X.Y.Z").
 on:
   push:
     tags:
@@ -21,8 +22,21 @@ jobs:
         run: |
           v="${GITHUB_REF_NAME#v}"
           grep -q "Version: $v" energy-constellation-card.js || { echo "Version $v not found in the file header"; exit 1; }
+      - name: Release notes from the changelog
+        id: notes
+        run: |
+          v="${GITHUB_REF_NAME#v}"; base="${v%%-*}"
+          titre="$(grep -m1 "^## $base " CHANGELOG.md | sed "s/^## $base — //")"
+          echo "title=$GITHUB_REF_NAME${titre:+ — $titre}" >> "$GITHUB_OUTPUT"
+          awk -v ver="$base" '$0 ~ "^## "ver"( |$)" {f=1; next} /^## / {if (f) exit} f' CHANGELOG.md > notes.md
+          if [ "$v" != "$base" ]; then
+            printf '> ⚠️ **Bêta / Beta** — proposée seulement si les versions bêta sont activées · only offered when beta versions are enabled.\n\n' | cat - notes.md > notes2.md && mv notes2.md notes.md
+          fi
+          [ -s notes.md ] || echo "See [CHANGELOG.md](CHANGELOG.md)." > notes.md
+          cat notes.md
       - uses: softprops/action-gh-release@v2
         with:
           files: energy-constellation-card.js
           prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: true
+          name: ${{ steps.notes.outputs.title }}
+          body_path: notes.md

@@ -1,43 +1,59 @@
 # Changelog
 
-## 1.4.0
+Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
-- **Single-phase stays the default**: a **Single-phase | Three-phase** selector in the Home and Grid panels (`supply: three`); in single-phase no phase field, dot or ring appears, and the phases already chosen are kept for later.
-- **Three-phase**: phase sensors on the grid (`phases`, W or A) draw a 3-arc ring around it, a balance label (good / fair / poor, thresholds in `imbalance`) and a per-phase breakdown in its detail panel, naming the phase that carries too much.
-- **Phase per device** (`phase: L1|L2|L3|tri|unknown`, inherited by children; *unknown* counts on no phase and the grid panel shows the unassigned share): coloured dot on each orb; the grid panel shows what the assigned devices explain, and without phase sensors the balance is estimated from them.
+## 1.4.0 — Triphasé · Three-phase
 
-## 1.3.0
+🇫🇷
+- **Installations triphasées** : sélecteur **Monophasé | Triphasé** (monophasé par défaut) ; anneau à 3 phases autour du réseau avec un indicateur d'équilibrage **bon / moyen / mauvais**.
+- **Phase de chaque appareil** (L1, L2, L3, triphasé ou inconnue) : pastille de couleur sur l'orbe, et équilibrage estimé même sans capteurs de phase.
 
-- **Orb content**: show the icon, the power, the name, the share of the home or your own SVG/PNG image inside the orbs (`orb:`, `image:`), per orb or for all of them (Appearance).
-- **Orb size** slider (`orb_scale`) and **labels** mode: name and values, name only, or hidden (`labels`).
-- Includes 1.2.1: the home's label is placed away from the beams.
+🇬🇧
+- **Three-phase supplies**: **Single-phase | Three-phase** selector (single-phase by default); 3-phase ring around the grid with a **good / fair / poor** balance indicator.
+- **Phase of each device** (L1, L2, L3, three-phase or unknown): coloured dot on the orb, and balance estimated even without phase sensors.
 
-## 1.2.1
+## 1.3.0 — Contenu des orbes · Orb content
 
-- The home's name and power are placed in the freest direction around the centre, instead of always below it, so they no longer sit on a beam.
+🇫🇷
+- **Dans les orbes** : icône, image SVG/PNG, puissance, nom ou pourcentage, pour toutes ou orbe par orbe.
+- **Taille des orbes** réglable et **étiquettes** au choix : complètes, nom seul ou masquées.
+- Le nom de la maison se place à l'écart des faisceaux.
 
-## 1.2.0
+🇬🇧
+- **Inside the orbs**: icon, SVG/PNG image, power, name or percentage, for all of them or orb by orb.
+- Adjustable **orb size** and **labels** of your choice: full, name only or hidden.
+- The home's name is placed away from the beams.
 
-- **Appearance panel** in the editor (pencil → Appearance), applied live: ellipse width, line thickness, visibility of idle devices, theme.
-- **Automatic width**: the constellation stretches to the shape of the screen (wide monitors, tablets).
-- **10 themes**: Cosmos, Minimal (Home Assistant background, no effects), Nebula, Northern lights, Ember, Ocean, Neon, Art deco, Blueprint and Arctic (light). Each sets the background, the colours of the centre, sources and circuits, and the effects.
-- New `appearance:` option (`stretch`, `lines`, `idle`, `theme`). Thanks to the community for the suggestions.
+## 1.2.0 — Apparence et 10 thèmes · Appearance and 10 themes
 
-## 1.1.0
+🇫🇷
+- **10 thèmes** : Cosmos, Sobre, Nébuleuse, Aurore boréale, Braise, Océan, Néon, Art déco, Plan d'architecte, Arctique (clair).
+- **Panneau Apparence** en direct : largeur de l'ellipse (automatique selon l'écran), épaisseur des traits, visibilité des appareils éteints.
 
-- **Estimated power**: `watts:` on a switch or climate node (field *Power when on* in the editor). While it is on, the orb counts as a measurement and is added to its circuit — no smart plug needed.
-- The *Switch* type also accepts `binary_sensor.` entities.
+🇬🇧
+- **10 themes**: Cosmos, Minimal, Nebula, Northern lights, Ember, Ocean, Neon, Art deco, Blueprint, Arctic (light).
+- Live **Appearance panel**: ellipse width (automatic from the screen), line thickness, visibility of idle devices.
 
-## 1.0.1
+## 1.1.0 — Puissance estimée · Estimated power
 
-- The confirmation message (saved, moved, deleted…) no longer covers the bottom bar.
+🇫🇷
+- Un interrupteur ou un thermostat peut avoir une **puissance estimée** (ex. 750 W quand il est allumé) : il compte comme une vraie mesure, sans prise connectée.
 
-## 1.0.0
+🇬🇧
+- A switch or thermostat can have an **estimated power** (e.g. 750 W while on): it counts like a real measurement, no smart plug needed.
 
-First public release.
+## 1.0.1 — Correctif · Fix
 
-- Animated constellation: home in the centre, grid / solar / battery as sources, circuits and devices as orbs.
-- Zoom on any orb: circuits as glass cards, devices in a fan, detail panel with a 6-hour history.
-- Visual editor inside the card: add, move (drag and drop), reorder, delete, set sensors and icons, then save to the dashboard.
-- Node types: power, group (sum of children), switch, climate, temperature, percent, text.
-- English and French, following the Home Assistant language (`language:` to force it).
+🇫🇷
+- Le message de confirmation ne recouvre plus la barre du bas.
+
+🇬🇧
+- The confirmation message no longer covers the bottom bar.
+
+## 1.0.0 — Première version · First release
+
+🇫🇷
+- La consommation de la maison en **constellation animée**, avec **zoom** sur chaque circuit et un **éditeur visuel** intégré. Français et anglais.
+
+🇬🇧
+- Your home's power as an **animated constellation**, with **zoom** on every circuit and a built-in **visual editor**. English and French.

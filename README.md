@@ -169,7 +169,7 @@ Sur la source **Réseau**, indiquez les capteurs de vos 3 phases, en W ou en A (
 
 Le pourcentage est l'écart maximal d'une phase à la moyenne des trois. Quand la maison consomme très peu, la carte affiche *faible charge* au lieu d'un faux verdict.
 
-**Sur quelle phase est chaque appareil ?** Dans le panneau d'une orbe, choisissez **Phase** : L1, L2, L3 ou *Triphasé* (réparti sur les trois). Un circuit transmet sa phase à ses appareils. Chaque orbe porte alors une pastille de la couleur de sa phase, et :
+**Sur quelle phase est chaque appareil ?** Dans le panneau d'une orbe, choisissez **Phase** : L1, L2, L3, *Triphasé* (réparti sur les trois), ou *Inconnue* si vous ne savez pas : l'appareil n'est alors compté sur aucune phase et le panneau du réseau indique la part *non rattachée*. Un circuit transmet sa phase à ses appareils (sauf à ceux marqués *Inconnue*). Chaque orbe porte alors une pastille de la couleur de sa phase, et :
 
 - **avec** les capteurs de phase, le panneau du réseau ajoute ce qu'expliquent vos appareils rattachés (*« Appareils rattachés : L1 1,46 kW · L2 1,33 kW · L3 682 W »*) ;
 - **sans** capteurs de phase, l'équilibrage est **estimé** à partir de ces appareils (marqué *estimé*).
@@ -184,7 +184,7 @@ sources:
     imbalance: { warn: 10, alert: 25 }                            # seuils en %, facultatif
 nodes:
   - name: Chauffage
-    phase: L1            # L1, L2, L3 ou tri
+    phase: L1            # L1, L2, L3, tri ou unknown (inconnue)
 ```
 
 
@@ -285,7 +285,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `max` | Puissance nominale en W, affichée à côté de la valeur |
 | `orb` | Contenu de cette orbe : `none`, `icon`, `image`, `power`, `name`, `percent` (remplace le réglage général) — aussi pour `home` et les sources |
 | `image` | Avec `orb: image` : adresse d'un SVG ou PNG, ex. `/local/logos/four.svg` |
-| `phase` | Triphasé : `L1`, `L2`, `L3` ou `tri` ; hérité par les enfants |
+| `phase` | Triphasé : `L1`, `L2`, `L3`, `tri` ou `unknown` (inconnue : comptée sur aucune phase) ; hérité par les enfants |
 | `watts` | Types `switch` / `climate` : puissance estimée en W quand il est allumé — comptée comme une mesure |
 | `power` | Type `temperature` : capteur de puissance qui indique la chauffe |
 | `label` | Type `percent` : mot affiché avant la valeur |

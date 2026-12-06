@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.4.0-beta.1
+ * Documentation: README.md · Version: 1.4.0-beta.2
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -26,7 +26,7 @@
  * appearance: { stretch: auto|0.9-2.8 (ellipse width), lines: 0.5-3 (line thickness), idle: 0-1 (visibility of idle
  *              devices), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic,
  *              orb: none|icon|power|name|percent (orb content), orb_scale: 0.6-2.5, labels: all|name|none }
- * Node key phase: L1|L2|L3|tri (three-phase installs; inherited by children; without phase sensors, the balance is estimated from it).
+ * Node key phase: L1|L2|L3|tri|unknown (three-phase installs; inherited by children; without phase sensors, the balance is estimated from it).
  * Node / home / source keys: orb: none|icon|image|power|name|percent (overrides appearance.orb), image: /local/x.svg — also set live from the editor (pencil → Appearance).
  * (Code comments are in French: the card was born in a French home.)
  */
@@ -109,10 +109,11 @@ const EC_EN = {
   '{a} circuit(s) gardent leur propre couleur.': '{a} circuit(s) keep their own colour.', 'Les circuits prennent les couleurs du thème.': 'Circuits take the theme colours.',
   'Couleurs du thème pour tous les circuits': 'Theme colours for every circuit',
   'Valeurs par défaut': 'Reset to defaults',
-  'estimé': 'estimated', 'Estimé à partir des appareils rattachés à une phase.': 'Estimated from the devices assigned to a phase.',
+  'estimé': 'estimated', 'non rattachés': 'unassigned', 'phase inconnue': 'unknown phase', 'Inconnue (comptée sur aucune phase)': 'Unknown (counted on no phase)',
+  'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.': 'Leave empty on single-phase. A circuit passes its phase on to its devices; “Unknown” stops this.', 'Estimé à partir des appareils rattachés à une phase.': 'Estimated from the devices assigned to a phase.',
   'Appareils rattachés : ': 'Assigned devices: ', 'triphasé': 'three-phase', 'Phase (triphasé)': 'Phase (three-phase)',
   'Non précisée (hérite du circuit)': 'Not set (inherits from the circuit)', 'Triphasé (réparti sur les 3)': 'Three-phase (split over all 3)',
-  'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils.': 'Leave empty on single-phase. A circuit passes its phase on to its devices.',
+  
   'bon': 'good', 'moyen': 'fair', 'mauvais': 'poor', 'faible charge': 'low load', 'Phases bien équilibrées.': 'Phases are well balanced.',
   'Charge trop faible pour juger l’équilibre.': 'Load too low to judge the balance.', 'Une phase est indisponible.': 'One phase is unavailable.',
   '{a} porte {b} % de la charge.': '{a} carries {b} % of the load.', 'Équilibrage des phases': 'Phase balance', 'Phase {a} (W ou A)': 'Phase {a} (W or A)',
@@ -186,20 +187,21 @@ function ecPhaseNorm(v) {
   if (v == null || v === '') return undefined;
   const s = String(v).trim().toLowerCase();
   if (['tri', 'all', '3p', 'l1l2l3', 'l1+l2+l3', 'triphase', 'triphasé', 'three-phase'].includes(s)) return 'tri';
+  if (['unknown', 'inconnue', 'inconnu', '?', 'none'].includes(s)) return 'unk';
   const m = s.match(/^l?([123])$/); return m ? Number(m[1]) - 1 : undefined;
 }
 // répartition par phase des appareils rattachés : un nœud compte ce que ses enfants n'expliquent pas, sur sa phase
 function ecRepartition(M) {
-  const w = [0, 0, 0]; let ok = false;
-  const ajoute = (p, x) => { if (p === undefined || !(x > 0)) return; if (p === 'tri') w.forEach((_, i) => { w[i] += x / 3; }); else w[p] += x; };
+  const w = [0, 0, 0]; let ok = false, nr = 0;
+  const ajoute = (p, x) => { if (!(x > 0)) return; if (p === undefined || p === 'unk') nr += x; else if (p === 'tri') w.forEach((_, i) => { w[i] += x / 3; }); else w[p] += x; };
   const rec = (n, h) => {
     const p = n.phOwn !== undefined ? n.phOwn : h;
-    if (n.phOwn !== undefined) ok = true;
+    if (n.phOwn !== undefined && n.phOwn !== 'unk') ok = true;
     if (n.kids.length) { const sk = n.kids.reduce((s, k) => s + (k.w || 0), 0); ajoute(p, Math.max(0, (n.w || 0) - sk)); n.kids.forEach((k) => rec(k, p)); }
     else ajoute(p, n.w || 0);
   };
   M.centre.kids.forEach((k) => rec(k, undefined));
-  return ok ? { w } : null;
+  return ok ? { w, nr } : null;
 }
 const ecEsc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
@@ -358,7 +360,7 @@ function ceModele(cfg, hass, edit) {
     if (k === 'w' && d.max) k = 'rad';
     const n = { name: String(d.name), e: d.entity, k, note: d.note, on: d.threshold, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
     if (Number(d.watts) > 0) n.watts = Number(d.watts);
-    n.phOwn = ecPhaseNorm(d.phase); n.phi = n.phOwn !== undefined ? n.phOwn : par && par.phi;
+    n.phOwn = ecPhaseNorm(d.phase); n.phi = n.phOwn === 'unk' ? undefined : n.phOwn !== undefined ? n.phOwn : par && par.phi;
     n.kids = (d.children || []).map((c) => build(c, n, dep + 1, hue, d.children));
     if (d.entities) { n.k = 'sum'; n.es = [].concat(d.entities); n.e = undefined; }
     else if (!d.entity && k === 'w') { n.k = 'sum'; n.es = mesures(n); n.vs = estimees(n); }
@@ -904,7 +906,7 @@ class EnergyConstellationCard extends HTMLElement {
     this._tri = !!rep || Mx.src.some((s) => s.ph && s.ph.length);
     if (rep) {
       const g = Mx.src.find((s) => s.k === 'net') || Mx.centre;
-      if (g.res) { if (g.res.ph) g.res.ph.app = rep.w; else g.res.ph = ecJuger(rep.w, false, g, true); }
+      if (g.res) { if (!g.res.ph) g.res.ph = ecJuger(rep.w, false, g, true); g.res.ph.app = rep.w; g.res.ph.nr = rep.nr; }
     }
     this.$('maj').textContent = ecT('En direct') + ' · ' + new Date().toLocaleTimeString(ecLang === 'fr' ? 'fr-FR' : 'en-GB');
     this._kpiMaj();
@@ -1837,10 +1839,10 @@ class EnergyConstellationCard extends HTMLElement {
       plus(ico());
       orbe();
       const sph = ceEl('select');
-      [['', 'Non précisée (hérite du circuit)'], ['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3'], ['tri', 'Triphasé (réparti sur les 3)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); sph.append(o); });
-      const pn = ecPhaseNorm(d.phase); sph.value = pn === undefined ? '' : pn === 'tri' ? 'tri' : 'L' + (pn + 1);
+      [['', 'Non précisée (hérite du circuit)'], ['unknown', 'Inconnue (comptée sur aucune phase)'], ['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3'], ['tri', 'Triphasé (réparti sur les 3)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); sph.append(o); });
+      const pn = ecPhaseNorm(d.phase); sph.value = pn === undefined ? '' : pn === 'unk' ? 'unknown' : pn === 'tri' ? 'tri' : 'L' + (pn + 1);
       sph.addEventListener('change', () => { if (sph.value) d.phase = sph.value; else delete d.phase; this._edModif(false); });
-      plus(champ('Phase (triphasé)', sph, 'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils.'));
+      plus(champ('Phase (triphasé)', sph, 'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.'));
       if (n.dep === 1) {
         const c = ceEl('input'); c.type = 'color'; c.value = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : n.hue;
         c.addEventListener('input', () => { d.color = c.value; P.style.setProperty('--c', c.value); clearTimeout(tm); tm = setTimeout(() => this._edModif(false), 120); });
@@ -2052,7 +2054,7 @@ class EnergyConstellationCard extends HTMLElement {
     bd.className = 'badge ' + (r.s || 'idle');
     bd.textContent = ecT(r.s === 'live' ? (n.kind === 'source' ? 'Actif' : 'En marche') : r.s === 'down' ? 'Indisponible' : 'À l’arrêt');
     const pr = S.PROTO[n.p] || S.PROTO.modbus;
-    d.querySelector('.stat small').textContent = ecT('Mesure : ') + ecT(pr[0]) + (this._tri && n.phi !== undefined && n.kind !== 'source' ? ' · ' + (n.phi === 'tri' ? ecT('triphasé') : 'Phase L' + (n.phi + 1)) : '');
+    d.querySelector('.stat small').textContent = ecT('Mesure : ') + ecT(pr[0]) + (this._tri && n.kind !== 'source' ? (n.phOwn === 'unk' ? ' · ' + ecT('phase inconnue') : n.phi !== undefined ? ' · ' + (n.phi === 'tri' ? ecT('triphasé') : 'Phase L' + (n.phi + 1)) : '') : '');
     d.querySelector('.hist').hidden = !(n.e || n.es);
     const puissance = ['w', 'sum', 'rad', 'prod', 'net'].includes(n.k) || !!n.watts;
     d.querySelector('.big small').textContent = ecT(n.k === 'batt' ? 'Batterie' : n.k === 'temp' ? 'Température' : n.k === 'clim' ? 'État' : puissance ? 'Puissance en direct' : 'État');
@@ -2081,7 +2083,7 @@ class EnergyConstellationCard extends HTMLElement {
       phb.innerHTML = `<div class="phh"><span>${ecT('Équilibrage des phases')}</span><b style="color:${nv[0]}">${P.imb != null ? P.imb + ' % · ' : ''}${ecEsc(ecT(nv[1]))}</b></div>`
         + P.ab.map((v, i) => `<div class="phr"><span>${ecEsc(P.noms[i] || 'L' + (i + 1))}</span><i><em style="width:${v == null ? 0 : Math.round(v / mx * 100)}%;background:${EC_PH_COUL[i % 3]}"></em></i><b>${u(P.vals[i])}</b></div>`).join('')
         + `<p>${ecEsc(verdict)}${P.est ? ' ' + ecEsc(ecT('Estimé à partir des appareils rattachés à une phase.')) : ''}</p>`
-        + (P.app ? `<p>${ecEsc(ecT('Appareils rattachés : '))}${P.app.map((v, i) => ecEsc(P.noms[i] || 'L' + (i + 1)) + ' ' + ecFW(v)).join(' · ')}</p>` : '');
+        + (P.app ? `<p>${ecEsc(ecT('Appareils rattachés : '))}${P.app.map((v, i) => ecEsc(P.noms[i] || 'L' + (i + 1)) + ' ' + ecFW(v)).join(' · ')}${P.nr > 5 ? ' · ' + ecEsc(ecT('non rattachés')) + ' ' + ecFW(P.nr) : ''}</p>` : '');
     }
     d.classList.remove('off');
     if (!maj && this._foc) {
@@ -2144,4 +2146,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.4.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.4.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

@@ -169,7 +169,7 @@ On the **Grid** source, enter your 3 phase sensors, in W or A (a Shelly Pro 3EM 
 
 The percentage is the largest gap between one phase and the average of the three. When the house draws very little, the card shows *low load* instead of a false verdict.
 
-**Which phase is each device on?** In an orb's panel, choose **Phase**: L1, L2, L3 or *Three-phase* (split over all three). A circuit passes its phase on to its devices. Each orb then carries a dot in its phase colour, and:
+**Which phase is each device on?** In an orb's panel, choose **Phase**: L1, L2, L3, *Three-phase* (split over all three), or *Unknown* if you don't know: the device then counts on no phase and the grid panel shows the *unassigned* share. A circuit passes its phase on to its devices (except those marked *Unknown*). Each orb then carries a dot in its phase colour, and:
 
 - **with** phase sensors, the grid panel adds what your assigned devices explain (*"Assigned devices: L1 1.46 kW · L2 1.33 kW · L3 682 W"*);
 - **without** phase sensors, the balance is **estimated** from those devices (marked *estimated*).
@@ -184,7 +184,7 @@ sources:
     imbalance: { warn: 10, alert: 25 }                            # thresholds in %, optional
 nodes:
   - name: Heating
-    phase: L1            # L1, L2, L3 or tri
+    phase: L1            # L1, L2, L3, tri or unknown
 ```
 
 
@@ -285,7 +285,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `max` | Rated power in W, shown next to the value |
 | `orb` | This orb's content: `none`, `icon`, `image`, `power`, `name`, `percent` (overrides the general setting) — also for `home` and the sources |
 | `image` | With `orb: image`: address of an SVG or PNG, e.g. `/local/logos/oven.svg` |
-| `phase` | Three-phase: `L1`, `L2`, `L3` or `tri`; inherited by children |
+| `phase` | Three-phase: `L1`, `L2`, `L3`, `tri` or `unknown` (counted on no phase); inherited by children |
 | `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
 | `power` | `temperature` type: power sensor telling that it is heating |
 | `label` | `percent` type: word shown before the value |

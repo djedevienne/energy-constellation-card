@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- **Three-phase**: phase sensors on the grid (`phases`, W or A) draw a 3-arc ring around it, a balance label (good / fair / poor, thresholds in `imbalance`) and a per-phase breakdown in its detail panel, naming the phase that carries too much.
+- **Phase per device** (`phase: L1|L2|L3|tri`, inherited by children): coloured dot on each orb; the grid panel shows what the assigned devices explain, and without phase sensors the balance is estimated from them.
+
 ## 1.3.0
 
 - **Orb content**: show the icon, the power, the name, the share of the home or your own SVG/PNG image inside the orbs (`orb:`, `image:`), per orb or for all of them (Appearance).

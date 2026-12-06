@@ -159,7 +159,34 @@ While it is on, the orb behaves exactly like a measured one: it lights up, grows
   watts: 900
 ```
 
-### Step 6 — Rearrange
+#### Three-phase supply: phase balance
+
+On the **Grid** source, enter your 3 phase sensors, in W or A (a Shelly Pro 3EM or your meter often provides them):
+
+- a **3-arc ring** (L1 orange, L2 cyan, L3 pink) surrounds the grid, each arc getting thicker with its phase's load;
+- a **balance label** goes with it: *⚖ 12 % · good* (green, under 10 %), *fair* (orange, 10 to 25 %), *poor* (red, above);
+- the grid's **detail panel** shows each phase and says which one carries too much: *"L1 carries 59 % of the load"*.
+
+The percentage is the largest gap between one phase and the average of the three. When the house draws very little, the card shows *low load* instead of a false verdict.
+
+**Which phase is each device on?** In an orb's panel, choose **Phase**: L1, L2, L3 or *Three-phase* (split over all three). A circuit passes its phase on to its devices. Each orb then carries a dot in its phase colour, and:
+
+- **with** phase sensors, the grid panel adds what your assigned devices explain (*"Assigned devices: L1 1.46 kW · L2 1.33 kW · L3 682 W"*);
+- **without** phase sensors, the balance is **estimated** from those devices (marked *estimated*).
+
+![Three-phase](images/three-phase.png)
+
+```yaml
+sources:
+  grid:
+    entity: sensor.grid_power
+    phases: [sensor.l1_power, sensor.l2_power, sensor.l3_power]   # W or A
+    imbalance: { warn: 10, alert: 25 }                            # thresholds in %, optional
+nodes:
+  - name: Heating
+    phase: L1            # L1, L2, L3 or tri
+```
+
 
 - **Move**: drag an orb onto another one. The target lights up in turquoise with *"Move under …"*. Release to move it — with everything below it.
 - **Reorder** among brothers and sisters: **Earlier** / **Later** in the panel.
@@ -239,6 +266,9 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `entity` | Power sensor (grid, solar) or state of charge in % (battery) |
 | `power` | Battery only: battery power sensor |
 | `invert` | `true` flips the sign (grid and battery) |
+| `phases` | Three-phase grid: list of phase sensors (W or A) |
+| `phase_names` | Phase names (default L1, L2, L3) |
+| `imbalance` | Balance thresholds in %, default `{ warn: 10, alert: 25 }` |
 | `name`, `icon`, `note` | Optional |
 
 ### Nodes (circuits and devices)
@@ -255,6 +285,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `max` | Rated power in W, shown next to the value |
 | `orb` | This orb's content: `none`, `icon`, `image`, `power`, `name`, `percent` (overrides the general setting) — also for `home` and the sources |
 | `image` | With `orb: image`: address of an SVG or PNG, e.g. `/local/logos/oven.svg` |
+| `phase` | Three-phase: `L1`, `L2`, `L3` or `tri`; inherited by children |
 | `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
 | `power` | `temperature` type: power sensor telling that it is heating |
 | `label` | `percent` type: word shown before the value |

@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.4.0-beta.3
+ * Documentation: README.md · Version: 1.4.0-beta.4
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -109,8 +109,8 @@ const EC_EN = {
   '{a} circuit(s) gardent leur propre couleur.': '{a} circuit(s) keep their own colour.', 'Les circuits prennent les couleurs du thème.': 'Circuits take the theme colours.',
   'Couleurs du thème pour tous les circuits': 'Theme colours for every circuit',
   'Valeurs par défaut': 'Reset to defaults',
-  'estimé': 'estimated', 'Alimentation électrique': 'Power supply', 'Monophasée': 'Single-phase', 'Triphasée': 'Three-phase',
-  'Triphasée : capteurs de phase, anneau d’équilibrage et phase de chaque appareil.': 'Three-phase: phase sensors, balance ring and the phase of each device.', 'non rattachés': 'unassigned', 'phase inconnue': 'unknown phase', 'Inconnue (comptée sur aucune phase)': 'Unknown (counted on no phase)',
+  'estimé': 'estimated', 'Alimentation électrique': 'Power supply', 'Monophasé': 'Single-phase', 'Triphasé': 'Three-phase',
+  'Triphasé : capteurs de phase sur le réseau, anneau d’équilibrage et phase de chaque appareil.': 'Three-phase: phase sensors on the grid, balance ring and the phase of each device.', 'non rattachés': 'unassigned', 'phase inconnue': 'unknown phase', 'Inconnue (comptée sur aucune phase)': 'Unknown (counted on no phase)',
   'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.': 'Leave empty on single-phase. A circuit passes its phase on to its devices; “Unknown” stops this.', 'Estimé à partir des appareils rattachés à une phase.': 'Estimated from the devices assigned to a phase.',
   'Appareils rattachés : ': 'Assigned devices: ', 'triphasé': 'three-phase', 'Phase (triphasé)': 'Phase (three-phase)',
   'Non précisée (hérite du circuit)': 'Not set (inherits from the circuit)', 'Triphasé (réparti sur les 3)': 'Three-phase (split over all 3)',
@@ -685,6 +685,11 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .ed .ico-in{display:flex;gap:8px;align-items:center}
 .ed .ico-in ha-icon{--mdc-icon-size:22px;color:var(--c);flex:none}
 .ed input[type=color]{padding:2px;height:36px;cursor:pointer}
+.seg{display:flex;gap:0;border:1px solid rgba(140,220,205,.22);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.25)}
+.seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+.seg button+button{border-left:1px solid rgba(140,220,205,.18)}
+.seg button.on{background:var(--gold);color:#2a2008;font-weight:600}
+.seg button ha-icon{--mdc-icon-size:16px}
 .ed .chk{flex-direction:row;align-items:center;gap:8px;font-size:12.5px;color:var(--ink)}
 .ed .chk input{width:auto}
 .ed .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
@@ -1756,6 +1761,17 @@ class EnergyConstellationCard extends HTMLElement {
       return champ('Icône', w, 'Vide = icône de l’entité. Format mdi:nom (materialdesignicons.com).');
     };
     const btn = (ic, lib, cls, fn) => { const b = ceEl('button', 'btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = `<ha-icon icon="${ic}"></ha-icon>`; b.append(ecT(lib)); b.addEventListener('click', fn); return b; };
+    // alimentation : sélecteur Monophasé | Triphasé (réglage de toute l'installation, supply:)
+    const alim = () => {
+      const seg = ceEl('div', 'seg');
+      [['single', 'Monophasé', 'mdi:sine-wave'], ['three', 'Triphasé', 'mdi:waveform']].forEach(([v, l, ic]) => {
+        const b = ceEl('button'); b.type = 'button'; b.innerHTML = `<ha-icon icon="${ic}"></ha-icon>`; b.append(ecT(l));
+        b.classList.toggle('on', (v === 'three') === !!this._M.tri);
+        b.addEventListener('click', () => { if ((v === 'three') === !!this._M.tri) return; D.supply = v; this._edModif(true); });
+        seg.append(b);
+      });
+      plus(champ('Alimentation électrique', seg, 'Triphasé : capteurs de phase sur le réseau, anneau d’équilibrage et phase de chaque appareil.'));
+    };
     // contenu de l'orbe (orb:) et image (image:) : réglables pour chaque orbe
     const orbe = () => {
       const s = ceEl('select');
@@ -1775,6 +1791,7 @@ class EnergyConstellationCard extends HTMLElement {
 
     if (centre) {
       plus(texte('name', 'Nom', 'Maison', { requis: true }));
+      alim();
       orbe();
       plus(champ('Consommation totale (W)', this._edEntite(get, 'entity', 'power', () => this._edModif(true)),
         'Facultatif. Vide = somme des circuits mesurés.'));
@@ -1786,11 +1803,7 @@ class EnergyConstellationCard extends HTMLElement {
       plus(champ(lib, this._edEntite(get, 'entity', n.slot === 'battery' ? 'percent' : 'power', () => this._edModif(true)),
         n.slot === 'grid' ? 'Positif = import, négatif = export (sinon cocher « inverser »).' : ''));
       if (n.slot === 'grid') {
-        const sa = ceEl('select');
-        [['single', 'Monophasée'], ['three', 'Triphasée']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); sa.append(o); });
-        sa.value = this._M.tri ? 'three' : 'single';
-        sa.addEventListener('change', () => { D.supply = sa.value; this._edModif(true); });
-        plus(champ('Alimentation électrique', sa, 'Triphasée : capteurs de phase, anneau d’équilibrage et phase de chaque appareil.'));
+        alim();
       }
       if (n.slot === 'grid' && this._M.tri) {
         const arr = () => { const o = get(); if (!Array.isArray(o.phases)) o.phases = []; return o.phases; };
@@ -2159,4 +2172,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.4.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.4.0-beta.4 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

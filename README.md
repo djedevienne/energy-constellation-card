@@ -161,7 +161,7 @@ Tant qu'il est allumé, l'orbe se comporte exactement comme une vraie mesure : e
 
 #### Installation triphasée : équilibrage des phases
 
-La carte est en **monophasé par défaut** : rien de ce qui suit n'apparaît tant que vous ne l'activez pas. Dans le panneau du **Réseau**, choisissez **Alimentation électrique : Triphasée**, puis indiquez les capteurs de vos 3 phases, en W ou en A (un Shelly Pro 3EM ou votre compteur les fournit souvent) :
+La carte est en **monophasé par défaut** : rien de ce qui suit n'apparaît tant que vous ne l'activez pas. Basculez le sélecteur **Monophasé | Triphasé** sur *Triphasé*, dans le panneau de la **Maison** ou du **Réseau**, puis indiquez dans le panneau du Réseau les capteurs de vos 3 phases, en W ou en A (un Shelly Pro 3EM ou votre compteur les fournit souvent) :
 
 - un **anneau à 3 arcs** (L1 orange, L2 cyan, L3 rose) entoure le réseau, chaque arc s'épaississant avec la charge de sa phase ;
 - une **étiquette d'équilibrage** l'accompagne : *⚖ 12 % · bon* (vert, moins de 10 %), *moyen* (orange, 10 à 25 %), *mauvais* (rouge, au-delà) ;

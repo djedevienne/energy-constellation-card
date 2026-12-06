@@ -161,7 +161,7 @@ While it is on, the orb behaves exactly like a measured one: it lights up, grows
 
 #### Three-phase supply: phase balance
 
-The card is **single-phase by default**: none of this shows until you turn it on. In the **Grid** panel, choose **Power supply: Three-phase**, then enter your 3 phase sensors, in W or A (a Shelly Pro 3EM or your meter often provides them):
+The card is **single-phase by default**: none of this shows until you turn it on. Switch the **Single-phase | Three-phase** selector to *Three-phase*, in the **Home** or **Grid** panel, then enter in the Grid panel your 3 phase sensors, in W or A (a Shelly Pro 3EM or your meter often provides them):
 
 - a **3-arc ring** (L1 orange, L2 cyan, L3 pink) surrounds the grid, each arc getting thicker with its phase's load;
 - a **balance label** goes with it: *⚖ 12 % · good* (green, under 10 %), *fair* (orange, 10 to 25 %), *poor* (red, above);

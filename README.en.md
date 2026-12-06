@@ -161,7 +161,7 @@ While it is on, the orb behaves exactly like a measured one: it lights up, grows
 
 #### Three-phase supply: phase balance
 
-On the **Grid** source, enter your 3 phase sensors, in W or A (a Shelly Pro 3EM or your meter often provides them):
+The card is **single-phase by default**: none of this shows until you turn it on. In the **Grid** panel, choose **Power supply: Three-phase**, then enter your 3 phase sensors, in W or A (a Shelly Pro 3EM or your meter often provides them):
 
 - a **3-arc ring** (L1 orange, L2 cyan, L3 pink) surrounds the grid, each arc getting thicker with its phase's load;
 - a **balance label** goes with it: *⚖ 12 % · good* (green, under 10 %), *fair* (orange, 10 to 25 %), *poor* (red, above);
@@ -177,6 +177,7 @@ The percentage is the largest gap between one phase and the average of the three
 ![Three-phase](images/three-phase.png)
 
 ```yaml
+supply: three          # single-phase by default (single)
 sources:
   grid:
     entity: sensor.grid_power
@@ -249,6 +250,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 
 | Key | Default | Description |
 |---|---|---|
+| `supply` | `single` | `single` (single-phase) or `three` (three-phase) |
 | `title` | Energy constellation | Title at the top left |
 | `height` | full view height | Any CSS height: `80vh`, `900px`, `calc(100vh - 76px)` |
 | `language` | Home Assistant language | `en` or `fr` |

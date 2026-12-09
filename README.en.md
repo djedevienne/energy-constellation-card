@@ -12,8 +12,10 @@ The home glows in the centre, the grid, solar panels and battery feed it with be
 - **Live**: orbs grow and glow with the power they draw, particles flow from the sources to the home and on to each device.
 - **Zoom**: click an orb and its circuits turn into glass cards, their devices fan out, and a detail panel shows the last 6 hours.
 - **Built-in visual editor**: build your whole constellation without writing YAML — add, move, reorder and set up orbs right on the canvas.
+- **Day, month, year**: the same constellation in kWh and money, over the day, the month or the year.
+- **Unmeasured share and alerts**: an "Other" orb for what your meters don't account for, and an orb that pulses red when a device goes over a threshold.
 - **Any sensor**: anything in W or kW, plus switches, thermostats, temperatures and percentages.
-- **No dependencies**, a single file, English and French.
+- **No dependencies**, a single file, in English, French, German, Spanish, Dutch and Italian.
 
 ---
 
@@ -188,6 +190,41 @@ nodes:
     phase: L1            # L1, L2, L3, tri or unknown
 ```
 
+#### Day, month, year: energy and its cost
+
+At the top of the card, the **Live · Day · Month · Year** buttons switch the constellation from the power right now (W) to the **energy used** over the period (kWh), with its **cost**:
+
+- each orb grows with what it used since midnight, the 1st of the month or 1 January;
+- labels show *"12.4 kWh · €2.61"* and the share of the home;
+- the detail panel adds the average price per kWh and bars **per hour**, **per day** or **per month**.
+
+**Nothing to set up in most cases.** The card finds the energy meter (kWh) of each power sensor by itself: first in the **Home Assistant Energy dashboard**, otherwise among the sensors of the **same device** (a Shelly or Tuya plug has both). Grid, solar and battery come from the Energy dashboard. A circuit without a meter adds up its devices' meters, and the home is the balance *grid − export + solar ± battery*.
+
+If no meter is found for a device, its edit panel offers **Energy meter (kWh)** and shows what would be picked automatically.
+
+**The cost** uses the **average price actually paid** to the grid over the period (cost ÷ imported kWh, from the Energy dashboard): with a peak/off-peak or dynamic tariff, it is your real average price. You can set a fixed price or a price entity in the **Home** panel (**Price per kWh**).
+
+The starting view is set in **Appearance → Starting view**.
+
+```yaml
+period: day              # starting view: live (default), day, month, year
+price: 0.2516            # optional: a number or an entity, otherwise the Energy dashboard's average price
+nodes:
+  - name: Oven
+    entity: sensor.oven_power
+    energy: sensor.oven_energy   # optional: found automatically otherwise
+```
+
+#### "Other" orb: the unmeasured share
+
+Tick **"Other" orb** in the **Home** panel (`unmeasured: true`). Under every measured circuit that has devices, a grey *Other* orb shows what those devices don't account for: your kitchen circuit measures 1.3 kW, the oven and fridge 1.1 kW, *Other* shows the remaining 200 W. Under the home, it shows what no circuit measures. It works in kWh too, over the day, month or year.
+
+#### Alerts: the orb pulses red
+
+In the panel of a device, a circuit, the home or the grid, fill in **Alert above (W)** and, if you like, **For (minutes)**. While the power stays above the threshold, the orb is ringed with red waves, its value turns red with ⚠, and the detail panel says for how long.
+
+Examples: the oven on for more than 2 h (`alert: 1000`, `alert_for: 120`), the grid above your contracted power (`alert: 6000` on `grid`), a freezer that never stops.
+
 
 - **Move**: drag an orb onto another one. The target lights up in turquoise with *"Move under …"*. Release to move it — with everything below it.
 - **Reorder** among brothers and sisters: **Earlier** / **Later** in the panel.
@@ -220,6 +257,7 @@ appearance:
   orb: icon          # orb content: none, icon, power, name, percent
   orb_scale: 1.5     # orb size (0.6 to 2.5)
   labels: name       # labels: all, name, none
+period: live         # starting view (Appearance → Starting view): live, day, month, year
 ```
 
 The 10 themes — left to right, top to bottom: Cosmos, Minimal, Nebula, Northern lights, Ember, Ocean, Neon, Art deco, Blueprint, Arctic (light).
@@ -234,6 +272,7 @@ Click **Save**. The card rewrites itself in your dashboard and leaves edit mode.
 
 ## 5. Using the constellation
 
+- **Live · Day · Month · Year**: switch from the power right now to the energy and cost of the period.
 - **Pan**: drag the background. **Zoom**: mouse wheel or pinch, or the **− / +** buttons. **⛶** fits everything back on screen.
 - **Click an orb** with children: the camera flies to it, its circuits line up as cards and the devices of the selected card fan out. Click another card to switch fans, a device to see its details.
 - **Detail panel**: live power, share of the home consumption, the last 6 hours, number of devices downstream and how many are running. **History** opens the Home Assistant history of the sensor.
@@ -253,8 +292,12 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `supply` | `single` | `single` (single-phase) or `three` (three-phase) |
 | `title` | Energy constellation | Title at the top left |
 | `height` | full view height | Any CSS height: `80vh`, `900px`, `calc(100vh - 76px)` |
-| `language` | Home Assistant language | `en` or `fr` |
+| `language` | Home Assistant language | `en`, `fr`, `de`, `es`, `nl` or `it` |
 | `editable` | `true` | `false` hides the pencil |
+| `period` | `live` | Starting view: `live` (power), `day`, `month`, `year` (energy) |
+| `period_selector` | `true` | `false` hides the Live · Day · Month · Year buttons |
+| `price` | Energy dashboard average price | Price per kWh: a number or an entity |
+| `unmeasured` | `false` | `true` adds the "Other" orbs (unmeasured share) |
 | `appearance` | see below | `stretch`, `lines`, `idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
 | `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
 | `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
@@ -271,6 +314,9 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `phases` | Three-phase grid: list of phase sensors (W or A) |
 | `phase_names` | Phase names (default L1, L2, L3) |
 | `imbalance` | Balance thresholds in %, default `{ warn: 10, alert: 25 }` |
+| `energy` | kWh meter: import (grid), production (solar), discharge (battery) — otherwise taken from the Energy dashboard |
+| `energy_return` / `energy_charge` | kWh meter of the export (grid) / of the charge (battery) |
+| `alert`, `alert_for` | Grid: alert above `alert` W, after `alert_for` minutes |
 | `name`, `icon`, `note` | Optional |
 
 ### Nodes (circuits and devices)
@@ -289,6 +335,9 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `image` | With `orb: image`: address of an SVG or PNG, e.g. `/local/logos/oven.svg` |
 | `phase` | Three-phase: `L1`, `L2`, `L3`, `tri` or `unknown` (counted on no phase); inherited by children |
 | `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |
+| `energy` | Energy meter (kWh) for the Day / Month / Year views — found automatically when missing; also for `home` |
+| `alert` | Alert threshold in W: the orb pulses red above it — also for `home` |
+| `alert_for` | Minutes above the threshold before the alert (0 by default) |
 | `power` | `temperature` type: power sensor telling that it is heating |
 | `label` | `percent` type: word shown before the value |
 | `value` | `text` type: the text |
@@ -302,7 +351,10 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 - **Group** (no entity): the sum of its children that measure power — and, for a child that is itself a group, of its own children. Switches and thermostats count only if they have an estimated power (`watts`); temperatures are shown but not added up.
 - **Percentages** (*"36 %"*) are shares of the centre's value.
 - **Colours of the values**: green below 100 W, yellow up to 500 W, orange up to 1.5 kW, red above.
-- **Orb size and glow** follow the power, up to 6 kW.
+- **Orb size and glow** follow the power, up to 6 kW. In Day / Month / Year, they follow the energy: the biggest circuit fills its orb.
+- **Energy of the period**: the change in Home Assistant's long-term statistics since midnight, the 1st of the month or 1 January (the same ones as the Energy dashboard). Refreshed every 5 minutes.
+- **Cost**: kWh × average price per kWh; the average price is the grid cost divided by the imported kWh over the same period.
+- **Other**: the parent's value minus the sum of its children, never negative.
 - A child may draw more than its parent if your meters disagree: the constellation shows what the sensors say, it does not correct them.
 
 ## 8. Troubleshooting
@@ -315,6 +367,8 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 | Export shows as import, charging as discharging | Tick **Invert the sign** on the source (or `invert: true`). |
 | A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`). |
 | The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |
+| *no energy meter* in the Day / Month / Year views | No kWh meter was found for this sensor: pick it in **Energy meter (kWh)**, or add the device to the HA Energy dashboard. The meter needs statistics (`state_class: total_increasing`). |
+| No cost shown | No price was found: set a tariff in the HA Energy dashboard, or **Price per kWh** in the Home panel. |
 | The update does not show up | Reload with **Ctrl + F5**; for a manual install, increase `?v=` in the resource URL. |
 
 ---

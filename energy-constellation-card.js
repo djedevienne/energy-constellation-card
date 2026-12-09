@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.4.0
+ * Documentation: README.md · Version: 1.5.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -22,7 +22,13 @@
  * Node keys: name, entity, entities, type (power|group|switch|climate|temperature|percent|text), icon, color,
  *            threshold, max, power (temperature), label (percent), value (text), note, children,
  *            watts (switch/climate: estimated W while it is on, added to its circuit).
- * Card keys: supply (single|three; single-phase by default), title, height, language (fr|en), editable (false hides the pencil), link, link_icon, link_title.
+ * Card keys: supply (single|three; single-phase by default), title, height, language (fr|en|de|es|nl|it), editable (false hides the pencil), link, link_icon, link_title,
+ *            period (live|day|month|year: view at start), period_selector (false hides the Live · Day · Month · Year buttons),
+ *            price (€/kWh number or price entity; default: average price paid to the grid, from the HA Energy dashboard),
+ *            unmeasured (true: an "Other" orb under every measured node, for what its devices don't explain).
+ * Energy keys (day / month / year views): energy on nodes, home, grid (import), solar, battery (discharge);
+ *            energy_return (grid export), energy_charge (battery). Optional: found from the HA Energy dashboard or the same device.
+ * Alert keys (nodes, home, grid): alert (W threshold), alert_for (minutes above it) — the orb pulses red.
  * appearance: { stretch: auto|0.9-2.8 (ellipse width), lines: 0.5-3 (line thickness), idle: 0-1 (visibility of idle
  *              devices), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic,
  *              orb: none|icon|power|name|percent (orb content), orb_scale: 0.6-2.5, labels: all|name|none }
@@ -41,11 +47,14 @@ const ceRgba = (h, a) => { const [r, g, b] = ceRgb(h); return `rgba(${r},${g},${
 const ceClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ceEase = (x) => 1 - Math.pow(1 - ceClamp(x, 0, 1), 3);
 const ceEaseIO = (x) => { x = ceClamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-const cePW = (w) => Math.sqrt(ceClamp(w || 0, 0, 6000) / 6000);
+// taille / éclat d'une orbe : 6 kW = plein en direct ; en énergie, l'échelle suit le plus gros circuit (ecEch)
+const cePW = (w) => Math.sqrt(ceClamp((w || 0) / (typeof ecEch === 'number' ? ecEch : 6000), 0, 1));
 const ceEl = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 
-// ---- langue : français ou anglais, d'après la langue de HA (option language: fr|en pour forcer) ----
-let ecLang = /^fr/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'fr' : 'en';
+// ---- langue : d'après la langue de HA (option language: fr|en|de|es|nl|it pour forcer) ; le français est la langue source ----
+const EC_LANGS = ['fr', 'en', 'de', 'es', 'nl', 'it'];
+const ecLangue = (l) => { const c = String(l || '').slice(0, 2).toLowerCase(); return EC_LANGS.includes(c) ? c : 'en'; };
+let ecLang = ecLangue(typeof navigator !== 'undefined' && navigator.language);
 const EC_EN = {
   // valeurs
   'introuvable': 'not found', 'indisponible': 'unavailable', 'inconnu': 'unknown', ' produits': ' produced',
@@ -126,18 +135,484 @@ const EC_EN = {
   'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.': 'For every orb; each orb can have its own (click it). Only shown when the orb is big enough.',
   'Taille des orbes': 'Orb size', 'Nom et valeurs': 'Name and values', 'Nom seul': 'Name only', 'Masquées (visibles au survol)': 'Hidden (shown on hover)', 'Étiquettes': 'Labels',
   ' · estimé': ' · estimated', 'Puissance quand il est allumé (W)': 'Power when on (W)', 'ex. 750': 'e.g. 750',
-  'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. The device then counts as an estimated measurement: it lights up, grows and adds to its circuit.'
+  'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. The device then counts as an estimated measurement: it lights up, grows and adds to its circuit.',
+  // 1.5 : périodes, énergie et coût, part non mesurée, alertes
+  'Direct': 'Live', 'Jour': 'Day', 'Mois': 'Month', 'Année': 'Year',
+  'Énergie consommée aujourd’hui': 'Energy used today', 'Énergie consommée ce mois-ci': 'Energy used this month', 'Énergie consommée cette année': 'Energy used this year',
+  'Aujourd’hui': 'Today', 'Ce mois-ci': 'This month', 'Cette année': 'This year', 'Autres': 'Other',
+  'Consommation que les appareils mesurés n’expliquent pas.': 'Consumption the measured devices don’t account for.',
+  'pas de compteur d’énergie': 'no energy meter', 'charge ': 'charging ', 'décharge ': 'discharging ', 'charge': 'charging', 'décharge': 'discharging',
+  'Énergie': 'Energy', 'import': 'import', 'export': 'export', '{a}/kWh en moyenne': '{a}/kWh on average',
+  'bilan des sources ou somme des circuits': 'balance of the sources or sum of the circuits', 'rien sur la période': 'nothing over this period',
+  'Au-dessus de {a} depuis {b} min': 'Above {a} for {b} min', 'Alerte au-delà de {a}': 'Alert above {a}', 'pendant {a} min': 'for {a} min',
+  'Par heure · max ': 'Per hour · max ', 'Par jour · max ': 'Per day · max ', 'Par mois · max ': 'Per month · max ',
+  '« Autres » est calculée automatiquement : réglage dans le panneau de la maison.': '“Other” is calculated automatically: set it in the home panel.',
+  'Vide = {a} (trouvé automatiquement).': 'Empty = {a} (found automatically).',
+  'Facultatif, pour les vues Jour, Mois et Année. Vide = recherche automatique (même appareil ou tableau Énergie de HA).': 'Optional, for the Day, Month and Year views. Empty = found automatically (same device or the HA Energy dashboard).',
+  'Alerte au-delà de (W)': 'Alert above (W)', 'Pendant (minutes)': 'For (minutes)', 'ex. 2500': 'e.g. 2500',
+  'Facultatif. L’orbe pulse en rouge quand la puissance reste au-dessus du seuil (four oublié, dépassement d’abonnement…).': 'Optional. The orb pulses red while the power stays above the threshold (oven left on, going over your contracted power…).',
+  'Énergie totale (kWh)': 'Total energy (kWh)',
+  'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.': 'Optional. Empty = balance of the sources (grid, solar, battery) or sum of the circuits.',
+  'ex. 0.2516 ou sensor.prix_kwh': 'e.g. 0.2516 or sensor.kwh_price', 'Prix du kWh': 'Price per kWh',
+  'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).': 'Optional. A number or a price entity. Empty = average price paid to the grid over the period (HA Energy dashboard).',
+  'Orbe « Autres » : la part non mesurée': '“Other” orb: the unmeasured part',
+  'Sous chaque circuit mesuré (et sous la maison), ce que ses appareils n’expliquent pas.': 'Under every measured circuit (and the home), what its devices don’t account for.',
+  'Énergie importée (kWh)': 'Imported energy (kWh)', 'Énergie exportée (kWh)': 'Exported energy (kWh)', 'Énergie produite (kWh)': 'Produced energy (kWh)',
+  'Énergie déchargée (kWh)': 'Discharged energy (kWh)', 'Énergie chargée (kWh)': 'Charged energy (kWh)', 'Compteur d’énergie (kWh)': 'Energy meter (kWh)',
+  'Facultatif. Vide = somme des compteurs de ses appareils.': 'Optional. Empty = sum of its devices’ meters.',
+  'Direct (puissance)': 'Live (power)', 'Jour (kWh)': 'Day (kWh)', 'Mois (kWh)': 'Month (kWh)', 'Année (kWh)': 'Year (kWh)', 'Vue au démarrage': 'Starting view',
+  'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'The Live · Day · Month · Year buttons at the top of the card change the view at any time.'
 };
+// allemand, espagnol, néerlandais, italien (même clés que EC_EN : le texte français d'origine)
+const EC_I18N = {
+  de: {
+    'introuvable': 'nicht gefunden', 'indisponible': 'nicht verfügbar', 'inconnu': 'unbekannt', ' produits': ' erzeugt',
+    ' · charge ': ' · lädt ', ' · décharge ': ' · entlädt ', ' · au repos': ' · Ruhe', 'arrêt': 'aus', 'en marche': 'an',
+    ' · chauffe': ' · heizt', 'en veille': 'Standby', 'chauffe': 'heizt', 'froid': 'kühlt', 'déshumidif.': 'entfeuchtet',
+    'ventilation': 'Lüftung', 'en attente': 'Leerlauf', 'auto': 'Auto', 'indispo.': 'n. verf.', 'à configurer': 'einzurichten',
+    'Calcul': 'Berechnet', 'Intégrale': 'Integral', 'Groupe': 'Gruppe',
+    'il faut au moins un élément dans « nodes ».': '„nodes“ braucht mindestens einen Eintrag.',
+    '{a} doit avoir un « name ».': '{a} braucht einen „name“.',
+    'type inconnu « {a} » ({b}).': 'unbekannter Typ „{a}“ ({b}).',
+    '« children » de {a} doit être une liste.': '„children“ von {a} muss eine Liste sein.',
+    'Maison': 'Haus', 'Réseau': 'Netz', 'Solaire': 'Solar', 'Batterie': 'Batterie', 'Circuit': 'Stromkreis',
+    'Constellation': 'Konstellation', 'Constellation énergie': 'Energie-Konstellation', 'Autre vue': 'Andere Ansicht', 'En direct': 'Live',
+    'Dézoomer': 'Verkleinern', 'Zoomer': 'Vergrößern', 'Tout afficher': 'Alles anzeigen', 'Modifier la constellation': 'Konstellation bearbeiten',
+    'Glisser pour déplacer · pincer pour zoomer · toucher une orbe pour l’explorer': 'Ziehen zum Verschieben · zwei Finger zum Zoomen · Kugel antippen zum Erkunden',
+    'Glisser pour déplacer · molette pour zoomer · cliquer une orbe pour l’explorer': 'Ziehen zum Verschieben · Mausrad zum Zoomen · Kugel anklicken zum Erkunden',
+    ' % DE LA MAISON': ' % DES HAUSES', ' EN MARCHE': ' AN', ' · cliquer pour explorer': ' · klicken zum Erkunden',
+    'Sources d’énergie': 'Energiequellen', 'Fermer': 'Schließen', 'Historique': 'Verlauf', 'appareils en aval': 'nachgelagerte Geräte',
+    'Explorer ce circuit': 'Diesen Stromkreis erkunden', 'Actif': 'Aktiv', 'En marche': 'An', 'Indisponible': 'Nicht verfügbar', 'À l’arrêt': 'Aus',
+    'Mesure : ': 'Gemessen von: ', 'Température': 'Temperatur', 'État': 'Zustand', 'Puissance en direct': 'Aktuelle Leistung',
+    'somme des circuits mesurés': 'Summe der gemessenen Stromkreise', 'consommation totale': 'Gesamtverbrauch',
+    ' % de la consommation de la maison': ' % des Hausverbrauchs', 'rien en ce moment': 'gerade nichts', '6 dernières heures · max ': 'Letzte 6 Stunden · max ',
+    'Mode édition': 'Bearbeitungsmodus', 'Copier la config YAML': 'YAML-Konfiguration kopieren', 'Annuler': 'Abbrechen', 'Enregistrer': 'Speichern',
+    'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer': 'Kugel antippen zum Einstellen · auf eine andere ziehen zum Verschieben',
+    'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer': 'Kugel anklicken zum Einstellen · auf eine andere ziehen zum Verschieben',
+    '« {a} » déplacé sous « {b} »': '„{a}“ unter „{b}“ verschoben', '« {a} » supprimé': '„{a}“ gelöscht',
+    'Nouveau circuit': 'Neuer Stromkreis', 'Nouvel appareil': 'Neues Gerät', 'Il faut garder au moins un circuit.': 'Mindestens ein Stromkreis ist nötig.',
+    'Rechercher une entité…': 'Entität suchen…', 'Aucune entité ne correspond.': 'Keine passende Entität.',
+    'Centre de la constellation': 'Mitte der Konstellation', 'Source d’énergie': 'Energiequelle', 'Appareil · sous {a}': 'Gerät · unter {a}',
+    'Nom': 'Name', 'Type': 'Typ', 'Icône': 'Symbol', 'Note': 'Notiz', 'Avant': 'Nach vorn', 'Après': 'Nach hinten', 'Supprimer': 'Löschen',
+    'Vide = icône de l’entité. Format mdi:nom (materialdesignicons.com).': 'Leer = Symbol der Entität. Format mdi:name (materialdesignicons.com).',
+    'Consommation totale (W)': 'Gesamtverbrauch (W)', 'Facultatif. Vide = somme des circuits mesurés.': 'Optional. Leer = Summe der gemessenen Stromkreise.',
+    'Ajouter un circuit': 'Stromkreis hinzufügen', 'Puissance réseau (W)': 'Netzleistung (W)', 'Production solaire (W)': 'Solarleistung (W)',
+    'Charge de la batterie (%)': 'Batterieladung (%)',
+    'Positif = import, négatif = export (sinon cocher « inverser »).': 'Positiv = Bezug, negativ = Einspeisung (sonst „umkehren“ ankreuzen).',
+    'Puissance de la batterie (W)': 'Batterieleistung (W)',
+    'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).': 'Positiv = Entladen ins Haus, negativ = Laden (sonst „umkehren“ ankreuzen).',
+    'Inverser le signe': 'Vorzeichen umkehren', 'Retirer cette source': 'Diese Quelle entfernen',
+    'Mesure en watts': 'Leistungssensor (W)', 'Groupe (somme des enfants)': 'Gruppe (Summe der Unterelemente)', 'Interrupteur': 'Schalter',
+    'Climatisation / thermostat': 'Klima / Thermostat', 'Pourcentage': 'Prozent', 'Texte fixe': 'Fester Text',
+    'Valeur = somme des enfants mesurés en watts ({a} capteur(s)).': 'Wert = Summe der in Watt gemessenen Unterelemente ({a} Sensor(en)).',
+    'Valeur = somme des enfants mesurés en watts. Ajoutez-lui des appareils avec le +.': 'Wert = Summe der in Watt gemessenen Unterelemente. Geräte mit dem + hinzufügen.',
+    'Texte affiché': 'Angezeigter Text', 'Capteur de puissance (W)': 'Leistungssensor (W)', 'Capteur de température': 'Temperatursensor', 'Capteur en %': 'Sensor in %',
+    'En marche au-delà de (W)': 'An ab (W)', 'Puissance max (W)': 'Max. Leistung (W)', 'Capteur qui indique la chauffe (W)': 'Sensor, der das Heizen anzeigt (W)',
+    'Facultatif : au-delà de 5 W, l’orbe s’allume.': 'Optional: ab 5 W leuchtet die Kugel.', 'Libellé': 'Beschriftung', 'ex. routage': 'z. B. Überschuss',
+    'Couleur de la branche': 'Farbe des Zweigs', 'Ajouter un appareil dessous': 'Gerät darunter hinzufügen',
+    'Confirmer (+ {a} en dessous)': 'Bestätigen (+ {a} darunter)', 'Confirmer la suppression': 'Löschen bestätigen',
+    'Plusieurs cartes identiques dans ce tableau de bord : copiez le YAML à la place.': 'Mehrere identische Karten auf diesem Dashboard: stattdessen das YAML kopieren.',
+    'Carte introuvable (tableau de bord en mode YAML ?) : copiez le YAML et collez-le dans la carte.': 'Karte nicht gefunden (Dashboard im YAML-Modus?): YAML kopieren und in die Karte einfügen.',
+    'Constellation enregistrée': 'Konstellation gespeichert', 'Enregistrement impossible : ': 'Speichern nicht möglich: ',
+    'Config YAML copiée dans le presse-papiers': 'YAML-Konfiguration in die Zwischenablage kopiert', 'Copie impossible dans ce navigateur': 'Kopieren in diesem Browser nicht möglich',
+    'Déplacer sous « {a} »': 'Unter „{a}“ verschieben', 'Apparence': 'Darstellung', 'Toute la constellation': 'Ganze Konstellation',
+    'Automatique, selon la largeur de l’écran': 'Automatisch, nach Bildschirmbreite', 'Largeur de l’ellipse': 'Breite der Ellipse',
+    'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.': 'Kugeln auseinanderziehen für breite Bildschirme oder zusammenrücken auf einem Tablet.',
+    'Épaisseur des traits': 'Linienstärke', 'Visibilité des appareils éteints': 'Sichtbarkeit inaktiver Geräte',
+    'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.': 'Macht Linien und Namen von Geräten, die gerade nichts verbrauchen, besser sichtbar.',
+    'Thème': 'Design', 'Cosmos': 'Kosmos', 'Sobre': 'Schlicht', 'Nébuleuse': 'Nebel', 'Aurore boréale': 'Polarlicht', 'Braise': 'Glut', 'Océan': 'Ozean',
+    'Néon': 'Neon', 'Art déco': 'Art déco', 'Plan d’architecte': 'Bauplan', 'Arctique (clair)': 'Arktis (hell)',
+    '{a} circuit(s) gardent leur propre couleur.': '{a} Stromkreis(e) behalten ihre eigene Farbe.', 'Les circuits prennent les couleurs du thème.': 'Stromkreise übernehmen die Farben des Designs.',
+    'Couleurs du thème pour tous les circuits': 'Designfarben für alle Stromkreise', 'Valeurs par défaut': 'Standardwerte', 'estimé': 'geschätzt',
+    'Alimentation électrique': 'Stromversorgung', 'Monophasé': 'Einphasig', 'Triphasé': 'Dreiphasig',
+    'Triphasé : capteurs de phase sur le réseau, anneau d’équilibrage et phase de chaque appareil.': 'Dreiphasig: Phasensensoren am Netz, Symmetrie-Ring und Phase jedes Geräts.',
+    'non rattachés': 'nicht zugeordnet', 'phase inconnue': 'Phase unbekannt', 'Inconnue (comptée sur aucune phase)': 'Unbekannt (keiner Phase zugerechnet)',
+    'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.': 'Bei einphasig leer lassen. Ein Stromkreis gibt seine Phase an seine Geräte weiter; „Unbekannt“ beendet das.',
+    'Estimé à partir des appareils rattachés à une phase.': 'Geschätzt aus den einer Phase zugeordneten Geräten.', 'Appareils rattachés : ': 'Zugeordnete Geräte: ',
+    'triphasé': 'dreiphasig', 'Phase (triphasé)': 'Phase (dreiphasig)', 'Non précisée (hérite du circuit)': 'Nicht angegeben (vom Stromkreis geerbt)',
+    'Triphasé (réparti sur les 3)': 'Dreiphasig (auf alle 3 verteilt)', 'bon': 'gut', 'moyen': 'mittel', 'mauvais': 'schlecht', 'faible charge': 'geringe Last',
+    'Phases bien équilibrées.': 'Phasen gut ausgeglichen.', 'Charge trop faible pour juger l’équilibre.': 'Last zu gering, um die Symmetrie zu beurteilen.',
+    'Une phase est indisponible.': 'Eine Phase ist nicht verfügbar.', '{a} porte {b} % de la charge.': '{a} trägt {b} % der Last.',
+    'Équilibrage des phases': 'Phasensymmetrie', 'Phase {a} (W ou A)': 'Phase {a} (W oder A)',
+    'Triphasé seulement : un anneau à 3 arcs autour du réseau et un indicateur d’équilibrage des phases.': 'Nur dreiphasig: ein Ring mit 3 Bögen um das Netz und eine Anzeige der Phasensymmetrie.',
+    'Par défaut (réglage Apparence)': 'Standard (Einstellung Darstellung)', 'Rien': 'Nichts', 'Image (SVG, PNG)': 'Bild (SVG, PNG)', 'Puissance': 'Leistung',
+    'Pourcentage de la maison': 'Anteil am Haus', 'Contenu de l’orbe': 'Inhalt der Kugel', 'Adresse de l’image': 'Bildadresse', '/local/mon-image.svg': '/local/mein-bild.svg',
+    'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.': 'Ein SVG oder PNG: in /config/www/ ablegen und /local/dateiname angeben.',
+    'Rien (sphère seule)': 'Nichts (nur Kugel)', 'Contenu des orbes': 'Inhalt der Kugeln',
+    'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.': 'Für alle Kugeln; jede Kugel kann ihren eigenen haben (anklicken). Nur sichtbar, wenn die Kugel groß genug ist.',
+    'Taille des orbes': 'Kugelgröße', 'Nom et valeurs': 'Name und Werte', 'Nom seul': 'Nur Name', 'Masquées (visibles au survol)': 'Ausgeblendet (beim Überfahren sichtbar)', 'Étiquettes': 'Beschriftungen',
+    ' · estimé': ' · geschätzt', 'Puissance quand il est allumé (W)': 'Leistung im eingeschalteten Zustand (W)', 'ex. 750': 'z. B. 750',
+    'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optional. Das Gerät zählt dann als geschätzte Messung: es leuchtet, wächst und wird zu seinem Stromkreis addiert.',
+    'Direct': 'Live', 'Jour': 'Tag', 'Mois': 'Monat', 'Année': 'Jahr',
+    'Énergie consommée aujourd’hui': 'Heute verbrauchte Energie', 'Énergie consommée ce mois-ci': 'In diesem Monat verbrauchte Energie', 'Énergie consommée cette année': 'In diesem Jahr verbrauchte Energie',
+    'Aujourd’hui': 'Heute', 'Ce mois-ci': 'Dieser Monat', 'Cette année': 'Dieses Jahr', 'Autres': 'Sonstiges',
+    'Consommation que les appareils mesurés n’expliquent pas.': 'Verbrauch, den die gemessenen Geräte nicht erklären.',
+    'pas de compteur d’énergie': 'kein Energiezähler', 'charge ': 'lädt ', 'décharge ': 'entlädt ', 'charge': 'lädt', 'décharge': 'entlädt',
+    'Énergie': 'Energie', 'import': 'Bezug', 'export': 'Einspeisung', '{a}/kWh en moyenne': '{a}/kWh im Schnitt',
+    'bilan des sources ou somme des circuits': 'Bilanz der Quellen oder Summe der Stromkreise', 'rien sur la période': 'nichts im Zeitraum',
+    'Au-dessus de {a} depuis {b} min': 'Über {a} seit {b} Min.', 'Alerte au-delà de {a}': 'Alarm über {a}', 'pendant {a} min': 'für {a} Min.',
+    'Par heure · max ': 'Pro Stunde · max ', 'Par jour · max ': 'Pro Tag · max ', 'Par mois · max ': 'Pro Monat · max ',
+    '« Autres » est calculée automatiquement : réglage dans le panneau de la maison.': '„Sonstiges“ wird automatisch berechnet: Einstellung im Haus-Bereich.',
+    'Vide = {a} (trouvé automatiquement).': 'Leer = {a} (automatisch gefunden).',
+    'Facultatif, pour les vues Jour, Mois et Année. Vide = recherche automatique (même appareil ou tableau Énergie de HA).': 'Optional, für die Ansichten Tag, Monat und Jahr. Leer = automatische Suche (gleiches Gerät oder Energie-Dashboard von HA).',
+    'Alerte au-delà de (W)': 'Alarm über (W)', 'Pendant (minutes)': 'Für (Minuten)', 'ex. 2500': 'z. B. 2500',
+    'Facultatif. L’orbe pulse en rouge quand la puissance reste au-dessus du seuil (four oublié, dépassement d’abonnement…).': 'Optional. Die Kugel pulsiert rot, solange die Leistung über der Schwelle bleibt (vergessener Ofen, Überschreitung der Anschlussleistung…).',
+    'Énergie totale (kWh)': 'Gesamtenergie (kWh)',
+    'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.': 'Optional. Leer = Bilanz der Quellen (Netz, Solar, Batterie) oder Summe der Stromkreise.',
+    'ex. 0.2516 ou sensor.prix_kwh': 'z. B. 0.2516 oder sensor.strompreis', 'Prix du kWh': 'Preis pro kWh',
+    'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).': 'Optional. Eine Zahl oder eine Preis-Entität. Leer = durchschnittlich ans Netz gezahlter Preis im Zeitraum (Energie-Dashboard von HA).',
+    'Orbe « Autres » : la part non mesurée': 'Kugel „Sonstiges“: der nicht gemessene Anteil',
+    'Sous chaque circuit mesuré (et sous la maison), ce que ses appareils n’expliquent pas.': 'Unter jedem gemessenen Stromkreis (und dem Haus): was seine Geräte nicht erklären.',
+    'Énergie importée (kWh)': 'Bezogene Energie (kWh)', 'Énergie exportée (kWh)': 'Eingespeiste Energie (kWh)', 'Énergie produite (kWh)': 'Erzeugte Energie (kWh)',
+    'Énergie déchargée (kWh)': 'Entladene Energie (kWh)', 'Énergie chargée (kWh)': 'Geladene Energie (kWh)', 'Compteur d’énergie (kWh)': 'Energiezähler (kWh)',
+    'Facultatif. Vide = somme des compteurs de ses appareils.': 'Optional. Leer = Summe der Zähler seiner Geräte.',
+    'Direct (puissance)': 'Live (Leistung)', 'Jour (kWh)': 'Tag (kWh)', 'Mois (kWh)': 'Monat (kWh)', 'Année (kWh)': 'Jahr (kWh)', 'Vue au démarrage': 'Startansicht',
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'Die Schaltflächen Live · Tag · Monat · Jahr oben auf der Karte wechseln jederzeit die Ansicht.'
+  },
+  es: {
+    'introuvable': 'no encontrado', 'indisponible': 'no disponible', 'inconnu': 'desconocido', ' produits': ' producidos',
+    ' · charge ': ' · cargando ', ' · décharge ': ' · descargando ', ' · au repos': ' · en reposo', 'arrêt': 'apagado', 'en marche': 'encendido',
+    ' · chauffe': ' · calentando', 'en veille': 'en espera', 'chauffe': 'calentando', 'froid': 'enfriando', 'déshumidif.': 'deshumidif.',
+    'ventilation': 'ventilación', 'en attente': 'inactivo', 'auto': 'auto', 'indispo.': 'no disp.', 'à configurer': 'por configurar',
+    'Calcul': 'Calculado', 'Intégrale': 'Integral', 'Groupe': 'Grupo',
+    'il faut au moins un élément dans « nodes ».': '«nodes» necesita al menos un elemento.',
+    '{a} doit avoir un « name ».': '{a} necesita un «name».',
+    'type inconnu « {a} » ({b}).': 'tipo desconocido «{a}» ({b}).',
+    '« children » de {a} doit être une liste.': '«children» de {a} debe ser una lista.',
+    'Maison': 'Casa', 'Réseau': 'Red', 'Solaire': 'Solar', 'Batterie': 'Batería', 'Circuit': 'Circuito',
+    'Constellation': 'Constelación', 'Constellation énergie': 'Constelación de energía', 'Autre vue': 'Otra vista', 'En direct': 'En directo',
+    'Dézoomer': 'Alejar', 'Zoomer': 'Acercar', 'Tout afficher': 'Ver todo', 'Modifier la constellation': 'Editar la constelación',
+    'Glisser pour déplacer · pincer pour zoomer · toucher une orbe pour l’explorer': 'Arrastra para mover · pellizca para hacer zoom · toca un orbe para explorarlo',
+    'Glisser pour déplacer · molette pour zoomer · cliquer une orbe pour l’explorer': 'Arrastra para mover · rueda para hacer zoom · haz clic en un orbe para explorarlo',
+    ' % DE LA MAISON': ' % DE LA CASA', ' EN MARCHE': ' ENCENDIDOS', ' · cliquer pour explorer': ' · clic para explorar',
+    'Sources d’énergie': 'Fuentes de energía', 'Fermer': 'Cerrar', 'Historique': 'Historial', 'appareils en aval': 'aparatos aguas abajo',
+    'Explorer ce circuit': 'Explorar este circuito', 'Actif': 'Activo', 'En marche': 'Encendido', 'Indisponible': 'No disponible', 'À l’arrêt': 'Apagado',
+    'Mesure : ': 'Medido por: ', 'Température': 'Temperatura', 'État': 'Estado', 'Puissance en direct': 'Potencia en directo',
+    'somme des circuits mesurés': 'suma de los circuitos medidos', 'consommation totale': 'consumo total',
+    ' % de la consommation de la maison': ' % del consumo de la casa', 'rien en ce moment': 'nada ahora mismo', '6 dernières heures · max ': 'Últimas 6 horas · máx ',
+    'Mode édition': 'Modo edición', 'Copier la config YAML': 'Copiar la configuración YAML', 'Annuler': 'Cancelar', 'Enregistrer': 'Guardar',
+    'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer': 'Toca un orbe para ajustarlo · arrástralo sobre otro para moverlo',
+    'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer': 'Haz clic en un orbe para ajustarlo · arrástralo sobre otro para moverlo',
+    '« {a} » déplacé sous « {b} »': '«{a}» movido bajo «{b}»', '« {a} » supprimé': '«{a}» eliminado',
+    'Nouveau circuit': 'Nuevo circuito', 'Nouvel appareil': 'Nuevo aparato', 'Il faut garder au moins un circuit.': 'Hace falta al menos un circuito.',
+    'Rechercher une entité…': 'Buscar una entidad…', 'Aucune entité ne correspond.': 'Ninguna entidad coincide.',
+    'Centre de la constellation': 'Centro de la constelación', 'Source d’énergie': 'Fuente de energía', 'Appareil · sous {a}': 'Aparato · bajo {a}',
+    'Nom': 'Nombre', 'Type': 'Tipo', 'Icône': 'Icono', 'Note': 'Nota', 'Avant': 'Antes', 'Après': 'Después', 'Supprimer': 'Eliminar',
+    'Vide = icône de l’entité. Format mdi:nom (materialdesignicons.com).': 'Vacío = icono de la entidad. Formato mdi:nombre (materialdesignicons.com).',
+    'Consommation totale (W)': 'Consumo total (W)', 'Facultatif. Vide = somme des circuits mesurés.': 'Opcional. Vacío = suma de los circuitos medidos.',
+    'Ajouter un circuit': 'Añadir un circuito', 'Puissance réseau (W)': 'Potencia de red (W)', 'Production solaire (W)': 'Producción solar (W)',
+    'Charge de la batterie (%)': 'Carga de la batería (%)',
+    'Positif = import, négatif = export (sinon cocher « inverser »).': 'Positivo = importación, negativo = exportación (si no, marca «invertir»).',
+    'Puissance de la batterie (W)': 'Potencia de la batería (W)',
+    'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).': 'Positivo = descarga hacia la casa, negativo = carga (si no, marca «invertir»).',
+    'Inverser le signe': 'Invertir el signo', 'Retirer cette source': 'Quitar esta fuente',
+    'Mesure en watts': 'Sensor de potencia (W)', 'Groupe (somme des enfants)': 'Grupo (suma de los hijos)', 'Interrupteur': 'Interruptor',
+    'Climatisation / thermostat': 'Climatización / termostato', 'Pourcentage': 'Porcentaje', 'Texte fixe': 'Texto fijo',
+    'Valeur = somme des enfants mesurés en watts ({a} capteur(s)).': 'Valor = suma de los hijos medidos en vatios ({a} sensor(es)).',
+    'Valeur = somme des enfants mesurés en watts. Ajoutez-lui des appareils avec le +.': 'Valor = suma de los hijos medidos en vatios. Añádele aparatos con el +.',
+    'Texte affiché': 'Texto mostrado', 'Capteur de puissance (W)': 'Sensor de potencia (W)', 'Capteur de température': 'Sensor de temperatura', 'Capteur en %': 'Sensor en %',
+    'En marche au-delà de (W)': 'Encendido a partir de (W)', 'Puissance max (W)': 'Potencia máx. (W)', 'Capteur qui indique la chauffe (W)': 'Sensor que indica que calienta (W)',
+    'Facultatif : au-delà de 5 W, l’orbe s’allume.': 'Opcional: por encima de 5 W, el orbe se ilumina.', 'Libellé': 'Etiqueta', 'ex. routage': 'p. ej. excedente',
+    'Couleur de la branche': 'Color de la rama', 'Ajouter un appareil dessous': 'Añadir un aparato debajo',
+    'Confirmer (+ {a} en dessous)': 'Confirmar (+ {a} debajo)', 'Confirmer la suppression': 'Confirmar la eliminación',
+    'Plusieurs cartes identiques dans ce tableau de bord : copiez le YAML à la place.': 'Varias tarjetas idénticas en este panel: copia el YAML en su lugar.',
+    'Carte introuvable (tableau de bord en mode YAML ?) : copiez le YAML et collez-le dans la carte.': 'Tarjeta no encontrada (¿panel en modo YAML?): copia el YAML y pégalo en la tarjeta.',
+    'Constellation enregistrée': 'Constelación guardada', 'Enregistrement impossible : ': 'No se pudo guardar: ',
+    'Config YAML copiée dans le presse-papiers': 'Configuración YAML copiada al portapapeles', 'Copie impossible dans ce navigateur': 'No se puede copiar en este navegador',
+    'Déplacer sous « {a} »': 'Mover bajo «{a}»', 'Apparence': 'Apariencia', 'Toute la constellation': 'Toda la constelación',
+    'Automatique, selon la largeur de l’écran': 'Automático, según el ancho de la pantalla', 'Largeur de l’ellipse': 'Anchura de la elipse',
+    'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.': 'Separa los orbes para llenar una pantalla ancha, o júntalos en una tableta.',
+    'Épaisseur des traits': 'Grosor de las líneas', 'Visibilité des appareils éteints': 'Visibilidad de los aparatos apagados',
+    'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.': 'Hace más visibles los enlaces y nombres de los aparatos que no consumen nada ahora.',
+    'Thème': 'Tema', 'Cosmos': 'Cosmos', 'Sobre': 'Sobrio', 'Nébuleuse': 'Nebulosa', 'Aurore boréale': 'Aurora boreal', 'Braise': 'Brasa', 'Océan': 'Océano',
+    'Néon': 'Neón', 'Art déco': 'Art déco', 'Plan d’architecte': 'Plano de arquitecto', 'Arctique (clair)': 'Ártico (claro)',
+    '{a} circuit(s) gardent leur propre couleur.': '{a} circuito(s) conservan su propio color.', 'Les circuits prennent les couleurs du thème.': 'Los circuitos toman los colores del tema.',
+    'Couleurs du thème pour tous les circuits': 'Colores del tema para todos los circuitos', 'Valeurs par défaut': 'Valores por defecto', 'estimé': 'estimado',
+    'Alimentation électrique': 'Suministro eléctrico', 'Monophasé': 'Monofásico', 'Triphasé': 'Trifásico',
+    'Triphasé : capteurs de phase sur le réseau, anneau d’équilibrage et phase de chaque appareil.': 'Trifásico: sensores de fase en la red, anillo de equilibrio y fase de cada aparato.',
+    'non rattachés': 'sin asignar', 'phase inconnue': 'fase desconocida', 'Inconnue (comptée sur aucune phase)': 'Desconocida (no se cuenta en ninguna fase)',
+    'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.': 'Déjalo vacío en monofásico. Un circuito transmite su fase a sus aparatos; «Desconocida» corta esa herencia.',
+    'Estimé à partir des appareils rattachés à une phase.': 'Estimado a partir de los aparatos asignados a una fase.', 'Appareils rattachés : ': 'Aparatos asignados: ',
+    'triphasé': 'trifásico', 'Phase (triphasé)': 'Fase (trifásico)', 'Non précisée (hérite du circuit)': 'Sin indicar (hereda del circuito)',
+    'Triphasé (réparti sur les 3)': 'Trifásico (repartido en las 3)', 'bon': 'bueno', 'moyen': 'regular', 'mauvais': 'malo', 'faible charge': 'carga baja',
+    'Phases bien équilibrées.': 'Fases bien equilibradas.', 'Charge trop faible pour juger l’équilibre.': 'Carga demasiado baja para juzgar el equilibrio.',
+    'Une phase est indisponible.': 'Una fase no está disponible.', '{a} porte {b} % de la charge.': '{a} soporta el {b} % de la carga.',
+    'Équilibrage des phases': 'Equilibrio de fases', 'Phase {a} (W ou A)': 'Fase {a} (W o A)',
+    'Triphasé seulement : un anneau à 3 arcs autour du réseau et un indicateur d’équilibrage des phases.': 'Solo trifásico: un anillo de 3 arcos alrededor de la red y un indicador de equilibrio de fases.',
+    'Par défaut (réglage Apparence)': 'Por defecto (ajuste Apariencia)', 'Rien': 'Nada', 'Image (SVG, PNG)': 'Imagen (SVG, PNG)', 'Puissance': 'Potencia',
+    'Pourcentage de la maison': 'Porcentaje de la casa', 'Contenu de l’orbe': 'Contenido del orbe', 'Adresse de l’image': 'Dirección de la imagen', '/local/mon-image.svg': '/local/mi-imagen.svg',
+    'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.': 'Un SVG o PNG: colócalo en /config/www/ e indica /local/nombre-del-archivo.',
+    'Rien (sphère seule)': 'Nada (solo la esfera)', 'Contenu des orbes': 'Contenido de los orbes',
+    'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.': 'Para todos los orbes; cada orbe puede tener el suyo (haz clic en él). Solo se muestra si el orbe es bastante grande.',
+    'Taille des orbes': 'Tamaño de los orbes', 'Nom et valeurs': 'Nombre y valores', 'Nom seul': 'Solo el nombre', 'Masquées (visibles au survol)': 'Ocultas (visibles al pasar el ratón)', 'Étiquettes': 'Etiquetas',
+    ' · estimé': ' · estimado', 'Puissance quand il est allumé (W)': 'Potencia cuando está encendido (W)', 'ex. 750': 'p. ej. 750',
+    'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Opcional. El aparato cuenta entonces como una medida estimada: se ilumina, crece y se suma a su circuito.',
+    'Direct': 'Directo', 'Jour': 'Día', 'Mois': 'Mes', 'Année': 'Año',
+    'Énergie consommée aujourd’hui': 'Energía consumida hoy', 'Énergie consommée ce mois-ci': 'Energía consumida este mes', 'Énergie consommée cette année': 'Energía consumida este año',
+    'Aujourd’hui': 'Hoy', 'Ce mois-ci': 'Este mes', 'Cette année': 'Este año', 'Autres': 'Otros',
+    'Consommation que les appareils mesurés n’expliquent pas.': 'Consumo que los aparatos medidos no explican.',
+    'pas de compteur d’énergie': 'sin contador de energía', 'charge ': 'carga ', 'décharge ': 'descarga ', 'charge': 'carga', 'décharge': 'descarga',
+    'Énergie': 'Energía', 'import': 'importación', 'export': 'exportación', '{a}/kWh en moyenne': '{a}/kWh de media',
+    'bilan des sources ou somme des circuits': 'balance de las fuentes o suma de los circuitos', 'rien sur la période': 'nada en el periodo',
+    'Au-dessus de {a} depuis {b} min': 'Por encima de {a} desde hace {b} min', 'Alerte au-delà de {a}': 'Alerta por encima de {a}', 'pendant {a} min': 'durante {a} min',
+    'Par heure · max ': 'Por hora · máx ', 'Par jour · max ': 'Por día · máx ', 'Par mois · max ': 'Por mes · máx ',
+    '« Autres » est calculée automatiquement : réglage dans le panneau de la maison.': '«Otros» se calcula automáticamente: se ajusta en el panel de la casa.',
+    'Vide = {a} (trouvé automatiquement).': 'Vacío = {a} (encontrado automáticamente).',
+    'Facultatif, pour les vues Jour, Mois et Année. Vide = recherche automatique (même appareil ou tableau Énergie de HA).': 'Opcional, para las vistas Día, Mes y Año. Vacío = búsqueda automática (mismo dispositivo o panel Energía de HA).',
+    'Alerte au-delà de (W)': 'Alerta por encima de (W)', 'Pendant (minutes)': 'Durante (minutos)', 'ex. 2500': 'p. ej. 2500',
+    'Facultatif. L’orbe pulse en rouge quand la puissance reste au-dessus du seuil (four oublié, dépassement d’abonnement…).': 'Opcional. El orbe late en rojo mientras la potencia siga por encima del umbral (horno olvidado, potencia contratada superada…).',
+    'Énergie totale (kWh)': 'Energía total (kWh)',
+    'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.': 'Opcional. Vacío = balance de las fuentes (red, solar, batería) o suma de los circuitos.',
+    'ex. 0.2516 ou sensor.prix_kwh': 'p. ej. 0.2516 o sensor.precio_kwh', 'Prix du kWh': 'Precio del kWh',
+    'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).': 'Opcional. Un número o una entidad de precio. Vacío = precio medio pagado a la red en el periodo (panel Energía de HA).',
+    'Orbe « Autres » : la part non mesurée': 'Orbe «Otros»: la parte no medida',
+    'Sous chaque circuit mesuré (et sous la maison), ce que ses appareils n’expliquent pas.': 'Bajo cada circuito medido (y bajo la casa), lo que sus aparatos no explican.',
+    'Énergie importée (kWh)': 'Energía importada (kWh)', 'Énergie exportée (kWh)': 'Energía exportada (kWh)', 'Énergie produite (kWh)': 'Energía producida (kWh)',
+    'Énergie déchargée (kWh)': 'Energía descargada (kWh)', 'Énergie chargée (kWh)': 'Energía cargada (kWh)', 'Compteur d’énergie (kWh)': 'Contador de energía (kWh)',
+    'Facultatif. Vide = somme des compteurs de ses appareils.': 'Opcional. Vacío = suma de los contadores de sus aparatos.',
+    'Direct (puissance)': 'Directo (potencia)', 'Jour (kWh)': 'Día (kWh)', 'Mois (kWh)': 'Mes (kWh)', 'Année (kWh)': 'Año (kWh)', 'Vue au démarrage': 'Vista inicial',
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'Los botones Directo · Día · Mes · Año en la parte superior de la tarjeta cambian la vista en cualquier momento.'
+  },
+  nl: {
+    'introuvable': 'niet gevonden', 'indisponible': 'niet beschikbaar', 'inconnu': 'onbekend', ' produits': ' opgewekt',
+    ' · charge ': ' · laadt ', ' · décharge ': ' · ontlaadt ', ' · au repos': ' · in rust', 'arrêt': 'uit', 'en marche': 'aan',
+    ' · chauffe': ' · verwarmt', 'en veille': 'stand-by', 'chauffe': 'verwarmt', 'froid': 'koelt', 'déshumidif.': 'ontvocht',
+    'ventilation': 'ventilatie', 'en attente': 'inactief', 'auto': 'auto', 'indispo.': 'n. besch.', 'à configurer': 'in te stellen',
+    'Calcul': 'Berekend', 'Intégrale': 'Integraal', 'Groupe': 'Groep',
+    'il faut au moins un élément dans « nodes ».': '‘nodes’ heeft minstens één item nodig.',
+    '{a} doit avoir un « name ».': '{a} heeft een ‘name’ nodig.',
+    'type inconnu « {a} » ({b}).': 'onbekend type ‘{a}’ ({b}).',
+    '« children » de {a} doit être une liste.': '‘children’ van {a} moet een lijst zijn.',
+    'Maison': 'Huis', 'Réseau': 'Net', 'Solaire': 'Zon', 'Batterie': 'Batterij', 'Circuit': 'Groep',
+    'Constellation': 'Constellatie', 'Constellation énergie': 'Energieconstellatie', 'Autre vue': 'Andere weergave', 'En direct': 'Live',
+    'Dézoomer': 'Uitzoomen', 'Zoomer': 'Inzoomen', 'Tout afficher': 'Alles tonen', 'Modifier la constellation': 'Constellatie bewerken',
+    'Glisser pour déplacer · pincer pour zoomer · toucher une orbe pour l’explorer': 'Sleep om te verschuiven · knijp om te zoomen · tik op een bol om hem te verkennen',
+    'Glisser pour déplacer · molette pour zoomer · cliquer une orbe pour l’explorer': 'Sleep om te verschuiven · scroll om te zoomen · klik op een bol om hem te verkennen',
+    ' % DE LA MAISON': ' % VAN HET HUIS', ' EN MARCHE': ' AAN', ' · cliquer pour explorer': ' · klik om te verkennen',
+    'Sources d’énergie': 'Energiebronnen', 'Fermer': 'Sluiten', 'Historique': 'Geschiedenis', 'appareils en aval': 'apparaten erachter',
+    'Explorer ce circuit': 'Deze groep verkennen', 'Actif': 'Actief', 'En marche': 'Aan', 'Indisponible': 'Niet beschikbaar', 'À l’arrêt': 'Uit',
+    'Mesure : ': 'Gemeten door: ', 'Température': 'Temperatuur', 'État': 'Status', 'Puissance en direct': 'Actueel vermogen',
+    'somme des circuits mesurés': 'som van de gemeten groepen', 'consommation totale': 'totaal verbruik',
+    ' % de la consommation de la maison': ' % van het huisverbruik', 'rien en ce moment': 'nu niets', '6 dernières heures · max ': 'Laatste 6 uur · max ',
+    'Mode édition': 'Bewerkmodus', 'Copier la config YAML': 'YAML-configuratie kopiëren', 'Annuler': 'Annuleren', 'Enregistrer': 'Opslaan',
+    'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer': 'Tik op een bol om hem in te stellen · sleep hem op een andere om hem te verplaatsen',
+    'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer': 'Klik op een bol om hem in te stellen · sleep hem op een andere om hem te verplaatsen',
+    '« {a} » déplacé sous « {b} »': '‘{a}’ verplaatst onder ‘{b}’', '« {a} » supprimé': '‘{a}’ verwijderd',
+    'Nouveau circuit': 'Nieuwe groep', 'Nouvel appareil': 'Nieuw apparaat', 'Il faut garder au moins un circuit.': 'Er is minstens één groep nodig.',
+    'Rechercher une entité…': 'Entiteit zoeken…', 'Aucune entité ne correspond.': 'Geen passende entiteit.',
+    'Centre de la constellation': 'Midden van de constellatie', 'Source d’énergie': 'Energiebron', 'Appareil · sous {a}': 'Apparaat · onder {a}',
+    'Nom': 'Naam', 'Type': 'Type', 'Icône': 'Pictogram', 'Note': 'Notitie', 'Avant': 'Eerder', 'Après': 'Later', 'Supprimer': 'Verwijderen',
+    'Vide = icône de l’entité. Format mdi:nom (materialdesignicons.com).': 'Leeg = pictogram van de entiteit. Formaat mdi:naam (materialdesignicons.com).',
+    'Consommation totale (W)': 'Totaal verbruik (W)', 'Facultatif. Vide = somme des circuits mesurés.': 'Optioneel. Leeg = som van de gemeten groepen.',
+    'Ajouter un circuit': 'Groep toevoegen', 'Puissance réseau (W)': 'Netvermogen (W)', 'Production solaire (W)': 'Zonne-opwekking (W)',
+    'Charge de la batterie (%)': 'Batterijlading (%)',
+    'Positif = import, négatif = export (sinon cocher « inverser »).': 'Positief = afname, negatief = teruglevering (anders ‘omkeren’ aanvinken).',
+    'Puissance de la batterie (W)': 'Batterijvermogen (W)',
+    'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).': 'Positief = ontladen naar het huis, negatief = laden (anders ‘omkeren’ aanvinken).',
+    'Inverser le signe': 'Teken omkeren', 'Retirer cette source': 'Deze bron verwijderen',
+    'Mesure en watts': 'Vermogenssensor (W)', 'Groupe (somme des enfants)': 'Groep (som van de onderdelen)', 'Interrupteur': 'Schakelaar',
+    'Climatisation / thermostat': 'Klimaat / thermostaat', 'Pourcentage': 'Percentage', 'Texte fixe': 'Vaste tekst',
+    'Valeur = somme des enfants mesurés en watts ({a} capteur(s)).': 'Waarde = som van de in watt gemeten onderdelen ({a} sensor(en)).',
+    'Valeur = somme des enfants mesurés en watts. Ajoutez-lui des appareils avec le +.': 'Waarde = som van de in watt gemeten onderdelen. Voeg apparaten toe met de +.',
+    'Texte affiché': 'Getoonde tekst', 'Capteur de puissance (W)': 'Vermogenssensor (W)', 'Capteur de température': 'Temperatuursensor', 'Capteur en %': 'Sensor in %',
+    'En marche au-delà de (W)': 'Aan boven (W)', 'Puissance max (W)': 'Max. vermogen (W)', 'Capteur qui indique la chauffe (W)': 'Sensor die het verwarmen aangeeft (W)',
+    'Facultatif : au-delà de 5 W, l’orbe s’allume.': 'Optioneel: boven 5 W licht de bol op.', 'Libellé': 'Label', 'ex. routage': 'bijv. overschot',
+    'Couleur de la branche': 'Kleur van de tak', 'Ajouter un appareil dessous': 'Apparaat eronder toevoegen',
+    'Confirmer (+ {a} en dessous)': 'Bevestigen (+ {a} eronder)', 'Confirmer la suppression': 'Verwijderen bevestigen',
+    'Plusieurs cartes identiques dans ce tableau de bord : copiez le YAML à la place.': 'Meerdere identieke kaarten op dit dashboard: kopieer in plaats daarvan de YAML.',
+    'Carte introuvable (tableau de bord en mode YAML ?) : copiez le YAML et collez-le dans la carte.': 'Kaart niet gevonden (dashboard in YAML-modus?): kopieer de YAML en plak hem in de kaart.',
+    'Constellation enregistrée': 'Constellatie opgeslagen', 'Enregistrement impossible : ': 'Opslaan mislukt: ',
+    'Config YAML copiée dans le presse-papiers': 'YAML-configuratie naar het klembord gekopieerd', 'Copie impossible dans ce navigateur': 'Kopiëren kan niet in deze browser',
+    'Déplacer sous « {a} »': 'Verplaatsen onder ‘{a}’', 'Apparence': 'Weergave', 'Toute la constellation': 'Hele constellatie',
+    'Automatique, selon la largeur de l’écran': 'Automatisch, volgens de schermbreedte', 'Largeur de l’ellipse': 'Breedte van de ellips',
+    'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.': 'Spreid de bollen om een breed scherm te vullen, of schuif ze samen op een tablet.',
+    'Épaisseur des traits': 'Lijndikte', 'Visibilité des appareils éteints': 'Zichtbaarheid van uitgeschakelde apparaten',
+    'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.': 'Maakt lijnen en namen van apparaten die nu niets verbruiken beter zichtbaar.',
+    'Thème': 'Thema', 'Cosmos': 'Kosmos', 'Sobre': 'Sober', 'Nébuleuse': 'Nevel', 'Aurore boréale': 'Noorderlicht', 'Braise': 'Gloed', 'Océan': 'Oceaan',
+    'Néon': 'Neon', 'Art déco': 'Art deco', 'Plan d’architecte': 'Bouwtekening', 'Arctique (clair)': 'Arctisch (licht)',
+    '{a} circuit(s) gardent leur propre couleur.': '{a} groep(en) behouden hun eigen kleur.', 'Les circuits prennent les couleurs du thème.': 'Groepen nemen de kleuren van het thema over.',
+    'Couleurs du thème pour tous les circuits': 'Themakleuren voor alle groepen', 'Valeurs par défaut': 'Standaardwaarden', 'estimé': 'geschat',
+    'Alimentation électrique': 'Stroomaansluiting', 'Monophasé': 'Eenfase', 'Triphasé': 'Driefase',
+    'Triphasé : capteurs de phase sur le réseau, anneau d’équilibrage et phase de chaque appareil.': 'Driefase: fasesensoren op het net, balansring en de fase van elk apparaat.',
+    'non rattachés': 'niet toegewezen', 'phase inconnue': 'fase onbekend', 'Inconnue (comptée sur aucune phase)': 'Onbekend (op geen enkele fase meegeteld)',
+    'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.': 'Leeg laten bij eenfase. Een groep geeft zijn fase door aan zijn apparaten; ‘Onbekend’ stopt dat.',
+    'Estimé à partir des appareils rattachés à une phase.': 'Geschat op basis van de apparaten die aan een fase zijn toegewezen.', 'Appareils rattachés : ': 'Toegewezen apparaten: ',
+    'triphasé': 'driefase', 'Phase (triphasé)': 'Fase (driefase)', 'Non précisée (hérite du circuit)': 'Niet ingesteld (erft van de groep)',
+    'Triphasé (réparti sur les 3)': 'Driefase (verdeeld over alle 3)', 'bon': 'goed', 'moyen': 'matig', 'mauvais': 'slecht', 'faible charge': 'lage belasting',
+    'Phases bien équilibrées.': 'Fasen goed in balans.', 'Charge trop faible pour juger l’équilibre.': 'Belasting te laag om de balans te beoordelen.',
+    'Une phase est indisponible.': 'Een fase is niet beschikbaar.', '{a} porte {b} % de la charge.': '{a} draagt {b} % van de belasting.',
+    'Équilibrage des phases': 'Fasebalans', 'Phase {a} (W ou A)': 'Fase {a} (W of A)',
+    'Triphasé seulement : un anneau à 3 arcs autour du réseau et un indicateur d’équilibrage des phases.': 'Alleen driefase: een ring met 3 bogen rond het net en een indicator van de fasebalans.',
+    'Par défaut (réglage Apparence)': 'Standaard (instelling Weergave)', 'Rien': 'Niets', 'Image (SVG, PNG)': 'Afbeelding (SVG, PNG)', 'Puissance': 'Vermogen',
+    'Pourcentage de la maison': 'Aandeel van het huis', 'Contenu de l’orbe': 'Inhoud van de bol', 'Adresse de l’image': 'Adres van de afbeelding', '/local/mon-image.svg': '/local/mijn-afbeelding.svg',
+    'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.': 'Een SVG of PNG: zet hem in /config/www/ en vul /local/bestandsnaam in.',
+    'Rien (sphère seule)': 'Niets (alleen de bol)', 'Contenu des orbes': 'Inhoud van de bollen',
+    'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.': 'Voor alle bollen; elke bol kan zijn eigen hebben (klik erop). Alleen zichtbaar als de bol groot genoeg is.',
+    'Taille des orbes': 'Grootte van de bollen', 'Nom et valeurs': 'Naam en waarden', 'Nom seul': 'Alleen naam', 'Masquées (visibles au survol)': 'Verborgen (zichtbaar bij aanwijzen)', 'Étiquettes': 'Labels',
+    ' · estimé': ' · geschat', 'Puissance quand il est allumé (W)': 'Vermogen als het aan staat (W)', 'ex. 750': 'bijv. 750',
+    'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Optioneel. Het apparaat telt dan als een geschatte meting: het licht op, groeit en telt mee in zijn groep.',
+    'Direct': 'Live', 'Jour': 'Dag', 'Mois': 'Maand', 'Année': 'Jaar',
+    'Énergie consommée aujourd’hui': 'Vandaag verbruikte energie', 'Énergie consommée ce mois-ci': 'Deze maand verbruikte energie', 'Énergie consommée cette année': 'Dit jaar verbruikte energie',
+    'Aujourd’hui': 'Vandaag', 'Ce mois-ci': 'Deze maand', 'Cette année': 'Dit jaar', 'Autres': 'Overig',
+    'Consommation que les appareils mesurés n’expliquent pas.': 'Verbruik dat de gemeten apparaten niet verklaren.',
+    'pas de compteur d’énergie': 'geen energiemeter', 'charge ': 'laden ', 'décharge ': 'ontladen ', 'charge': 'laden', 'décharge': 'ontladen',
+    'Énergie': 'Energie', 'import': 'afname', 'export': 'teruglevering', '{a}/kWh en moyenne': 'gemiddeld {a}/kWh',
+    'bilan des sources ou somme des circuits': 'balans van de bronnen of som van de groepen', 'rien sur la période': 'niets in deze periode',
+    'Au-dessus de {a} depuis {b} min': 'Boven {a} sinds {b} min', 'Alerte au-delà de {a}': 'Melding boven {a}', 'pendant {a} min': 'gedurende {a} min',
+    'Par heure · max ': 'Per uur · max ', 'Par jour · max ': 'Per dag · max ', 'Par mois · max ': 'Per maand · max ',
+    '« Autres » est calculée automatiquement : réglage dans le panneau de la maison.': '‘Overig’ wordt automatisch berekend: instellen in het paneel van het huis.',
+    'Vide = {a} (trouvé automatiquement).': 'Leeg = {a} (automatisch gevonden).',
+    'Facultatif, pour les vues Jour, Mois et Année. Vide = recherche automatique (même appareil ou tableau Énergie de HA).': 'Optioneel, voor de weergaven Dag, Maand en Jaar. Leeg = automatisch zoeken (hetzelfde apparaat of het Energie-dashboard van HA).',
+    'Alerte au-delà de (W)': 'Melding boven (W)', 'Pendant (minutes)': 'Gedurende (minuten)', 'ex. 2500': 'bijv. 2500',
+    'Facultatif. L’orbe pulse en rouge quand la puissance reste au-dessus du seuil (four oublié, dépassement d’abonnement…).': 'Optioneel. De bol knippert rood zolang het vermogen boven de drempel blijft (vergeten oven, aansluitwaarde overschreden…).',
+    'Énergie totale (kWh)': 'Totale energie (kWh)',
+    'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.': 'Optioneel. Leeg = balans van de bronnen (net, zon, batterij) of som van de groepen.',
+    'ex. 0.2516 ou sensor.prix_kwh': 'bijv. 0.2516 of sensor.kwh_prijs', 'Prix du kWh': 'Prijs per kWh',
+    'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).': 'Optioneel. Een getal of een prijsentiteit. Leeg = gemiddelde prijs die in de periode aan het net is betaald (Energie-dashboard van HA).',
+    'Orbe « Autres » : la part non mesurée': 'Bol ‘Overig’: het niet gemeten deel',
+    'Sous chaque circuit mesuré (et sous la maison), ce que ses appareils n’expliquent pas.': 'Onder elke gemeten groep (en onder het huis): wat zijn apparaten niet verklaren.',
+    'Énergie importée (kWh)': 'Afgenomen energie (kWh)', 'Énergie exportée (kWh)': 'Teruggeleverde energie (kWh)', 'Énergie produite (kWh)': 'Opgewekte energie (kWh)',
+    'Énergie déchargée (kWh)': 'Ontladen energie (kWh)', 'Énergie chargée (kWh)': 'Geladen energie (kWh)', 'Compteur d’énergie (kWh)': 'Energiemeter (kWh)',
+    'Facultatif. Vide = somme des compteurs de ses appareils.': 'Optioneel. Leeg = som van de meters van zijn apparaten.',
+    'Direct (puissance)': 'Live (vermogen)', 'Jour (kWh)': 'Dag (kWh)', 'Mois (kWh)': 'Maand (kWh)', 'Année (kWh)': 'Jaar (kWh)', 'Vue au démarrage': 'Startweergave',
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'De knoppen Live · Dag · Maand · Jaar boven aan de kaart wisselen op elk moment van weergave.'
+  },
+  it: {
+    'introuvable': 'non trovato', 'indisponible': 'non disponibile', 'inconnu': 'sconosciuto', ' produits': ' prodotti',
+    ' · charge ': ' · in carica ', ' · décharge ': ' · in scarica ', ' · au repos': ' · a riposo', 'arrêt': 'spento', 'en marche': 'acceso',
+    ' · chauffe': ' · riscalda', 'en veille': 'standby', 'chauffe': 'riscalda', 'froid': 'raffredda', 'déshumidif.': 'deumidif.',
+    'ventilation': 'ventilazione', 'en attente': 'inattivo', 'auto': 'auto', 'indispo.': 'non disp.', 'à configurer': 'da configurare',
+    'Calcul': 'Calcolato', 'Intégrale': 'Integrale', 'Groupe': 'Gruppo',
+    'il faut au moins un élément dans « nodes ».': '«nodes» richiede almeno un elemento.',
+    '{a} doit avoir un « name ».': '{a} richiede un «name».',
+    'type inconnu « {a} » ({b}).': 'tipo sconosciuto «{a}» ({b}).',
+    '« children » de {a} doit être une liste.': '«children» di {a} deve essere un elenco.',
+    'Maison': 'Casa', 'Réseau': 'Rete', 'Solaire': 'Solare', 'Batterie': 'Batteria', 'Circuit': 'Circuito',
+    'Constellation': 'Costellazione', 'Constellation énergie': 'Costellazione energia', 'Autre vue': 'Altra vista', 'En direct': 'In diretta',
+    'Dézoomer': 'Riduci', 'Zoomer': 'Ingrandisci', 'Tout afficher': 'Mostra tutto', 'Modifier la constellation': 'Modifica la costellazione',
+    'Glisser pour déplacer · pincer pour zoomer · toucher une orbe pour l’explorer': 'Trascina per spostare · pizzica per lo zoom · tocca una sfera per esplorarla',
+    'Glisser pour déplacer · molette pour zoomer · cliquer une orbe pour l’explorer': 'Trascina per spostare · rotellina per lo zoom · fai clic su una sfera per esplorarla',
+    ' % DE LA MAISON': ' % DELLA CASA', ' EN MARCHE': ' ACCESI', ' · cliquer pour explorer': ' · clic per esplorare',
+    'Sources d’énergie': 'Fonti di energia', 'Fermer': 'Chiudi', 'Historique': 'Cronologia', 'appareils en aval': 'apparecchi a valle',
+    'Explorer ce circuit': 'Esplora questo circuito', 'Actif': 'Attivo', 'En marche': 'Acceso', 'Indisponible': 'Non disponibile', 'À l’arrêt': 'Spento',
+    'Mesure : ': 'Misurato da: ', 'Température': 'Temperatura', 'État': 'Stato', 'Puissance en direct': 'Potenza in diretta',
+    'somme des circuits mesurés': 'somma dei circuiti misurati', 'consommation totale': 'consumo totale',
+    ' % de la consommation de la maison': ' % del consumo della casa', 'rien en ce moment': 'niente al momento', '6 dernières heures · max ': 'Ultime 6 ore · max ',
+    'Mode édition': 'Modalità modifica', 'Copier la config YAML': 'Copia la configurazione YAML', 'Annuler': 'Annulla', 'Enregistrer': 'Salva',
+    'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer': 'Tocca una sfera per impostarla · trascinala su un’altra per spostarla',
+    'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer': 'Fai clic su una sfera per impostarla · trascinala su un’altra per spostarla',
+    '« {a} » déplacé sous « {b} »': '«{a}» spostato sotto «{b}»', '« {a} » supprimé': '«{a}» eliminato',
+    'Nouveau circuit': 'Nuovo circuito', 'Nouvel appareil': 'Nuovo apparecchio', 'Il faut garder au moins un circuit.': 'Serve almeno un circuito.',
+    'Rechercher une entité…': 'Cerca un’entità…', 'Aucune entité ne correspond.': 'Nessuna entità corrispondente.',
+    'Centre de la constellation': 'Centro della costellazione', 'Source d’énergie': 'Fonte di energia', 'Appareil · sous {a}': 'Apparecchio · sotto {a}',
+    'Nom': 'Nome', 'Type': 'Tipo', 'Icône': 'Icona', 'Note': 'Nota', 'Avant': 'Prima', 'Après': 'Dopo', 'Supprimer': 'Elimina',
+    'Vide = icône de l’entité. Format mdi:nom (materialdesignicons.com).': 'Vuoto = icona dell’entità. Formato mdi:nome (materialdesignicons.com).',
+    'Consommation totale (W)': 'Consumo totale (W)', 'Facultatif. Vide = somme des circuits mesurés.': 'Facoltativo. Vuoto = somma dei circuiti misurati.',
+    'Ajouter un circuit': 'Aggiungi un circuito', 'Puissance réseau (W)': 'Potenza di rete (W)', 'Production solaire (W)': 'Produzione solare (W)',
+    'Charge de la batterie (%)': 'Carica della batteria (%)',
+    'Positif = import, négatif = export (sinon cocher « inverser »).': 'Positivo = prelievo, negativo = immissione (altrimenti spunta «inverti»).',
+    'Puissance de la batterie (W)': 'Potenza della batteria (W)',
+    'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).': 'Positivo = scarica verso la casa, negativo = carica (altrimenti spunta «inverti»).',
+    'Inverser le signe': 'Inverti il segno', 'Retirer cette source': 'Rimuovi questa fonte',
+    'Mesure en watts': 'Sensore di potenza (W)', 'Groupe (somme des enfants)': 'Gruppo (somma dei figli)', 'Interrupteur': 'Interruttore',
+    'Climatisation / thermostat': 'Climatizzatore / termostato', 'Pourcentage': 'Percentuale', 'Texte fixe': 'Testo fisso',
+    'Valeur = somme des enfants mesurés en watts ({a} capteur(s)).': 'Valore = somma dei figli misurati in watt ({a} sensore/i).',
+    'Valeur = somme des enfants mesurés en watts. Ajoutez-lui des appareils avec le +.': 'Valore = somma dei figli misurati in watt. Aggiungi apparecchi con il +.',
+    'Texte affiché': 'Testo visualizzato', 'Capteur de puissance (W)': 'Sensore di potenza (W)', 'Capteur de température': 'Sensore di temperatura', 'Capteur en %': 'Sensore in %',
+    'En marche au-delà de (W)': 'Acceso oltre (W)', 'Puissance max (W)': 'Potenza max (W)', 'Capteur qui indique la chauffe (W)': 'Sensore che indica il riscaldamento (W)',
+    'Facultatif : au-delà de 5 W, l’orbe s’allume.': 'Facoltativo: oltre 5 W la sfera si illumina.', 'Libellé': 'Etichetta', 'ex. routage': 'es. surplus',
+    'Couleur de la branche': 'Colore del ramo', 'Ajouter un appareil dessous': 'Aggiungi un apparecchio sotto',
+    'Confirmer (+ {a} en dessous)': 'Conferma (+ {a} sotto)', 'Confirmer la suppression': 'Conferma l’eliminazione',
+    'Plusieurs cartes identiques dans ce tableau de bord : copiez le YAML à la place.': 'Più schede identiche in questa plancia: copia invece lo YAML.',
+    'Carte introuvable (tableau de bord en mode YAML ?) : copiez le YAML et collez-le dans la carte.': 'Scheda non trovata (plancia in modalità YAML?): copia lo YAML e incollalo nella scheda.',
+    'Constellation enregistrée': 'Costellazione salvata', 'Enregistrement impossible : ': 'Impossibile salvare: ',
+    'Config YAML copiée dans le presse-papiers': 'Configurazione YAML copiata negli appunti', 'Copie impossible dans ce navigateur': 'Copia non possibile in questo browser',
+    'Déplacer sous « {a} »': 'Sposta sotto «{a}»', 'Apparence': 'Aspetto', 'Toute la constellation': 'Tutta la costellazione',
+    'Automatique, selon la largeur de l’écran': 'Automatica, in base alla larghezza dello schermo', 'Largeur de l’ellipse': 'Larghezza dell’ellisse',
+    'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.': 'Allarga le sfere per riempire uno schermo ampio, o avvicinale su un tablet.',
+    'Épaisseur des traits': 'Spessore delle linee', 'Visibilité des appareils éteints': 'Visibilità degli apparecchi spenti',
+    'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.': 'Rende più visibili i collegamenti e i nomi degli apparecchi che ora non consumano nulla.',
+    'Thème': 'Tema', 'Cosmos': 'Cosmo', 'Sobre': 'Sobrio', 'Nébuleuse': 'Nebulosa', 'Aurore boréale': 'Aurora boreale', 'Braise': 'Brace', 'Océan': 'Oceano',
+    'Néon': 'Neon', 'Art déco': 'Art déco', 'Plan d’architecte': 'Progetto', 'Arctique (clair)': 'Artico (chiaro)',
+    '{a} circuit(s) gardent leur propre couleur.': '{a} circuito/i mantengono il proprio colore.', 'Les circuits prennent les couleurs du thème.': 'I circuiti prendono i colori del tema.',
+    'Couleurs du thème pour tous les circuits': 'Colori del tema per tutti i circuiti', 'Valeurs par défaut': 'Valori predefiniti', 'estimé': 'stimato',
+    'Alimentation électrique': 'Alimentazione elettrica', 'Monophasé': 'Monofase', 'Triphasé': 'Trifase',
+    'Triphasé : capteurs de phase sur le réseau, anneau d’équilibrage et phase de chaque appareil.': 'Trifase: sensori di fase sulla rete, anello di bilanciamento e fase di ogni apparecchio.',
+    'non rattachés': 'non assegnati', 'phase inconnue': 'fase sconosciuta', 'Inconnue (comptée sur aucune phase)': 'Sconosciuta (non conteggiata su alcuna fase)',
+    'Laissez vide en monophasé. Un circuit transmet sa phase à ses appareils ; « Inconnue » arrête cet héritage.': 'Lascia vuoto in monofase. Un circuito trasmette la sua fase ai suoi apparecchi; «Sconosciuta» interrompe questa eredità.',
+    'Estimé à partir des appareils rattachés à une phase.': 'Stimato dagli apparecchi assegnati a una fase.', 'Appareils rattachés : ': 'Apparecchi assegnati: ',
+    'triphasé': 'trifase', 'Phase (triphasé)': 'Fase (trifase)', 'Non précisée (hérite du circuit)': 'Non indicata (eredita dal circuito)',
+    'Triphasé (réparti sur les 3)': 'Trifase (ripartito sulle 3)', 'bon': 'buono', 'moyen': 'medio', 'mauvais': 'scarso', 'faible charge': 'carico basso',
+    'Phases bien équilibrées.': 'Fasi ben bilanciate.', 'Charge trop faible pour juger l’équilibre.': 'Carico troppo basso per giudicare il bilanciamento.',
+    'Une phase est indisponible.': 'Una fase non è disponibile.', '{a} porte {b} % de la charge.': '{a} porta il {b} % del carico.',
+    'Équilibrage des phases': 'Bilanciamento delle fasi', 'Phase {a} (W ou A)': 'Fase {a} (W o A)',
+    'Triphasé seulement : un anneau à 3 arcs autour du réseau et un indicateur d’équilibrage des phases.': 'Solo trifase: un anello a 3 archi attorno alla rete e un indicatore di bilanciamento delle fasi.',
+    'Par défaut (réglage Apparence)': 'Predefinito (impostazione Aspetto)', 'Rien': 'Niente', 'Image (SVG, PNG)': 'Immagine (SVG, PNG)', 'Puissance': 'Potenza',
+    'Pourcentage de la maison': 'Percentuale della casa', 'Contenu de l’orbe': 'Contenuto della sfera', 'Adresse de l’image': 'Indirizzo dell’immagine', '/local/mon-image.svg': '/local/mia-immagine.svg',
+    'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.': 'Un SVG o PNG: mettilo in /config/www/ e indica /local/nome-del-file.',
+    'Rien (sphère seule)': 'Niente (solo la sfera)', 'Contenu des orbes': 'Contenuto delle sfere',
+    'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.': 'Per tutte le sfere; ogni sfera può avere il suo (fai clic su di essa). Mostrato solo se la sfera è abbastanza grande.',
+    'Taille des orbes': 'Dimensione delle sfere', 'Nom et valeurs': 'Nome e valori', 'Nom seul': 'Solo nome', 'Masquées (visibles au survol)': 'Nascoste (visibili al passaggio)', 'Étiquettes': 'Etichette',
+    ' · estimé': ' · stimato', 'Puissance quand il est allumé (W)': 'Potenza quando è acceso (W)', 'ex. 750': 'es. 750',
+    'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.': 'Facoltativo. L’apparecchio conta allora come misura stimata: si illumina, cresce e si somma al suo circuito.',
+    'Direct': 'Diretta', 'Jour': 'Giorno', 'Mois': 'Mese', 'Année': 'Anno',
+    'Énergie consommée aujourd’hui': 'Energia consumata oggi', 'Énergie consommée ce mois-ci': 'Energia consumata questo mese', 'Énergie consommée cette année': 'Energia consumata quest’anno',
+    'Aujourd’hui': 'Oggi', 'Ce mois-ci': 'Questo mese', 'Cette année': 'Quest’anno', 'Autres': 'Altro',
+    'Consommation que les appareils mesurés n’expliquent pas.': 'Consumo che gli apparecchi misurati non spiegano.',
+    'pas de compteur d’énergie': 'nessun contatore di energia', 'charge ': 'carica ', 'décharge ': 'scarica ', 'charge': 'carica', 'décharge': 'scarica',
+    'Énergie': 'Energia', 'import': 'prelievo', 'export': 'immissione', '{a}/kWh en moyenne': '{a}/kWh in media',
+    'bilan des sources ou somme des circuits': 'bilancio delle fonti o somma dei circuiti', 'rien sur la période': 'niente nel periodo',
+    'Au-dessus de {a} depuis {b} min': 'Sopra {a} da {b} min', 'Alerte au-delà de {a}': 'Allarme oltre {a}', 'pendant {a} min': 'per {a} min',
+    'Par heure · max ': 'All’ora · max ', 'Par jour · max ': 'Al giorno · max ', 'Par mois · max ': 'Al mese · max ',
+    '« Autres » est calculée automatiquement : réglage dans le panneau de la maison.': '«Altro» è calcolato automaticamente: si imposta nel pannello della casa.',
+    'Vide = {a} (trouvé automatiquement).': 'Vuoto = {a} (trovato automaticamente).',
+    'Facultatif, pour les vues Jour, Mois et Année. Vide = recherche automatique (même appareil ou tableau Énergie de HA).': 'Facoltativo, per le viste Giorno, Mese e Anno. Vuoto = ricerca automatica (stesso dispositivo o plancia Energia di HA).',
+    'Alerte au-delà de (W)': 'Allarme oltre (W)', 'Pendant (minutes)': 'Per (minuti)', 'ex. 2500': 'es. 2500',
+    'Facultatif. L’orbe pulse en rouge quand la puissance reste au-dessus du seuil (four oublié, dépassement d’abonnement…).': 'Facoltativo. La sfera pulsa in rosso finché la potenza resta sopra la soglia (forno dimenticato, potenza contrattuale superata…).',
+    'Énergie totale (kWh)': 'Energia totale (kWh)',
+    'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.': 'Facoltativo. Vuoto = bilancio delle fonti (rete, solare, batteria) o somma dei circuiti.',
+    'ex. 0.2516 ou sensor.prix_kwh': 'es. 0.2516 o sensor.prezzo_kwh', 'Prix du kWh': 'Prezzo del kWh',
+    'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).': 'Facoltativo. Un numero o un’entità di prezzo. Vuoto = prezzo medio pagato alla rete nel periodo (plancia Energia di HA).',
+    'Orbe « Autres » : la part non mesurée': 'Sfera «Altro»: la parte non misurata',
+    'Sous chaque circuit mesuré (et sous la maison), ce que ses appareils n’expliquent pas.': 'Sotto ogni circuito misurato (e sotto la casa), ciò che i suoi apparecchi non spiegano.',
+    'Énergie importée (kWh)': 'Energia prelevata (kWh)', 'Énergie exportée (kWh)': 'Energia immessa (kWh)', 'Énergie produite (kWh)': 'Energia prodotta (kWh)',
+    'Énergie déchargée (kWh)': 'Energia scaricata (kWh)', 'Énergie chargée (kWh)': 'Energia caricata (kWh)', 'Compteur d’énergie (kWh)': 'Contatore di energia (kWh)',
+    'Facultatif. Vide = somme des compteurs de ses appareils.': 'Facoltativo. Vuoto = somma dei contatori dei suoi apparecchi.',
+    'Direct (puissance)': 'Diretta (potenza)', 'Jour (kWh)': 'Giorno (kWh)', 'Mois (kWh)': 'Mese (kWh)', 'Année (kWh)': 'Anno (kWh)', 'Vue au démarrage': 'Vista iniziale',
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'I pulsanti Diretta · Giorno · Mese · Anno in cima alla scheda cambiano la vista in qualsiasi momento.'
+  }
+};
+// autres langues : tables EC_I18N (plus bas) ; ce qui manque retombe sur l'anglais
 function ecT(s, v) {
-  let r = ecLang === 'en' && EC_EN[s] !== undefined ? EC_EN[s] : s;
-  if (ecLang === 'en' && EC_EN[s] === undefined && s && /[a-zà-ÿ]/i.test(s) && typeof window !== 'undefined') (window.__ecManque = window.__ecManque || new Set()).add(s);
+  let r = s;
+  if (ecLang !== 'fr') {
+    const L = ecLang !== 'en' && typeof EC_I18N !== 'undefined' ? EC_I18N[ecLang] : null;
+    if (L && L[s] !== undefined) r = L[s];
+    else if (EC_EN[s] !== undefined) r = EC_EN[s];
+    if (r === s && s && /[a-zà-ÿ]/i.test(s) && EC_EN[s] === undefined && typeof window !== 'undefined') (window.__ecManque = window.__ecManque || new Set()).add(s);
+    if (L && L[s] === undefined && EC_EN[s] !== undefined && typeof window !== 'undefined') (window.__ecManqueL = window.__ecManqueL || new Set()).add(s);
+  }
   if (v) Object.keys(v).forEach((k) => { r = r.split('{' + k + '}').join(v[k]); });
   return r;
 }
 
 // ---- valeurs (lecture des entités, sans dépendance) ----
-const ecFW = (w) => { const t = Math.abs(w) >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W'; return ecLang === 'fr' ? t.replace('.', ',') : t; };
-const ecFN = (v, d = 1) => (ecLang === 'fr' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+// mode d'affichage : 'live' = puissance (W) ; 'day' | 'month' | 'year' = énergie de la période (n.w porte alors des Wh)
+let ecMode = 'live', ecEch = 6000;
+const ecVirg = (t) => (ecLang === 'en' ? t : t.replace('.', ','));
+const ecFE = (wh) => {
+  const k = Math.abs(wh) / 1000;
+  if (k >= 100 && k < 10000) return Math.round(k).toLocaleString(EC_LOC[ecLang]) + ' kWh';
+  const t = k < 1 ? Math.round(wh) + ' Wh' : k < 100 ? k.toFixed(1) + ' kWh' : (k / 1000).toFixed(1) + ' MWh';
+  return ecVirg(t);
+};
+const ecFW = (w) => (ecMode !== 'live' ? ecFE(w) : ecVirg(Math.abs(w) >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W'));
+const ecFN = (v, d = 1) => ecVirg(v.toFixed(d));
+const EC_LOC = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE', es: 'es-ES', nl: 'nl-NL', it: 'it-IT' };
+const ecFC = (v, cur, dec) => {
+  const k = dec != null ? dec : v < 100 ? 2 : 0;
+  try { return new Intl.NumberFormat(EC_LOC[ecLang], { style: 'currency', currency: cur || 'EUR', minimumFractionDigits: Math.min(k, 2), maximumFractionDigits: k }).format(v); } catch (e) { return ecVirg(v.toFixed(k)) + ' ' + (cur || '€'); }
+};
 const EC_CLIM = { heat: 'chauffe', cool: 'froid', dry: 'déshumidif.', fan_only: 'ventilation', auto: 'auto', heat_cool: 'auto', off: 'arrêt' };
 const EC_ACT = { heating: 'chauffe', cooling: 'froid', drying: 'déshumidif.', fan: 'ventilation', idle: 'en attente' };
 const EC_HEAT = [[100, '#4CC38A'], [500, '#E8C547'], [1500, '#F2913B'], [Infinity, '#FF5A4E']];
@@ -198,10 +673,11 @@ function ecRepartition(M) {
   const rec = (n, h) => {
     const p = n.phOwn !== undefined ? n.phOwn : h;
     if (n.phOwn !== undefined && n.phOwn !== 'unk') ok = true;
-    if (n.kids.length) { const sk = n.kids.reduce((s, k) => s + (k.w || 0), 0); ajoute(p, Math.max(0, (n.w || 0) - sk)); n.kids.forEach((k) => rec(k, p)); }
+    const ks = n.kids.filter((k) => !k.virt);
+    if (ks.length) { const sk = ks.reduce((s, k) => s + (k.w || 0), 0); ajoute(p, Math.max(0, (n.w || 0) - sk)); ks.forEach((k) => rec(k, p)); }
     else ajoute(p, n.w || 0);
   };
-  M.centre.kids.forEach((k) => rec(k, undefined));
+  M.centre.kids.forEach((k) => { if (!k.virt) rec(k, undefined); });
   return ok ? { w, nr } : null;
 }
 const ecEsc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -223,8 +699,8 @@ function ecEvaluer(hass, nd) {
       const ph = ecPhases(hass, nd);
       if (r.down) return Object.assign(down(r), { ph });
       const v = r.v * sg;
-      if (v > 5) return { v: 'import ' + ecFW(v), s: 'live', w: v, ph };
-      if (v < -5) return { v: 'export ' + ecFW(-v), s: 'live', exp: true, w: -v, rev: true, ph };
+      if (v > 5) return { v: ecT('import') + ' ' + ecFW(v), s: 'live', w: v, ph };
+      if (v < -5) return { v: ecT('export') + ' ' + ecFW(-v), s: 'live', exp: true, w: -v, rev: true, ph };
       return { v: '0 W', s: 'idle', ph };
     }
     case 'prod': return r.down ? down(r) : { v: ecFW(r.v) + ecT(' produits'), s: r.v > 5 ? 'live' : 'idle', w: r.v, rev: true };
@@ -280,7 +756,59 @@ function ecEvaluer(hass, nd) {
 }
 
 // interface attendue par le reste de la carte (même forme que l'ancien window.SchemaElectrique)
-const EC = { evaluer: ecEvaluer, fW: ecFW, PROTO: EC_PROTO, heat: (w) => EC_HEAT.find(([m]) => w < m)[1] };
+const EC = { evaluer: ecEvaluer, fW: ecFW, PROTO: EC_PROTO, heat: (w) => EC_HEAT.find(([m]) => w * 6000 / ecEch < m)[1] };
+
+// ---- énergie par période (jour / mois / année) : statistiques long terme de HA ----
+// compteur d'énergie d'un capteur de puissance : clé energy:, sinon le tableau Énergie de HA (stat_rate → stat_consumption),
+// sinon un capteur d'énergie du même appareil dont l'identifiant ressemble le plus à celui de la puissance
+const ecEstEnergie = (s) => !!s && (s.attributes.device_class === 'energy' || ['Wh', 'kWh', 'MWh'].includes(s.attributes.unit_of_measurement));
+function ecCompteur(hass, P, e) {
+  if (!e) return null;
+  if (P && P.rate && P.rate[e]) return P.rate[e];
+  const R = hass.entities || {}, x = R[e], dev = x && x.device_id;
+  if (!dev) return null;
+  const base = e.replace(/^[^.]+\./, '').replace(/_(power|puissance|w|active_power|current_consumption)$/i, '');
+  let best = null, bs = -1;
+  Object.keys(R).forEach((id) => {
+    if (id === e || R[id].device_id !== dev || !id.startsWith('sensor.')) return;
+    const s = hass.states[id];
+    if (!ecEstEnergie(s) || /_cost$|_compensation$|returned|export|injection|produced/i.test(id)) return;
+    const b = id.slice(7); let k = 0; while (k < b.length && k < base.length && b[k] === base[k]) k++;
+    if (k > bs) { bs = k; best = id; }
+  });
+  return best;
+}
+// lecture du tableau Énergie : correspondances puissance → énergie, sources, prix
+async function ecPrefs(hass) {
+  const P = { rate: {}, grid: { imp: [], exp: [], cost: [], prix: null, prixE: null }, solar: [], bdis: [], bchg: [] };
+  let p;
+  try { p = await hass.callWS({ type: 'energy/get_prefs' }); } catch (e) { return P; }
+  ((p && p.device_consumption) || []).forEach((d) => { if (d.stat_rate && d.stat_consumption) P.rate[d.stat_rate] = d.stat_consumption; });
+  ((p && p.energy_sources) || []).forEach((s) => {
+    if (s.type === 'grid') {
+      (s.flow_from || [s]).forEach((f) => {
+        if (!f.stat_energy_from) return;
+        P.grid.imp.push(f.stat_energy_from);
+        const ce = f.stat_cost || (f.entity_energy_price || f.number_energy_price != null ? f.stat_energy_from + '_cost' : null);
+        if (ce) P.grid.cost.push(ce);
+        if (f.number_energy_price != null) P.grid.prix = Number(f.number_energy_price);
+        if (f.entity_energy_price) P.grid.prixE = f.entity_energy_price;
+      });
+      (s.flow_to || (s.stat_energy_to ? [s] : [])).forEach((f) => { if (f.stat_energy_to) P.grid.exp.push(f.stat_energy_to); });
+    } else if (s.type === 'solar' && s.stat_energy_from) { P.solar.push(s.stat_energy_from); if (s.stat_rate) P.rate[s.stat_rate] = s.stat_energy_from; }
+    else if (s.type === 'battery') { if (s.stat_energy_from) P.bdis.push(s.stat_energy_from); if (s.stat_energy_to) P.bchg.push(s.stat_energy_to); }
+  });
+  return P;
+}
+const EC_PER = { day: 'day', month: 'month', year: 'year' };
+const EC_PER_LIB = { day: 'Aujourd’hui', month: 'Ce mois-ci', year: 'Cette année' };
+// variation d'une statistique sur la période calendaire en cours (kWh pour l'énergie, monnaie pour un coût ; null si inconnue)
+async function ecVariation(hass, id, per) {
+  try {
+    const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: id, calendar: { period: EC_PER[per] }, types: ['change'], units: { energy: 'kWh' } });
+    return r && r.change != null ? r.change : null;
+  } catch (e) { return null; }
+}
 
 // ---- modèle : construit depuis la config de la carte ----
 const EC_TYPES = { power: 'w', group: 'w', switch: 'sw', climate: 'clim', temperature: 'temp', percent: 'pct', text: 'txt' };
@@ -345,8 +873,12 @@ const EC_FILTRES = {
   climate: (s) => /^(climate|water_heater)\./.test(s.entity_id),
   temperature: (s) => s.attributes.device_class === 'temperature' || s.attributes.unit_of_measurement === '°C',
   percent: (s) => s.attributes.unit_of_measurement === '%',
-  phase: (s) => ['W', 'kW', 'A', 'mA'].includes(s.attributes.unit_of_measurement) || ['power', 'current'].includes(s.attributes.device_class)
+  phase: (s) => ['W', 'kW', 'A', 'mA'].includes(s.attributes.unit_of_measurement) || ['power', 'current'].includes(s.attributes.device_class),
+  energy: ecEstEnergie,
+  price: (s) => /\/\s*(kWh|MWh|Wh)$/.test(s.attributes.unit_of_measurement || '') || s.attributes.device_class === 'monetary'
 };
+// alerte (alert: seuil en W, alert_for: minutes au-dessus avant d'alerter)
+const ecAlerte = (d) => (d && Number(d.alert) > 0 ? { w: Number(d.alert), min: Number(d.alert_for) > 0 ? Number(d.alert_for) : 0 } : undefined);
 
 // edit : mode édition (sources absentes dessinées en fantômes à configurer).
 // Chaque noeud garde d (son objet de config) et list (le tableau qui le contient), pour l'éditeur.
@@ -363,6 +895,7 @@ function ceModele(cfg, hass, edit) {
     let k = EC_TYPES[d.type || 'power'] || 'w';
     if (k === 'w' && d.max) k = 'rad';
     const n = { name: String(d.name), e: d.entity, k, note: d.note, on: d.threshold, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
+    n.path = (par && par.path ? par.path + '/' : '') + n.name; n.en = d.energy; n.alr = ecAlerte(d);
     if (Number(d.watts) > 0) n.watts = Number(d.watts);
     n.phOwn = tri ? ecPhaseNorm(d.phase) : undefined; n.phi = n.phOwn === 'unk' ? undefined : n.phOwn !== undefined ? n.phOwn : par && par.phi;
     n.kids = (d.children || []).map((c) => build(c, n, dep + 1, hue, d.children));
@@ -374,18 +907,31 @@ function ceModele(cfg, hass, edit) {
     return n;
   };
   const h = cfg.home || {};
-  const centre = { name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, orb: EC_ORB.includes(h.orb) ? h.orb : undefined, img: h.image, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h };
+  const centre = { name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, orb: EC_ORB.includes(h.orb) ? h.orb : undefined, img: h.image, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h, path: '', en: h.energy, alr: ecAlerte(h) };
   centre.kids = (cfg.nodes || []).map((d, i) => build(d, centre, 1, /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : CE_PALETTE[i % CE_PALETTE.length], cfg.nodes));
   if (h.entity) { centre.e = h.entity; centre.k = 'w'; centre.p = plat(h.entity); } else { centre.k = 'sum'; centre.es = mesures(centre); centre.vs = estimees(centre); centre.p = 'calc'; }
   const src = [], S = cfg.sources || {};
   const mk = (slot, nom, ico, k, hue, deg) => {
     const d = S[slot], base = { pw0: 0, par: null, dep: 0, hue, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
-    if (d && d.entity) src.push(Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d }));
+    if (d && d.entity) src.push(Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined }));
     else if (edit) src.push(Object.assign(base, { name: ecT(nom), icon: ico, ghost: true, p: 'calc', d: d || {} }));
   };
   mk('grid', 'Réseau', 'mdi:transmission-tower', 'net', CE_LINKY, -90);
   mk('solar', 'Solaire', 'mdi:solar-power-variant', 'prod', CE_SOLAIRE, -136);
   mk('battery', 'Batterie', 'mdi:home-battery', 'batt', CE_BATT, -44);
+  // part non mesurée (unmeasured: true) : une orbe « Autres » sous chaque nœud mesuré qui a des enfants,
+  // et sous la maison si elle est mesurée ou si un réseau est configuré (bilan des sources)
+  if (cfg.unmeasured) {
+    const autres = (n) => {
+      n.kids.forEach(autres);
+      const mesure = n.kind === 'centre' ? (n.k !== 'sum' || src.some((s) => s.k === 'net')) : ['w', 'rad'].includes(n.k);
+      // seulement si des enfants mesurent une puissance (sinon « Autres » vaudrait tout le parent : ballon et sa sonde, PAC et ses thermostats…)
+      if (!mesure || !n.kids.some((k) => ['w', 'rad', 'sum'].includes(k.k) || k.watts)) return;
+      n.kids.push({ name: ecT('Autres'), virt: true, k: 'other', kind: n.dep === 0 ? 'hub' : 'leaf', kids: [], par: n, dep: n.dep + 1, hue: '#9AA7B0', icon: 'mdi:help-circle-outline',
+        p: 'calc', pw0: 0, path: (n.path ? n.path + '/' : '') + '\u0000autres', phi: n.phi, note: ecT('Consommation que les appareils mesurés n’expliquent pas.') });
+    };
+    autres(centre);
+  }
   const all = [centre];
   const walk = (n) => n.kids.forEach((c) => { all.push(c); walk(c); });
   walk(centre);
@@ -641,6 +1187,15 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
   background:linear-gradient(135deg,rgba(128,100,50,.6),rgba(30,26,16,.82));filter:none}
 .card.sel .n{color:#f3e3bf}
 .card.det-on{border-color:rgba(79,224,200,.7)}
+.card.alerte{border-color:#FF4D4D;animation:ce-cin .6s cubic-bezier(.2,.8,.2,1) forwards,ce-alerte 1.4s ease-in-out infinite;filter:none}
+.card.alerte.na{animation:ce-alerte 1.4s ease-in-out infinite!important}
+.fan-i.alerte .dot{background:#FF4D4D;animation:ce-alerte 1.4s ease-in-out infinite}
+.fan-i.alerte b{color:#ffb3b3}
+@keyframes ce-alerte{0%,100%{box-shadow:0 0 0 1px rgba(255,77,77,.5),0 0 12px rgba(255,77,77,.25)}50%{box-shadow:0 0 0 2px rgba(255,77,77,.9),0 0 30px rgba(255,77,77,.55)}}
+.grp.per button{font-size:12px;font-weight:500;color:var(--muted);padding:0 10px}
+.grp.per button.on{color:var(--teal)}
+.big .cost{font:600 15px ${CE_MONO};color:var(--gold);margin-top:4px}
+.big .al{font-size:12px;color:#ffb3b3;margin-top:6px}
 @keyframes ce-cin{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .na{animation:none!important;opacity:1!important}
 .fp.na{stroke-dashoffset:0}
@@ -756,7 +1311,11 @@ class EnergyConstellationCard extends HTMLElement {
     this._edit = false; this._draft = null; this._esel = null; this._drag = null;
     const cfg = this._config || {};
     const lg = cfg.language || (this._hass.locale && this._hass.locale.language) || this._hass.language || ecLang;
-    ecLang = /^fr/i.test(lg) ? 'fr' : 'en';
+    ecLang = ecLangue(lg);
+    // période affichée : direct (W) ou énergie du jour / mois / année (period: pour la vue de départ)
+    if (!this._per) this._per = EC_PER[cfg.period] ? cfg.period : 'live';
+    this._E = null;
+    if (!this._prefsP && this._hass.callWS) this._prefsP = ecPrefs(this._hass).then((P) => { this._P = P; if (this._per !== 'live' && this._M) this._update(); return P; });
     this._ap = ecApparence(cfg);
     ecTheme(this._ap.theme);
     const M = ceModele(cfg, this._hass);
@@ -776,6 +1335,7 @@ class EnergyConstellationCard extends HTMLElement {
         </div>
         <div class="crumbs" id="crumbs"></div>
         <div class="tools">
+          <div class="grp per" id="per">${[['live', 'Direct'], ['day', 'Jour'], ['month', 'Mois'], ['year', 'Année']].map(([p, l]) => `<button type="button" data-p="${p}">${ecT(l)}</button>`).join('')}</div>
           <div class="grp" id="vues">
             <button type="button" class="on" title="${ecT('Constellation')}"><ha-icon icon="mdi:creation"></ha-icon></button>
             <button type="button" id="arbre"><ha-icon></ha-icon></button>
@@ -812,6 +1372,12 @@ class EnergyConstellationCard extends HTMLElement {
     $('eok').addEventListener('click', () => this._edEnregistrer());
     $('eyaml').addEventListener('click', () => this._edYaml());
     $('eap').addEventListener('click', () => this._edApparence());
+    $('per').querySelectorAll('button').forEach((b) => {
+      b.title = ecT({ live: 'Puissance en direct', day: 'Énergie consommée aujourd’hui', month: 'Énergie consommée ce mois-ci', year: 'Énergie consommée cette année' }[b.dataset.p]);
+      b.addEventListener('click', () => this._periode(b.dataset.p));
+    });
+    if (cfg.period_selector === false) $('per').hidden = true;
+    this._perBtns();
     $('etip').textContent = ecT(tactile ? 'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer' : 'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer');
     // link: chemin d'une autre vue (bouton à côté de la constellation), link_icon / link_title facultatifs
     if (!cfg.link) $('vues').hidden = true;
@@ -901,37 +1467,196 @@ class EnergyConstellationCard extends HTMLElement {
   }
 
   // ---------- valeurs ----------
+  // variables globales de rendu (langue, mode, échelle) : plusieurs cartes peuvent cohabiter sur la page
+  _mode() { ecMode = this._per || 'live'; ecEch = ecMode === 'live' ? 6000 : (this._ech || 1); }
+
   _update() {
     const hass = this._hass, S = this._S;
+    this._mode();
+    const live = ecMode === 'live';
     this._M.all.forEach((n) => {
       let r;
       if (n.ghost) r = { v: ecT('à configurer'), s: 'idle' };
+      else if (n.virt) r = { v: '', s: 'idle' };
       else try { r = S.evaluer(hass, n); } catch (e) { r = { v: 'erreur', s: 'down' }; }
       n.res = r || { v: '', s: 'idle' };
       n.live = n.res.s === 'live';
       n.w = n.live && n.res.w > 0 ? n.res.w : 0;
     });
-    const Mx = this._M, rep = Mx.tri ? ecRepartition(Mx) : null;
-    this._tri = !!Mx.tri;
+    const Mx = this._M;
+    if (live) this._bilan(); else this._energie();
+    // orbes « Autres » : ce que le parent mesure et que ses enfants n'expliquent pas
+    Mx.all.forEach((n) => {
+      if (!n.virt) return;
+      const P = n.par, conn = P.res && P.res.s !== 'down' && (live || P._wh != null);
+      const w = conn ? Math.max(0, (P.w || 0) - P.kids.reduce((s, k) => s + (k.virt ? 0 : k.w || 0), 0)) : 0;
+      n.res = !conn ? { v: '—', s: 'idle' } : { v: S.fW(w), s: w > (live ? 5 : 10) ? 'live' : 'idle', w };
+      n.live = n.res.s === 'live'; n.w = n.live ? w : 0;
+      if (!live && this._E && this._E.prix != null) n.cout = n.w / 1000 * this._E.prix;
+    });
+    // alertes : début du dépassement mémorisé, l'alerte se déclenche après alert_for minutes (vérifié à chaque image)
+    const now = Date.now(); this._alT = this._alT || new Map();
+    if (live) Mx.all.forEach((n) => { if (!n.alr) return; if (n.w > n.alr.w) { if (!this._alT.has(n.path)) this._alT.set(n.path, now); } else this._alT.delete(n.path); });
+    const rep = live && Mx.tri ? ecRepartition(Mx) : null;
+    this._tri = !!Mx.tri && live;
     if (rep) {
       const g = Mx.src.find((s) => s.k === 'net') || Mx.centre;
       if (g.res) { if (!g.res.ph) g.res.ph = ecJuger(rep.w, false, g, true); g.res.ph.app = rep.w; g.res.ph.nr = rep.nr; }
     }
-    this.$('maj').textContent = ecT('En direct') + ' · ' + new Date().toLocaleTimeString(ecLang === 'fr' ? 'fr-FR' : 'en-GB');
+    if (!live) Mx.all.forEach((n) => { if (n.res) delete n.res.ph; });
+    const heure = new Date().toLocaleTimeString(EC_LOC[ecLang], { hour: '2-digit', minute: '2-digit' });
+    if (live) this.$('maj').textContent = ecT('En direct') + ' · ' + heure;
+    else {
+      const C = Mx.centre, E = this._E;
+      this.$('maj').textContent = ecT(EC_PER_LIB[ecMode]) + (C.w > 0 ? ' · ' + ecFE(C.w) : '') + (E && E.prix != null && C.cout != null ? ' · ' + ecFC(C.cout, E.cur) : '') + ' · ' + heure;
+    }
     this._kpiMaj();
     if (this._foc && performance.now() - this._focT > 1600) this._renderFocus(false);
     if (this._dsel) this._detail(this._dsel, true);
   }
 
+  // ---------- périodes (énergie) ----------
+  _perBtns() { this.$('per').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.p === (this._per || 'live'))); }
+
+  _periode(p) {
+    if (!EC_PER[p] && p !== 'live') return;
+    if (p === this._per) return;
+    if (this._edit) this._editer(false);
+    this._per = p; this._perBtns();
+    if (p !== 'live' && (!this._E || this._E.per !== p)) this._charger(true);
+    this._update();
+    if (this._foc) this._renderFocus(false);
+    if (this._dsel) this._detail(this._dsel);
+  }
+
+  // compteurs d'énergie d'un nœud (n.st ; sources : n.st = import / production / décharge, n.st2 = export / charge)
+  _resoudre(n) {
+    const hass = this._hass, P = this._P || { rate: {}, grid: { imp: [], exp: [], cost: [] }, solar: [], bdis: [], bchg: [] };
+    const L = (v) => [].concat(v || []).filter(Boolean);
+    n.st = []; n.st2 = [];
+    if (n.virt || n.ghost) return;
+    if (n.kind === 'source') {
+      const c = ecCompteur(hass, P, n.e);
+      n.st = L(n.en).length ? L(n.en) : n.k === 'net' ? P.grid.imp : n.k === 'prod' ? (P.solar.length ? P.solar : L(c)) : n.k === 'batt' ? P.bdis : [];
+      n.st2 = L(n.en2).length ? L(n.en2) : n.k === 'net' ? P.grid.exp : n.k === 'batt' ? P.bchg : [];
+    } else if (L(n.en).length) n.st = L(n.en);
+    else if (n.e && (['w', 'rad'].includes(n.k) || n.kind === 'centre')) n.st = L(ecCompteur(hass, P, n.e));
+    else if (n.k === 'sum' && n.d && n.d.entities) { const cs = (n.es || []).map((e) => ecCompteur(hass, P, e)); n.st = cs.length && cs.every(Boolean) ? cs : []; }
+  }
+
+  async _charger(force) {
+    const per = this._per;
+    if (per === 'live' || !this._hass.callWS) return;
+    if (this._chg) { this._chgRe = true; return; }
+    if (!force && this._E && this._E.per === per && Date.now() - this._E.t < 300000) return;
+    this._chg = true;
+    try {
+      const hass = this._hass;
+      if (!this._P) this._P = await (this._prefsP || ecPrefs(hass));
+      const P = this._P, ids = new Set(P.grid.cost);
+      this._M.all.forEach((n) => { this._resoudre(n); n.st.concat(n.st2).forEach((i) => ids.add(i)); });
+      const V = {};
+      await Promise.all([...ids].map(async (i) => { V[i] = await ecVariation(hass, i, per); }));
+      // prix du kWh : price: (nombre ou entité), sinon prix moyen du réseau sur la période (coût / import), sinon tarif du tableau Énergie
+      const lire = (e) => { const s = e && hass.states[e], v = s ? parseFloat(s.state) : NaN; return isFinite(v) ? v : null; };
+      const cp = (this._config || {}).price;
+      let prix = cp != null && cp !== '' ? (isFinite(Number(cp)) ? Number(cp) : lire(cp)) : null;
+      if (prix == null) {
+        const imp = P.grid.imp.reduce((a, i) => a + (V[i] || 0), 0), cs = P.grid.cost.map((i) => V[i]).filter((v) => v != null);
+        if (cs.length && imp > 0.05) prix = cs.reduce((a, b) => a + b, 0) / imp;
+        else if (P.grid.prix != null) prix = P.grid.prix;
+        else if (P.grid.prixE) prix = lire(P.grid.prixE);
+      }
+      this._E = { per, t: Date.now(), V, prix: prix != null && prix > 0 ? prix : null, cur: (hass.config && hass.config.currency) || 'EUR' };
+    } finally { this._chg = false; }
+    if (this._chgRe) { this._chgRe = false; if (this._per !== per) { this._charger(true); return; } }
+    if (this._per === per) { this._update(); if (this._foc) this._renderFocus(false); if (this._dsel) this._detail(this._dsel); }
+  }
+
+  // mode énergie : n.w = Wh de la période ; un nœud sans compteur additionne ses enfants
+  _energie() {
+    const E = this._E, M = this._M, per = this._per, S = this._S;
+    if (!E || E.per !== per) {
+      M.all.forEach((n) => { n.res = { v: '…', s: 'idle' }; n.live = false; n.w = 0; n._wh = null; n.cout = null; });
+      this._charger(); return;
+    }
+    if (Date.now() - E.t > 300000) this._charger();
+    let manque = false;
+    const somme = (l) => { let t = 0, ok = false; (l || []).forEach((i) => { if (!(i in E.V)) manque = true; else if (E.V[i] != null) { t += E.V[i]; ok = true; } }); return ok ? Math.max(0, t) * 1000 : null; };
+    const calc = (n) => {
+      n.kids.forEach((k) => { if (!k.virt) calc(k); });
+      if (n.st === undefined) this._resoudre(n);
+      let wh = somme(n.st);
+      if (wh == null && n.kind === 'centre') {
+        const sv = (k) => M.src.find((s) => s.k === k), g = sv('net'), so = sv('prod'), b = sv('batt');
+        if (g && g._wh != null) wh = Math.max(0, g._wh - (g._wh2 || 0) + (so && so._wh || 0) + (b && b._wh || 0) - (b && b._wh2 || 0));
+      }
+      if (wh == null) { const ks = n.kids.filter((k) => !k.virt && k._wh != null); if (ks.length) wh = ks.reduce((a, k) => a + k._wh, 0); }
+      n._wh = wh;
+    };
+    M.src.forEach((s) => { if (s.st === undefined) this._resoudre(s); s._wh = somme(s.st); s._wh2 = somme(s.st2); });
+    calc(M.centre);
+    if (manque) this._charger(true);
+    const prix = E.prix;
+    M.all.forEach((n) => {
+      if (n.virt || n.ghost) return;
+      n.cout = null;
+      if (n.kind === 'source') {
+        const a = n._wh, b = n._wh2;
+        if (a == null && b == null) { n.res = { v: ecT('pas de compteur d’énergie'), s: 'idle' }; n.live = false; n.w = 0; return; }
+        const A = a || 0, B = b || 0;
+        let r;
+        if (n.k === 'net') r = B > A ? { v: ecT('export') + ' ' + ecFE(B) + (A ? ' · ' + ecT('import') + ' ' + ecFE(A) : ''), w: B, exp: true, rev: true } : { v: ecT('import') + ' ' + ecFE(A) + (B ? ' · ' + ecT('export') + ' ' + ecFE(B) : ''), w: A };
+        else if (n.k === 'prod') r = { v: ecFE(A) + ecT(' produits'), w: A, rev: true };
+        else r = B > A ? { v: ecT('charge ') + ecFE(B) + (A ? ecT(' · décharge ') + ecFE(A) : ''), w: B } : { v: ecT('décharge ') + ecFE(A) + (B ? ecT(' · charge ') + ecFE(B) : ''), w: A, rev: true };
+        r.s = r.w > 10 ? 'live' : 'idle';
+        n.res = r; n.live = r.s === 'live'; n.w = n.live ? r.w : 0;
+        if (n.k === 'net' && prix != null) n.cout = A / 1000 * prix;
+        return;
+      }
+      if (n._wh == null) {
+        if (['temp', 'pct', 'txt'].includes(n.k)) { n.live = false; n.w = 0; if (n.res) n.res.s = 'idle'; return; }
+        n.res = { v: '—', s: 'idle' }; n.live = false; n.w = 0; return;
+      }
+      n.res = { v: ecFE(n._wh), s: n._wh > 10 ? 'live' : 'idle', w: n._wh };
+      n.live = n.res.s === 'live'; n.w = n.live ? n._wh : 0;
+      if (prix != null) n.cout = n._wh / 1000 * prix;
+    });
+    // échelle : le plus gros circuit remplit son orbe
+    this._ech = Math.max(1, ...M.centre.kids.map((k) => (k.virt ? 0 : k.w || 0)), (M.centre.w || 0) * 0.35);
+    ecEch = this._ech;
+  }
+
+  // direct, maison non mesurée + part non mesurée : la maison vaut le bilan des sources (réseau + solaire + batterie)
+  _bilan() {
+    const M = this._M, C = M.centre;
+    if (!(this._config || {}).unmeasured || C.k !== 'sum') return;
+    const sv = (k) => M.src.find((s) => s.k === k), g = sv('net');
+    if (!g || !g.res || g.res.s === 'down') return;
+    const so = sv('prod'), b = sv('batt');
+    const t = (g.res.exp ? -g.w : g.w) + (so && so.live ? so.w : 0) + (b && b.live ? (b.res.rev ? b.w : -b.w) : 0);
+    if (t > C.w) { C.w = t; C.live = true; C.res = { v: ecFW(t), s: 'live', w: t }; }
+  }
+
+  // alerte active : au-dessus du seuil depuis au moins alert_for minutes (direct seulement)
+  _alarme(n) {
+    if (!n.alr || ecMode !== 'live' || !this._alT) return false;
+    const t0 = this._alT.get(n.path);
+    return t0 != null && Date.now() - t0 >= n.alr.min * 60000;
+  }
+
   _court(n) {
     const r = n.res || {};
-    if (n.kind === 'source') return r.v || '';
-    if (n.w > 0) return this._S.fW(n.w);
+    if (this._alarme(n)) return '⚠ ' + this._S.fW(n.w);
+    if (n.kind === 'source') return (r.v || '') + (ecMode !== 'live' && n.cout != null ? ' · ' + ecFC(n.cout, this._E.cur) : '');
+    if (n.w > 0) return this._S.fW(n.w) + (ecMode !== 'live' && n.cout != null && n.cout >= 0.005 ? ' · ' + ecFC(n.cout, this._E.cur) : '');
     return String(r.v || '').split(' · ')[0];
   }
 
   _couleur(n) {
     const r = n.res || {};
+    if (this._alarme(n)) return '#FF4D4D';
+    if (n.virt) return r.s === 'live' ? '#B8C4CC' : '#8FA3A0';
     if (r.s === 'down') return '#E2626B';
     if (r.s !== 'live') return '#8FA3A0';
     if (n.kind === 'source') return n.k === 'prod' ? CE_SOLAIRE : n.k === 'batt' ? CE_BATT : (r.exp ? '#F2A63B' : this._S.heat(n.w || 1));
@@ -965,8 +1690,15 @@ class EnergyConstellationCard extends HTMLElement {
     (this._kp || []).forEach((k) => {
       const n = k.n, r = n.res || {};
       let v = n.w > 0 ? this._S.fW(n.w) : '0 W', em = '';
-      if (n.k === 'net') { v = n.w > 0 ? this._S.fW(n.w) : '0 W'; em = n.live ? (r.exp ? 'export' : 'import') : ''; if (r.ph && r.ph.imb != null) em += (em ? ' · ' : '') + '⚖ ' + r.ph.imb + ' %'; }
+      if (n.k === 'net') { v = n.w > 0 ? this._S.fW(n.w) : '0 W'; em = n.live ? ecT(r.exp ? 'export' : 'import') : ''; if (r.ph && r.ph.imb != null) em += (em ? ' · ' : '') + '⚖ ' + r.ph.imb + ' %'; }
       if (n.k === 'batt') { const p = String(r.v || '').split(' · '); v = p[0] || '—'; em = p[1] || ''; }
+      if (ecMode !== 'live') {
+        if (!(n.w > 0)) v = n._wh == null && n._wh2 == null ? '—' : '0 kWh';
+        if (n.k === 'net') em = n.live ? ecT(r.exp ? 'export' : 'import') : '';
+        if (n.k === 'batt') { v = n.w > 0 ? this._S.fW(n.w) : '—'; em = n.live ? ecT(r.rev ? 'décharge' : 'charge') : ''; }
+        if (n.cout != null) em = (em ? em + ' · ' : '') + ecFC(n.cout, this._E.cur);
+      }
+      if (this._alarme(n)) em = '⚠ ' + em;
       if (r.s === 'down') { v = '—'; em = ecT('indispo.'); }
       k.v.textContent = v; k.em.textContent = em;
     });
@@ -976,6 +1708,7 @@ class EnergyConstellationCard extends HTMLElement {
   _frame(now) {
     this._raf = requestAnimationFrame(this._tick);
     if (!this._W || !this._M.centre.res) return;
+    this._mode();
     const ctx = this._ctx, W = this._W, H = this._H, t = this._rm ? 0 : now / 1000;
     if (this._tw) {
       const w = this._tw, k = ceEaseIO((now - w.t0) / w.dur);
@@ -1153,6 +1886,18 @@ class EnergyConstellationCard extends HTMLElement {
       c.fillStyle = sg; c.beginPath(); c.arc(x - R * 0.32, y - R * 0.42, R * 0.42, 0, 6.283); c.fill();
     }
     if (down) { c.strokeStyle = ceRgba('#E2626B', 0.8 * a); c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, R + 3, 0, 6.283); c.stroke(); }
+    // alerte : halo rouge et deux ondes qui s'élargissent (même dans les thèmes sans effets)
+    if (this._alarme(n)) {
+      const tt = this._rm ? 0.3 : (performance.now() / 1000) % 1.4 / 1.4;
+      const gr = c.createRadialGradient(x, y, R * 0.8, x, y, R * 2.6);
+      gr.addColorStop(0, ceRgba('#FF3B3B', (0.45 + 0.2 * Math.sin(tt * 6.283)) * a)); gr.addColorStop(1, ceRgba('#FF3B3B', 0));
+      c.fillStyle = gr; c.beginPath(); c.arc(x, y, R * 2.6, 0, 6.283); c.fill();
+      [0, 0.5].forEach((o) => {
+        const k = (tt + o) % 1;
+        c.strokeStyle = ceRgba('#FF4D4D', (1 - k) * 0.9 * a); c.lineWidth = 2.2;
+        c.beginPath(); c.arc(x, y, R + 4 + k * R * 1.4, 0, 6.283); c.stroke();
+      });
+    }
     c.restore();
     this._contenu(n, x, y, R, a, hue, vivant);
     if (n.res && n.res.ph) this._anneauPhases(n.res.ph, x, y, R, a);
@@ -1269,7 +2014,7 @@ class EnergyConstellationCard extends HTMLElement {
     const chips = lab === 'all' || hov;
     if (n.kind === 'leaf') {
       // appareil éteint : nom seul, en discret (sinon il passe inaperçu, ex. le four)
-      if (!(hov || zoom || n.live || n.res.s === 'down')) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
+      if (!(hov || zoom || n.live || n.res.s === 'down' || this._alarme(n))) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
       this._txt(n.name, x, n.sy - 9, `500 11.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((n.live || hov ? 0.9 : 0.6) * a).toFixed(3)})`, al);
       if (chips) this._chip(this._court(n), x, n.sy + 9, this._couleur(n), al, a);
       return;
@@ -1319,7 +2064,7 @@ class EnergyConstellationCard extends HTMLElement {
       this._drag = null;
       if (this._edit && pts.size === 1) {
         const [x, y] = loc(e), n = this._plusAt(x, y) ? null : this._toucher(x, y);
-        if (n && n.kind !== 'centre' && n.kind !== 'source') this._drag = { n, on: false, x, y, x0: x, y0: y, cible: null };
+        if (n && n.kind !== 'centre' && n.kind !== 'source' && !n.virt) this._drag = { n, on: false, x, y, x0: x, y0: y, cible: null };
       }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
     });
@@ -1360,7 +2105,9 @@ class EnergyConstellationCard extends HTMLElement {
       if (clic && this._edit) {
         const [x, y] = loc(e), p = this._plusAt(x, y);
         if (p) { this._edAjouter(p); return; }
-        this._edSel(this._toucher(x, y));
+        const t = this._toucher(x, y);
+        if (t && t.virt) { this._toast(ecT('« Autres » est calculée automatiquement : réglage dans le panneau de la maison.')); return; }
+        this._edSel(t);
         return;
       }
       if (clic) {
@@ -1412,6 +2159,7 @@ class EnergyConstellationCard extends HTMLElement {
   _renderFocus(anim) {
     const L = this.$('foc');
     L.classList.remove('out'); L.innerHTML = '';
+    this._mode();
     const n = this._foc;
     if (!n) return;
     const { Aw, ax, ay } = this._ancre(), H = this._H, S = this._S;
@@ -1465,7 +2213,7 @@ class EnergyConstellationCard extends HTMLElement {
       const y = y0 + i * (ch + gap), cy = y + ch / 2;
       c._cy = cy; c._cr = cx + cw;
       chemin(`M${x0} ${ay} C${x0 + (cx - x0) * 0.55} ${ay} ${cx - (cx - x0) * 0.45} ${cy} ${cx} ${cy}`, c === this._csel, 0.2 + i * 0.05, c);
-      const b = ceEl('button', 'card' + (c === this._csel ? ' sel' : '') + (c.live ? '' : ' idle') + (ch < 54 ? ' mini' : '') + (c === this._dsel && c !== this._csel ? ' det-on' : '') + na);
+      const b = ceEl('button', 'card' + (c === this._csel ? ' sel' : '') + (c.live ? '' : ' idle') + (this._alarme(c) ? ' alerte' : '') + (ch < 54 ? ' mini' : '') + (c === this._dsel && c !== this._csel ? ' det-on' : '') + na);
       b.type = 'button';
       Object.assign(b.style, { left: cx + 'px', top: y + 'px', width: cw + 'px', height: ch + 'px' });
       if (anim) b.style.animationDelay = (0.3 + i * 0.06) + 's';
@@ -1500,7 +2248,7 @@ class EnergyConstellationCard extends HTMLElement {
       c.kids.forEach((f, i) => {
         const [x, y] = pos[i];
         chemin(`M${c._cr} ${c._cy} C${c._cr + 80} ${c._cy} ${x - 80} ${y} ${x} ${y}`, false, 0.45 + i * 0.04, f);
-        const b = ceEl('button', 'fan-i' + (f.live ? '' : f.res.s === 'down' ? ' down' : ' idle') + (f === this._dsel ? ' sel' : '') + na + ' fi');
+        const b = ceEl('button', 'fan-i' + (f.live ? '' : f.res.s === 'down' ? ' down' : ' idle') + (this._alarme(f) ? ' alerte' : '') + (f === this._dsel ? ' sel' : '') + na + ' fi');
         b.type = 'button';
         Object.assign(b.style, { left: (x - 12) + 'px', top: (y - 21) + 'px' });
         if (anim) b.style.animationDelay = (0.55 + i * 0.05) + 's';
@@ -1532,7 +2280,7 @@ class EnergyConstellationCard extends HTMLElement {
     this.$('foc').querySelectorAll('.fi').forEach((b, i) => { const f = this._csel && this._csel.kids[i]; b.classList.toggle('sel', !!f && f === this._dsel); });
   }
 
-  _feuilles(n) { return n.kids.length ? n.kids.flatMap((c) => this._feuilles(c)) : [n]; }
+  _feuilles(n) { const ks = n.kids.filter((c) => !c.virt); return ks.length ? ks.flatMap((c) => this._feuilles(c)) : [n]; }
 
   _crumbs() {
     const box = this.$('crumbs');
@@ -1557,6 +2305,7 @@ class EnergyConstellationCard extends HTMLElement {
   // et « Enregistrer » remplace la carte dans la config du tableau de bord (lovelace/config/save).
   _editer(on) {
     if (on) {
+      if (this._per !== 'live') { this._per = 'live'; this._perBtns(); }
       if (this._foc) this._sortir();
       this._fermer();
       this._draft = JSON.parse(JSON.stringify(this._config));
@@ -1589,7 +2338,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (!this._user) this._ajuster(true);
   }
 
-  _cle(n) { return n.kind === 'centre' ? 'home' : n.kind === 'source' ? 'src:' + n.slot : n.d; }
+  _cle(n) { return n.kind === 'centre' ? 'home' : n.kind === 'source' ? 'src:' + n.slot : n.virt ? 'virt:' + n.path : n.d; }
   _edNoeud() { const k = this._esel; return k ? this._M.all.find((n) => this._cle(n) === k) || null : null; }
   _plusAt(x, y) { const p = this._plusHit; return p && Math.hypot(x - p.x, y - p.y) <= p.r ? p.n : null; }
   _edDirty(b) { this._dirty = b; this.$('eok').disabled = !b; }
@@ -1613,7 +2362,7 @@ class EnergyConstellationCard extends HTMLElement {
   }
 
   _edCibleOk(n, c) {
-    if (c === n || c.kind === 'source' || c === n.par) return false;
+    if (c === n || c.kind === 'source' || c.virt || c === n.par) return false;
     for (let p = c; p; p = p.par) if (p === n) return false;
     return true;
   }
@@ -1788,6 +2537,18 @@ class EnergyConstellationCard extends HTMLElement {
       if (s && (!o.name || /^(Nouvel appareil|Nouveau circuit|New device|New circuit)$/.test(o.name))) o.name = s.attributes.friendly_name || o.name;
       this._edModif(true);
     };
+    // compteur d'énergie (vues Jour / Mois / Année) : on montre ce qui serait trouvé automatiquement
+    const compteur = (cle, lib, auto, vide) => {
+      const a = [].concat(auto || []).filter(Boolean);
+      const aide = a.length ? ecT('Vide = {a} (trouvé automatiquement).', { a: a.join(' + ') }) : ecT(vide || 'Facultatif, pour les vues Jour, Mois et Année. Vide = recherche automatique (même appareil ou tableau Énergie de HA).');
+      plus(champ(lib, this._edEntite(get, cle, 'energy', () => { this._E = null; this._edModif(false); }), aide));
+    };
+    const autoC = (e) => (e && this._P ? ecCompteur(this._hass, this._P, e) : null);
+    const alerte = () => {
+      const r = plus(ceEl('div', 'row2'));
+      r.append(texte('alert', 'Alerte au-delà de (W)', 'ex. 2500', { num: true }), texte('alert_for', 'Pendant (minutes)', '0', { num: true }));
+      const p = plus(ceEl('p', 'aide')); p.textContent = ecT('Facultatif. L’orbe pulse en rouge quand la puissance reste au-dessus du seuil (four oublié, dépassement d’abonnement…).');
+    };
 
     if (centre) {
       plus(texte('name', 'Nom', 'Maison', { requis: true }));
@@ -1795,6 +2556,21 @@ class EnergyConstellationCard extends HTMLElement {
       orbe();
       plus(champ('Consommation totale (W)', this._edEntite(get, 'entity', 'power', () => this._edModif(true)),
         'Facultatif. Vide = somme des circuits mesurés.'));
+      compteur('energy', 'Énergie totale (kWh)', autoC(get().entity), 'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.');
+      alerte();
+      // réglages de toute la carte : prix du kWh et part non mesurée
+      const pi = ceEl('input'); pi.type = 'text'; pi.placeholder = ecT('ex. 0.2516 ou sensor.prix_kwh'); pi.value = D.price != null ? D.price : '';
+      pi.addEventListener('input', () => {
+        const v = pi.value.trim(), x = Number(v.replace(',', '.'));
+        if (!v) delete D.price; else D.price = isFinite(x) ? x : v;
+        clearTimeout(tm); tm = setTimeout(() => { this._E = null; this._edModif(false); }, 400);
+      });
+      plus(champ('Prix du kWh', pi, 'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).'));
+      const lu = ceEl('label', 'chk'), cu = ceEl('input'); cu.type = 'checkbox'; cu.checked = !!D.unmeasured;
+      cu.addEventListener('change', () => { if (cu.checked) D.unmeasured = true; else delete D.unmeasured; this._edModif(true); });
+      lu.append(cu, ecT('Orbe « Autres » : la part non mesurée'));
+      plus(lu);
+      const au = plus(ceEl('p', 'aide')); au.textContent = ecT('Sous chaque circuit mesuré (et sous la maison), ce que ses appareils n’expliquent pas.');
       plus(texte('note', 'Note', '', { multi: true }));
       const a = plus(ceEl('div', 'acts'));
       a.append(btn('mdi:plus', 'Ajouter un circuit', 'gold', () => this._edAjouter(n)));
@@ -1812,6 +2588,13 @@ class EnergyConstellationCard extends HTMLElement {
           i === 0 ? 'Triphasé seulement : un anneau à 3 arcs autour du réseau et un indicateur d’équilibrage des phases.' : '')));
       }
       if (n.slot === 'battery') plus(champ('Puissance de la batterie (W)', this._edEntite(get, 'power', 'power', () => this._edModif(false)), 'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).'));
+      const P0 = this._P || { grid: {}, solar: [], bdis: [], bchg: [] };
+      if (n.slot === 'grid') {
+        compteur('energy', 'Énergie importée (kWh)', P0.grid.imp);
+        compteur('energy_return', 'Énergie exportée (kWh)', P0.grid.exp);
+        alerte();
+      } else if (n.slot === 'solar') compteur('energy', 'Énergie produite (kWh)', P0.solar.length ? P0.solar : autoC(get().entity));
+      else { compteur('energy', 'Énergie déchargée (kWh)', P0.bdis); compteur('energy_charge', 'Énergie chargée (kWh)', P0.bchg); }
       plus(texte('name', 'Nom', n.name));
       plus(ico());
       orbe();
@@ -1858,6 +2641,9 @@ class EnergyConstellationCard extends HTMLElement {
         const r = plus(ceEl('div', 'row2'));
         r.append(texte('threshold', 'En marche au-delà de (W)', '5', { num: true }), texte('max', 'Puissance max (W)', '', { num: true }));
       }
+      if (typ === 'power') compteur('energy', 'Compteur d’énergie (kWh)', autoC(d.entity));
+      if (typ === 'group') compteur('energy', 'Compteur d’énergie (kWh)', null, 'Facultatif. Vide = somme des compteurs de ses appareils.');
+      if (['power', 'group', 'switch', 'climate'].includes(typ)) alerte();
       if (typ === 'temperature') plus(champ('Capteur qui indique la chauffe (W)', this._edEntite(get, 'power', 'power', () => this._edModif(false)), 'Facultatif : au-delà de 5 W, l’orbe s’allume.'));
       if (typ === 'percent') plus(texte('label', 'Libellé', 'ex. routage'));
       plus(ico());
@@ -1935,7 +2721,12 @@ class EnergyConstellationCard extends HTMLElement {
     [['all', 'Nom et valeurs'], ['name', 'Nom seul'], ['none', 'Masquées (visibles au survol)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); se.append(o); });
     se.value = A0.labels;
     se.addEventListener('change', () => { if (se.value === 'all') delete ap().labels; else ap().labels = se.value; appliquer(false); });
-    champ('Étiquettes', se);    champ('Épaisseur des traits', curseur(0.5, 3, 0.1, A0.lines, (v) => '× ' + ecFN(v, 1), (v) => { if (v === 1) delete ap().lines; else ap().lines = v; appliquer(false); }));
+    champ('Étiquettes', se);
+    const sp = ceEl('select');
+    [['live', 'Direct (puissance)'], ['day', 'Jour (kWh)'], ['month', 'Mois (kWh)'], ['year', 'Année (kWh)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); sp.append(o); });
+    sp.value = EC_PER[D.period] ? D.period : 'live';
+    sp.addEventListener('change', () => { if (sp.value === 'live') delete D.period; else D.period = sp.value; this._edDirty(true); });
+    champ('Vue au démarrage', sp, 'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.');    champ('Épaisseur des traits', curseur(0.5, 3, 0.1, A0.lines, (v) => '× ' + ecFN(v, 1), (v) => { if (v === 1) delete ap().lines; else ap().lines = v; appliquer(false); }));
     champ('Visibilité des appareils éteints', curseur(0, 1, 0.05, A0.idle, (v) => Math.round(v * 100) + ' %', (v) => { if (v === 0) delete ap().idle; else ap().idle = v; appliquer(false); }),
       'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.');
     const th = ceEl('select');
@@ -2050,6 +2841,10 @@ class EnergyConstellationCard extends HTMLElement {
   // ---------- panneau de détail ----------
   _detail(n, maj) {
     this._dsel = n;
+    this._mode();
+    const live = ecMode === 'live';
+    if (maj && this._dPer !== ecMode) maj = false;   // changement de période : panneau refait (courbe comprise)
+    this._dPer = ecMode;
     const d = this.$('det'), S = this._S, r = n.res || {};
     const dep1 = (() => { let p = n; while (p && p.dep > 1) p = p.par; return p; })();
     const cat = n.kind === 'source' ? ecT('Sources d’énergie') : n.kind === 'centre' ? ecT('Maison') : dep1.name;
@@ -2058,7 +2853,7 @@ class EnergyConstellationCard extends HTMLElement {
       d.innerHTML = `<button class="x" type="button" title="${ecT('Fermer')}"><ha-icon icon="mdi:close"></ha-icon></button>
         <div class="cat"><ha-icon></ha-icon><span></span></div><h2></h2>
         <div class="stat"><div><span class="badge"></span><small></small></div><button class="btn hist" type="button">${ecT('Historique')}<ha-icon icon="mdi:chevron-right"></ha-icon></button></div>
-        <div class="big"><small></small><div class="v"></div><div class="d"></div><svg class="spark" preserveAspectRatio="none"></svg><div class="d sp"></div></div>
+        <div class="big"><small></small><div class="v"></div><div class="cost"></div><div class="d"></div><div class="al"></div><svg class="spark" preserveAspectRatio="none"></svg><div class="d sp"></div></div>
         <div class="ph" hidden></div>
         <div class="tiles"><div class="tile"><b class="t1"></b><small>${ecT('appareils en aval')}</small></div><div class="tile"><b class="t2"></b><small>${ecT('en marche')}</small></div></div>
         <button class="btn gold exp" type="button"><ha-icon icon="mdi:creation"></ha-icon>${ecT('Explorer ce circuit')}</button>
@@ -2082,15 +2877,29 @@ class EnergyConstellationCard extends HTMLElement {
     const pr = S.PROTO[n.p] || S.PROTO.modbus;
     d.querySelector('.stat small').textContent = ecT('Mesure : ') + ecT(pr[0]) + (this._tri && n.kind !== 'source' ? (n.phOwn === 'unk' ? ' · ' + ecT('phase inconnue') : n.phi !== undefined ? ' · ' + (n.phi === 'tri' ? ecT('triphasé') : 'Phase L' + (n.phi + 1)) : '') : '');
     d.querySelector('.hist').hidden = !(n.e || n.es);
-    const puissance = ['w', 'sum', 'rad', 'prod', 'net'].includes(n.k) || !!n.watts;
-    d.querySelector('.big small').textContent = ecT(n.k === 'batt' ? 'Batterie' : n.k === 'temp' ? 'Température' : n.k === 'clim' ? 'État' : puissance ? 'Puissance en direct' : 'État');
+    const puissance = ['w', 'sum', 'rad', 'prod', 'net', 'other'].includes(n.k) || !!n.watts;
+    const nrj = !live && (n._wh != null || n.virt || n.kind === 'source');
+    d.querySelector('.big small').textContent = !live ? ecT('Énergie') + ' · ' + (ecLang === 'de' ? ecT(EC_PER_LIB[ecMode]) : ecT(EC_PER_LIB[ecMode]).toLowerCase())
+      : ecT(n.k === 'batt' ? 'Batterie' : n.k === 'temp' ? 'Température' : n.k === 'clim' ? 'État' : puissance ? 'Puissance en direct' : 'État');
     const v = d.querySelector('.big .v');
-    v.textContent = n.kind === 'source' || !puissance ? (r.v || '—') : (n.w > 0 ? S.fW(n.w) : (r.s === 'down' ? '—' : '0 W'));
+    v.textContent = n.kind === 'source' || (live && !puissance) ? (r.v || '—') : !live && !nrj ? ecT('pas de compteur d’énergie') : (n.w > 0 ? S.fW(n.w) : (r.s === 'down' ? '—' : live ? '0 W' : '0 kWh'));
     v.style.fontSize = v.textContent.length > 12 ? '24px' : '';
     v.style.color = r.s === 'live' ? ceMix(col, '#ffffff', 0.35) : '';
+    const cost = d.querySelector('.big .cost');
+    cost.hidden = live || n.cout == null;
+    if (!cost.hidden) cost.textContent = ecFC(n.cout, this._E.cur) + (n.k === 'net' ? ' · ' + ecT('import') : '') + ' · ' + ecT('{a}/kWh en moyenne', { a: ecFC(this._E.prix, this._E.cur, 4) });
     const p = this._pct(n);
-    d.querySelector('.big .d').textContent = n.kind === 'centre' ? ecT(n.k === 'sum' ? 'somme des circuits mesurés' : 'consommation totale')
-      : p !== null && n.kind !== 'source' ? p + ecT(' % de la consommation de la maison') : (puissance && r.s !== 'live' ? ecT('rien en ce moment') : '');
+    d.querySelector('.big .d').textContent = n.virt ? ecT('Consommation que les appareils mesurés n’expliquent pas.') + (p !== null ? ' ' + p + ecT(' % de la consommation de la maison') : '')
+      : n.kind === 'centre' ? ecT(!live ? (n.st && n.st.length ? 'consommation totale' : 'bilan des sources ou somme des circuits') : n.k === 'sum' ? 'somme des circuits mesurés' : 'consommation totale')
+      : p !== null && n.kind !== 'source' ? p + ecT(' % de la consommation de la maison') : (puissance && r.s !== 'live' && nrj !== false ? ecT(live ? 'rien en ce moment' : 'rien sur la période') : '');
+    const al = d.querySelector('.big .al');
+    al.hidden = !n.alr || !live;
+    if (!al.hidden) {
+      const t0 = this._alT && this._alT.get(n.path), mn = t0 ? Math.floor((Date.now() - t0) / 60000) : 0;
+      al.textContent = this._alarme(n) ? '⚠ ' + ecT('Au-dessus de {a} depuis {b} min', { a: ecFW(n.alr.w), b: mn })
+        : ecT('Alerte au-delà de {a}', { a: ecFW(n.alr.w) }) + (n.alr.min ? ' ' + ecT('pendant {a} min', { a: n.alr.min }) : '');
+      al.style.color = this._alarme(n) ? '#ff8f8f' : 'var(--muted)';
+    }
     const fl = n.kids.length ? this._feuilles(n) : null;
     d.querySelector('.tiles').hidden = !fl;
     if (fl) { d.querySelector('.t1').textContent = fl.length; d.querySelector('.t2').textContent = fl.filter((f) => f.live).length; }
@@ -2126,6 +2935,7 @@ class EnergyConstellationCard extends HTMLElement {
 
   // courbe des 6 dernières heures (48 barres de 7,5 min), depuis l'historique HA
   async _spark(n) {
+    if (ecMode !== 'live') return this._sparkE(n);
     const d = this.$('det'), svg = d.querySelector('.spark'), lab = d.querySelector('.sp');
     const ents = n.k === 'sum' ? n.es : (['w', 'rad', 'prod', 'net', 'batt', 'temp'].includes(n.k) && n.e ? [n.e] : []);
     svg.innerHTML = ''; lab.textContent = '';
@@ -2165,6 +2975,43 @@ class EnergyConstellationCard extends HTMLElement {
     const unite = n.k === 'batt' ? (x) => Math.round(x) + ' %' : n.k === 'temp' ? (x) => x.toFixed(1).replace('.', ',') + ' °C' : (x) => this._S.fW(x);
     lab.textContent = ecT('6 dernières heures · max ') + unite(mx);
   }
+
+  // énergie de la période en barres : par heure (jour), par jour (mois), par mois (année)
+  async _sparkE(n) {
+    const d = this.$('det'), svg = d.querySelector('.spark'), lab = d.querySelector('.sp'), per = ecMode;
+    const ids = (x) => (x.st === undefined && this._resoudre(x), x.st && x.st.length ? x.st : x.kids.filter((k) => !k.virt).flatMap(ids));
+    const st = n.virt ? [] : ids(n);
+    svg.innerHTML = ''; lab.textContent = '';
+    if (!st.length || !this._hass.callWS) { svg.style.display = 'none'; return; }
+    svg.style.display = '';
+    const now = new Date(), deb = per === 'day' ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      : per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getFullYear(), 0, 1);
+    const NB = per === 'day' ? 24 : per === 'month' ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() : 12;
+    const pas = { day: 'hour', month: 'day', year: 'month' }[per];
+    const cle = per + ':' + st.join(',');
+    let h = this._hist.get(cle);
+    try {
+      if (!h || Date.now() - h.t > 300000) {
+        const res = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), statistic_ids: st, period: pas, types: ['change'], units: { energy: 'kWh' } });
+        const vals = new Array(NB).fill(0);
+        let ok = false;
+        st.forEach((i) => (res[i] || []).forEach((q) => {
+          const t = new Date(typeof q.start === 'number' ? q.start : Date.parse(q.start));
+          const j = per === 'day' ? t.getHours() : per === 'month' ? t.getDate() - 1 : t.getMonth();
+          if (j >= 0 && j < NB && q.change != null) { vals[j] += Math.max(0, q.change) * 1000; ok = true; }
+        }));
+        h = { t: Date.now(), vals: ok ? vals : null };
+        this._hist.set(cle, h);
+      }
+    } catch (e) { h = { t: Date.now(), vals: null }; }
+    if (this._dsel !== n || ecMode !== per) return;
+    if (!h.vals) { svg.style.display = 'none'; return; }
+    const vals = h.vals, mx = Math.max(...vals, 1), col = n.kind === 'centre' ? CE_CENTRE : n.hue, cur = per === 'day' ? now.getHours() : per === 'month' ? now.getDate() - 1 : now.getMonth();
+    const bw = 288 / NB;
+    svg.setAttribute('viewBox', `0 0 288 48`);
+    svg.innerHTML = vals.map((x, i) => { const hh = x > 0 ? Math.max(1.5, x / mx * 44) : 1; return `<rect x="${(i * bw + bw * 0.12).toFixed(2)}" y="${48 - hh}" width="${(bw * 0.76).toFixed(2)}" height="${hh}" rx="1.5" fill="${col}" opacity="${i === cur ? 1 : i > cur ? 0.15 : 0.55}"/>`; }).join('');
+    lab.textContent = ecT({ day: 'Par heure · max ', month: 'Par jour · max ', year: 'Par mois · max ' }[per]) + ecFE(mx);
+  }
 }
 
 if (!customElements.get('energy-constellation-card')) customElements.define('energy-constellation-card', EnergyConstellationCard);
@@ -2172,4 +3019,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.4.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.5.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

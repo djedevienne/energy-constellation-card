@@ -12,8 +12,10 @@ La maison brille au centre, le réseau, les panneaux solaires et la batterie l'a
 - **En direct** : les orbes grossissent et s'illuminent avec la puissance, des particules circulent des sources vers la maison puis vers chaque appareil.
 - **Zoom** : un clic sur une orbe, et ses circuits deviennent des cartes en verre, leurs appareils se déploient en éventail, un panneau montre les 6 dernières heures.
 - **Éditeur visuel intégré** : construisez toute votre constellation sans écrire de YAML — ajoutez, déplacez, réordonnez et réglez les orbes directement dessus.
+- **Jour, mois, année** : la même constellation en kWh et en euros, sur la journée, le mois ou l'année.
+- **Part non mesurée et alertes** : une orbe « Autres » pour ce que vos compteurs n'expliquent pas, et une orbe qui pulse en rouge quand un appareil dépasse un seuil.
 - **N'importe quel capteur** : tout ce qui est en W ou kW, plus les interrupteurs, thermostats, températures et pourcentages.
-- **Aucune dépendance**, un seul fichier, en français et en anglais.
+- **Aucune dépendance**, un seul fichier, en français, anglais, allemand, espagnol, néerlandais et italien.
 
 ---
 
@@ -188,6 +190,41 @@ nodes:
     phase: L1            # L1, L2, L3, tri ou unknown (inconnue)
 ```
 
+#### Jour, mois, année : l'énergie et son coût
+
+En haut de la carte, les boutons **Direct · Jour · Mois · Année** font passer la constellation de la puissance du moment (W) à l'**énergie consommée** sur la période (kWh), avec son **coût** :
+
+- chaque orbe grossit selon ce qu'elle a consommé depuis minuit, le 1er du mois ou le 1er janvier ;
+- les étiquettes montrent *« 12,4 kWh · 2,61 € »* et la part de la maison ;
+- le panneau de détail ajoute le prix moyen du kWh et des barres **par heure**, **par jour** ou **par mois**.
+
+**Rien à configurer dans la plupart des cas.** La carte trouve toute seule le compteur d'énergie (kWh) de chaque capteur de puissance : d'abord dans le **tableau Énergie de Home Assistant**, sinon parmi les capteurs du **même appareil** (une prise Shelly ou Tuya a les deux). Le réseau, le solaire et la batterie sont repris du tableau Énergie. Un circuit sans compteur additionne les compteurs de ses appareils, et la maison vaut le bilan *réseau − export + solaire ± batterie*.
+
+Si un appareil n'a pas de compteur trouvé, son panneau d'édition propose **Compteur d'énergie (kWh)** et indique ce qui serait pris automatiquement.
+
+**Le coût** utilise le **prix moyen réellement payé** au réseau sur la période (coût ÷ kWh importés, tirés du tableau Énergie) : avec un tarif heures creuses ou Tempo, c'est votre vrai prix moyen. Vous pouvez imposer un prix fixe ou une entité de prix dans le panneau de la **Maison** (**Prix du kWh**).
+
+La vue de départ se règle dans **Apparence → Vue au démarrage**.
+
+```yaml
+period: day              # vue au démarrage : live (défaut), day, month, year
+price: 0.2516            # facultatif : nombre ou entité, sinon le prix moyen du tableau Énergie
+nodes:
+  - name: Four
+    entity: sensor.four_power
+    energy: sensor.four_energy   # facultatif : trouvé automatiquement sinon
+```
+
+#### Orbe « Autres » : la part non mesurée
+
+Cochez **Orbe « Autres »** dans le panneau de la **Maison** (`unmeasured: true`). Sous chaque circuit mesuré qui a des appareils, une orbe grise *Autres* montre ce que ces appareils n'expliquent pas : votre circuit cuisine mesure 1,3 kW, le four et le frigo 1,1 kW, *Autres* affiche les 200 W restants. Sous la maison, elle montre ce qu'aucun circuit ne mesure. Elle fonctionne aussi en kWh, sur le jour, le mois ou l'année.
+
+#### Alertes : l'orbe pulse en rouge
+
+Dans le panneau d'un appareil, d'un circuit, de la maison ou du réseau, remplissez **Alerte au-delà de (W)** et, si vous voulez, **Pendant (minutes)**. Quand la puissance reste au-dessus du seuil, l'orbe s'entoure d'ondes rouges, sa valeur passe en rouge avec ⚠, et le panneau de détail indique depuis combien de temps.
+
+Exemples : le four allumé depuis plus de 2 h (`alert: 1000`, `alert_for: 120`), le réseau au-delà de votre abonnement (`alert: 6000` sur `grid`), un congélateur qui ne s'arrête plus.
+
 
 - **Déplacer** : faites glisser une orbe sur une autre. La cible s'entoure de turquoise avec *« Déplacer sous … »*. Relâchez pour la déplacer, avec tout ce qu'elle contient.
 - **Réordonner** entre frères et sœurs : **Avant** / **Après** dans le panneau.
@@ -220,6 +257,7 @@ appearance:
   orb: icon          # contenu des orbes : none, icon, power, name, percent
   orb_scale: 1.5     # taille des orbes (0.6 à 2.5)
   labels: name       # étiquettes : all, name, none
+period: live         # vue au démarrage (Apparence → Vue au démarrage) : live, day, month, year
 ```
 
 Les 10 thèmes — de gauche à droite et de haut en bas : Cosmos, Sobre, Nébuleuse, Aurore boréale, Braise, Océan, Néon, Art déco, Plan d'architecte, Arctique (clair).
@@ -234,6 +272,7 @@ Cliquez sur **Enregistrer**. La carte se réécrit dans votre tableau de bord et
 
 ## 5. Utiliser la constellation
 
+- **Direct · Jour · Mois · Année** : passez de la puissance du moment à l'énergie et au coût de la période.
 - **Se déplacer** : faites glisser le fond. **Zoomer** : molette ou pincement, ou les boutons **− / +**. **⛶** recadre tout.
 - **Cliquer sur une orbe** qui a des enfants : la caméra s'y envole, ses circuits s'alignent en cartes et les appareils de la carte choisie se déploient en éventail. Cliquez sur une autre carte pour changer d'éventail, sur un appareil pour voir son détail.
 - **Panneau de détail** : puissance en direct, part de la consommation de la maison, les 6 dernières heures, nombre d'appareils en aval et combien sont en marche. **Historique** ouvre l'historique Home Assistant du capteur.
@@ -253,8 +292,12 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `supply` | `single` | `single` (monophasé) ou `three` (triphasé) |
 | `title` | Constellation énergie | Titre en haut à gauche |
 | `height` | hauteur de la vue | Toute hauteur CSS : `80vh`, `900px`, `calc(100vh - 76px)` |
-| `language` | langue de Home Assistant | `fr` ou `en` |
+| `language` | langue de Home Assistant | `fr`, `en`, `de`, `es`, `nl` ou `it` |
 | `editable` | `true` | `false` masque le crayon |
+| `period` | `live` | Vue au démarrage : `live` (puissance), `day`, `month`, `year` (énergie) |
+| `period_selector` | `true` | `false` masque les boutons Direct · Jour · Mois · Année |
+| `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre ou une entité |
+| `unmeasured` | `false` | `true` ajoute les orbes « Autres » (part non mesurée) |
 | `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
 | `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
 | `home` | — | Le centre : `name`, `entity` (puissance totale, facultatif), `icon`, `note` |
@@ -271,6 +314,9 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `phases` | Réseau triphasé : liste des capteurs de phase (W ou A) |
 | `phase_names` | Noms des phases (défaut L1, L2, L3) |
 | `imbalance` | Seuils d'équilibrage en %, défaut `{ warn: 10, alert: 25 }` |
+| `energy` | Compteur kWh : import (réseau), production (solaire), décharge (batterie) — sinon repris du tableau Énergie |
+| `energy_return` / `energy_charge` | Compteur kWh de l'export (réseau) / de la charge (batterie) |
+| `alert`, `alert_for` | Réseau : alerte au-delà de `alert` W, après `alert_for` minutes |
 | `name`, `icon`, `note` | Facultatifs |
 
 ### Nœuds (circuits et appareils)
@@ -289,6 +335,9 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `image` | Avec `orb: image` : adresse d'un SVG ou PNG, ex. `/local/logos/four.svg` |
 | `phase` | Triphasé : `L1`, `L2`, `L3`, `tri` ou `unknown` (inconnue : comptée sur aucune phase) ; hérité par les enfants |
 | `watts` | Types `switch` / `climate` : puissance estimée en W quand il est allumé — comptée comme une mesure |
+| `energy` | Compteur d'énergie (kWh) pour les vues Jour / Mois / Année — trouvé automatiquement s'il est absent ; aussi pour `home` |
+| `alert` | Seuil d'alerte en W : l'orbe pulse en rouge au-dessus — aussi pour `home` |
+| `alert_for` | Minutes au-dessus du seuil avant l'alerte (0 par défaut) |
 | `power` | Type `temperature` : capteur de puissance qui indique la chauffe |
 | `label` | Type `percent` : mot affiché avant la valeur |
 | `value` | Type `text` : le texte |
@@ -302,7 +351,10 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 - **Groupe** (sans entité) : la somme de ses enfants qui mesurent une puissance — et, pour un enfant qui est lui-même un groupe, de ses propres enfants. Interrupteurs et thermostats ne comptent que s'ils ont une puissance estimée (`watts`) ; les températures sont affichées mais pas additionnées.
 - Les **pourcentages** (*« 36 % »*) sont des parts de la valeur du centre.
 - **Couleur des valeurs** : vert sous 100 W, jaune jusqu'à 500 W, orange jusqu'à 1,5 kW, rouge au-delà.
-- **Taille et éclat des orbes** suivent la puissance, jusqu'à 6 kW.
+- **Taille et éclat des orbes** suivent la puissance, jusqu'à 6 kW. En Jour / Mois / Année, ils suivent l'énergie : le plus gros circuit remplit son orbe.
+- **Énergie de la période** : la variation des statistiques long terme de Home Assistant depuis minuit, le 1er du mois ou le 1er janvier (les mêmes que le tableau Énergie). Rafraîchie toutes les 5 minutes.
+- **Coût** : kWh × prix moyen du kWh ; le prix moyen est le coût du réseau divisé par les kWh importés sur la même période.
+- **Autres** : valeur du parent moins la somme de ses enfants, jamais négative.
 - Un enfant peut consommer plus que son parent si vos compteurs ne sont pas d'accord : la constellation montre ce que disent les capteurs, elle ne les corrige pas.
 
 ## 8. Dépannage
@@ -315,6 +367,8 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 | L'export s'affiche en import, la charge en décharge | Cochez **Inverser le signe** sur la source (ou `invert: true`). |
 | Un appareil est toujours « en marche » | Sa veille dépasse 5 W : augmentez **En marche au-delà de** (`threshold`). |
 | La recherche ne montre pas mon capteur | Elle ne liste que les capteurs qui correspondent au type : en W/kW pour *Mesure*, `switch.`/`light.`/`fan.` pour *Interrupteur*, `climate.` pour *Climatisation*, °C pour *Température*, % pour *Pourcentage*. |
+| *pas de compteur d'énergie* en vue Jour / Mois / Année | Aucun compteur kWh trouvé pour ce capteur : choisissez-le dans **Compteur d'énergie (kWh)**, ou ajoutez l'appareil au tableau Énergie de HA. Le compteur doit avoir des statistiques (`state_class: total_increasing`). |
+| Pas de coût affiché | Aucun prix trouvé : renseignez un tarif dans le tableau Énergie de HA, ou **Prix du kWh** dans le panneau de la Maison. |
 | La mise à jour n'apparaît pas | Rechargez avec **Ctrl + F5** ; en installation manuelle, augmentez `?v=` dans l'URL de la ressource. |
 
 ---

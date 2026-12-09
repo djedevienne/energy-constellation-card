@@ -8,11 +8,13 @@ Each section is a short summary of what changed. It is also used as the text of 
 - **Boutons Direct · Jour · Mois · Année** : la constellation en **kWh et en €** sur la période, avec le prix moyen réellement payé. Compteurs trouvés automatiquement (tableau Énergie de HA).
 - **Orbe « Autres »** : la part que vos compteurs n'expliquent pas. **Alertes** : l'orbe pulse en rouge au-delà d'un seuil (four oublié, dépassement d'abonnement).
 - **4 nouvelles langues** : allemand, espagnol, néerlandais, italien.
+- **Prix du kWh** au choix : automatique, prix fixe ou entité de tarif (c€/kWh converti). **Compter à partir du** une date (bouton Maintenant). Compteurs d'énergie remplis automatiquement dans l'éditeur ; sauts aberrants de compteur ignorés.
 
 🇬🇧
 - **Live · Day · Month · Year buttons**: the constellation in **kWh and money** over the period, with the average price actually paid. Meters found automatically (HA Energy dashboard).
 - **"Other" orb**: the share your meters don't account for. **Alerts**: the orb pulses red above a threshold (oven left on, going over your contracted power).
 - **4 new languages**: German, Spanish, Dutch, Italian.
+- **Price per kWh** of your choice: automatic, fixed price or price entity (c€/kWh converted). **Count from** a date (Now button). Energy meters filled in automatically in the editor; absurd meter jumps ignored.
 
 ## 1.4.0 — Triphasé · Three-phase
 

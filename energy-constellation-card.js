@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.5.0-beta.1
+ * Documentation: README.md · Version: 1.5.0-beta.2
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -161,7 +161,19 @@ const EC_EN = {
   'Énergie déchargée (kWh)': 'Discharged energy (kWh)', 'Énergie chargée (kWh)': 'Charged energy (kWh)', 'Compteur d’énergie (kWh)': 'Energy meter (kWh)',
   'Facultatif. Vide = somme des compteurs de ses appareils.': 'Optional. Empty = sum of its devices’ meters.',
   'Direct (puissance)': 'Live (power)', 'Jour (kWh)': 'Day (kWh)', 'Mois (kWh)': 'Month (kWh)', 'Année (kWh)': 'Year (kWh)', 'Vue au démarrage': 'Starting view',
-  'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'The Live · Day · Month · Year buttons at the top of the card change the view at any time.'
+  'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'The Live · Day · Month · Year buttons at the top of the card change the view at any time.',
+  '{a} compteur(s) d’énergie remplis automatiquement : « Enregistrer » pour les garder.': '{a} energy meter(s) filled in automatically: “Save” to keep them.',
+  'Automatique': 'Automatic',
+  'Prix fixe': 'Fixed price',
+  'Entité de tarif': 'Price entity',
+  'Prix moyen réellement payé au réseau sur la période (tableau Énergie de HA), sinon son tarif. Idéal pour heures creuses ou Tempo.': 'Average price actually paid to the grid over the period (HA Energy dashboard), otherwise its tariff. Best for peak/off-peak or dynamic tariffs.',
+  'Un seul prix pour tout : pour un abonnement sans heures creuses.': 'One price for everything: for a plan without off-peak hours.',
+  'Une entité qui donne le prix du kWh (€/kWh ou c€/kWh) : sa moyenne sur la période est utilisée.': 'An entity giving the price per kWh (€/kWh or c€/kWh): its average over the period is used.',
+  'ex. 0.2516': 'e.g. 0.2516',
+  'Prix fixe (€/kWh)': 'Fixed price (€/kWh)',
+  'Maintenant': 'Now',
+  'Compter à partir du': 'Count from',
+  'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. The Day, Month and Year views ignore everything before this date: handy if old meter readings are wrong. Empty = from the start of the period.'
 };
 // allemand, espagnol, néerlandais, italien (même clés que EC_EN : le texte français d'origine)
 const EC_I18N = {
@@ -267,7 +279,19 @@ const EC_I18N = {
     'Énergie déchargée (kWh)': 'Entladene Energie (kWh)', 'Énergie chargée (kWh)': 'Geladene Energie (kWh)', 'Compteur d’énergie (kWh)': 'Energiezähler (kWh)',
     'Facultatif. Vide = somme des compteurs de ses appareils.': 'Optional. Leer = Summe der Zähler seiner Geräte.',
     'Direct (puissance)': 'Live (Leistung)', 'Jour (kWh)': 'Tag (kWh)', 'Mois (kWh)': 'Monat (kWh)', 'Année (kWh)': 'Jahr (kWh)', 'Vue au démarrage': 'Startansicht',
-    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'Die Schaltflächen Live · Tag · Monat · Jahr oben auf der Karte wechseln jederzeit die Ansicht.'
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'Die Schaltflächen Live · Tag · Monat · Jahr oben auf der Karte wechseln jederzeit die Ansicht.',
+    '{a} compteur(s) d’énergie remplis automatiquement : « Enregistrer » pour les garder.': '{a} Energiezähler automatisch eingetragen: „Speichern“, um sie zu behalten.',
+    'Automatique': 'Automatisch',
+    'Prix fixe': 'Festpreis',
+    'Entité de tarif': 'Preis-Entität',
+    'Prix moyen réellement payé au réseau sur la période (tableau Énergie de HA), sinon son tarif. Idéal pour heures creuses ou Tempo.': 'Im Zeitraum tatsächlich ans Netz gezahlter Durchschnittspreis (Energie-Dashboard von HA), sonst dessen Tarif. Ideal für Doppel- oder dynamische Tarife.',
+    'Un seul prix pour tout : pour un abonnement sans heures creuses.': 'Ein Preis für alles: für einen Tarif ohne Niedertarifzeiten.',
+    'Une entité qui donne le prix du kWh (€/kWh ou c€/kWh) : sa moyenne sur la période est utilisée.': 'Eine Entität mit dem Preis pro kWh (€/kWh oder c€/kWh): ihr Durchschnitt im Zeitraum wird verwendet.',
+    'ex. 0.2516': 'z. B. 0.2516',
+    'Prix fixe (€/kWh)': 'Festpreis (€/kWh)',
+    'Maintenant': 'Jetzt',
+    'Compter à partir du': 'Zählen ab',
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. Die Ansichten Tag, Monat und Jahr ignorieren alles vor diesem Datum: praktisch, wenn alte Zählerstände falsch sind. Leer = ab Beginn des Zeitraums.'
   },
   es: {
     'introuvable': 'no encontrado', 'indisponible': 'no disponible', 'inconnu': 'desconocido', ' produits': ' producidos',
@@ -371,7 +395,19 @@ const EC_I18N = {
     'Énergie déchargée (kWh)': 'Energía descargada (kWh)', 'Énergie chargée (kWh)': 'Energía cargada (kWh)', 'Compteur d’énergie (kWh)': 'Contador de energía (kWh)',
     'Facultatif. Vide = somme des compteurs de ses appareils.': 'Opcional. Vacío = suma de los contadores de sus aparatos.',
     'Direct (puissance)': 'Directo (potencia)', 'Jour (kWh)': 'Día (kWh)', 'Mois (kWh)': 'Mes (kWh)', 'Année (kWh)': 'Año (kWh)', 'Vue au démarrage': 'Vista inicial',
-    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'Los botones Directo · Día · Mes · Año en la parte superior de la tarjeta cambian la vista en cualquier momento.'
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'Los botones Directo · Día · Mes · Año en la parte superior de la tarjeta cambian la vista en cualquier momento.',
+    '{a} compteur(s) d’énergie remplis automatiquement : « Enregistrer » pour les garder.': '{a} contador(es) de energía rellenados automáticamente: «Guardar» para conservarlos.',
+    'Automatique': 'Automático',
+    'Prix fixe': 'Precio fijo',
+    'Entité de tarif': 'Entidad de tarifa',
+    'Prix moyen réellement payé au réseau sur la période (tableau Énergie de HA), sinon son tarif. Idéal pour heures creuses ou Tempo.': 'Precio medio realmente pagado a la red en el periodo (panel Energía de HA), si no, su tarifa. Ideal para tarifas con horas valle o dinámicas.',
+    'Un seul prix pour tout : pour un abonnement sans heures creuses.': 'Un solo precio para todo: para una tarifa sin horas valle.',
+    'Une entité qui donne le prix du kWh (€/kWh ou c€/kWh) : sa moyenne sur la période est utilisée.': 'Una entidad que da el precio del kWh (€/kWh o c€/kWh): se usa su media en el periodo.',
+    'ex. 0.2516': 'p. ej. 0.2516',
+    'Prix fixe (€/kWh)': 'Precio fijo (€/kWh)',
+    'Maintenant': 'Ahora',
+    'Compter à partir du': 'Contar desde',
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Opcional. Las vistas Día, Mes y Año ignoran todo lo anterior a esta fecha: útil si lecturas antiguas del contador son erróneas. Vacío = desde el inicio del periodo.'
   },
   nl: {
     'introuvable': 'niet gevonden', 'indisponible': 'niet beschikbaar', 'inconnu': 'onbekend', ' produits': ' opgewekt',
@@ -475,7 +511,19 @@ const EC_I18N = {
     'Énergie déchargée (kWh)': 'Ontladen energie (kWh)', 'Énergie chargée (kWh)': 'Geladen energie (kWh)', 'Compteur d’énergie (kWh)': 'Energiemeter (kWh)',
     'Facultatif. Vide = somme des compteurs de ses appareils.': 'Optioneel. Leeg = som van de meters van zijn apparaten.',
     'Direct (puissance)': 'Live (vermogen)', 'Jour (kWh)': 'Dag (kWh)', 'Mois (kWh)': 'Maand (kWh)', 'Année (kWh)': 'Jaar (kWh)', 'Vue au démarrage': 'Startweergave',
-    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'De knoppen Live · Dag · Maand · Jaar boven aan de kaart wisselen op elk moment van weergave.'
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'De knoppen Live · Dag · Maand · Jaar boven aan de kaart wisselen op elk moment van weergave.',
+    '{a} compteur(s) d’énergie remplis automatiquement : « Enregistrer » pour les garder.': '{a} energiemeter(s) automatisch ingevuld: ‘Opslaan’ om ze te bewaren.',
+    'Automatique': 'Automatisch',
+    'Prix fixe': 'Vaste prijs',
+    'Entité de tarif': 'Tariefentiteit',
+    'Prix moyen réellement payé au réseau sur la période (tableau Énergie de HA), sinon son tarif. Idéal pour heures creuses ou Tempo.': 'Gemiddelde prijs die in de periode echt aan het net is betaald (Energie-dashboard van HA), anders het tarief ervan. Ideaal voor dag/nacht- of dynamische tarieven.',
+    'Un seul prix pour tout : pour un abonnement sans heures creuses.': 'Eén prijs voor alles: voor een contract zonder daltarief.',
+    'Une entité qui donne le prix du kWh (€/kWh ou c€/kWh) : sa moyenne sur la période est utilisée.': 'Een entiteit met de prijs per kWh (€/kWh of c€/kWh): het gemiddelde over de periode wordt gebruikt.',
+    'ex. 0.2516': 'bijv. 0.2516',
+    'Prix fixe (€/kWh)': 'Vaste prijs (€/kWh)',
+    'Maintenant': 'Nu',
+    'Compter à partir du': 'Tellen vanaf',
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optioneel. De weergaven Dag, Maand en Jaar negeren alles vóór deze datum: handig als oude meterstanden fout zijn. Leeg = vanaf het begin van de periode.'
   },
   it: {
     'introuvable': 'non trovato', 'indisponible': 'non disponibile', 'inconnu': 'sconosciuto', ' produits': ' prodotti',
@@ -579,7 +627,19 @@ const EC_I18N = {
     'Énergie déchargée (kWh)': 'Energia scaricata (kWh)', 'Énergie chargée (kWh)': 'Energia caricata (kWh)', 'Compteur d’énergie (kWh)': 'Contatore di energia (kWh)',
     'Facultatif. Vide = somme des compteurs de ses appareils.': 'Facoltativo. Vuoto = somma dei contatori dei suoi apparecchi.',
     'Direct (puissance)': 'Diretta (potenza)', 'Jour (kWh)': 'Giorno (kWh)', 'Mois (kWh)': 'Mese (kWh)', 'Année (kWh)': 'Anno (kWh)', 'Vue au démarrage': 'Vista iniziale',
-    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'I pulsanti Diretta · Giorno · Mese · Anno in cima alla scheda cambiano la vista in qualsiasi momento.'
+    'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.': 'I pulsanti Diretta · Giorno · Mese · Anno in cima alla scheda cambiano la vista in qualsiasi momento.',
+    '{a} compteur(s) d’énergie remplis automatiquement : « Enregistrer » pour les garder.': '{a} contatore/i di energia compilati automaticamente: «Salva» per conservarli.',
+    'Automatique': 'Automatico',
+    'Prix fixe': 'Prezzo fisso',
+    'Entité de tarif': 'Entità di tariffa',
+    'Prix moyen réellement payé au réseau sur la période (tableau Énergie de HA), sinon son tarif. Idéal pour heures creuses ou Tempo.': 'Prezzo medio realmente pagato alla rete nel periodo (plancia Energia di HA), altrimenti la sua tariffa. Ideale per tariffe a fasce o dinamiche.',
+    'Un seul prix pour tout : pour un abonnement sans heures creuses.': 'Un solo prezzo per tutto: per un contratto senza fasce orarie.',
+    'Une entité qui donne le prix du kWh (€/kWh ou c€/kWh) : sa moyenne sur la période est utilisée.': 'Un’entità che fornisce il prezzo del kWh (€/kWh o c€/kWh): si usa la sua media nel periodo.',
+    'ex. 0.2516': 'es. 0.2516',
+    'Prix fixe (€/kWh)': 'Prezzo fisso (€/kWh)',
+    'Maintenant': 'Adesso',
+    'Compter à partir du': 'Conta dal',
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Facoltativo. Le viste Giorno, Mese e Anno ignorano tutto ciò che precede questa data: utile se vecchie letture del contatore sono errate. Vuoto = dall’inizio del periodo.'
   }
 };
 // autres langues : tables EC_I18N (plus bas) ; ce qui manque retombe sur l'anglais
@@ -768,15 +828,32 @@ function ecCompteur(hass, P, e) {
   const R = hass.entities || {}, x = R[e], dev = x && x.device_id;
   if (!dev) return null;
   const base = e.replace(/^[^.]+\./, '').replace(/_(power|puissance|w|active_power|current_consumption)$/i, '');
-  let best = null, bs = -1;
+  let best = null, bs = -Infinity;
   Object.keys(R).forEach((id) => {
     if (id === e || R[id].device_id !== dev || !id.startsWith('sensor.')) return;
     const s = hass.states[id];
-    if (!ecEstEnergie(s) || /_cost$|_compensation$|returned|export|injection|produced/i.test(id)) return;
+    // jamais l'énergie renvoyée / injectée / produite, ni un coût
+    if (!ecEstEnergie(s) || /cost|compensation|return|export|inject|produc|feed/i.test(id)) return;
     const b = id.slice(7); let k = 0; while (k < b.length && k < base.length && b[k] === base[k]) k++;
+    // un compteur cumulé plutôt qu'un compteur du jour / du mois
+    if (/this_month|this_week|this_year|today|daily|month|week|year|_jour|_mois|_semaine|_annee/i.test(id)) k -= 30;
+    if (s.attributes.state_class === 'total_increasing' || s.attributes.state_class === 'total') k += 2;
     if (k > bs) { bs = k; best = id; }
   });
   return best;
+}
+// prix d'une entité en €/kWh (une entité en c€/kWh ou ct/kWh est divisée par 100)
+const ecPrixUnite = (s, v) => (/^\s*(c€|ct|cts|cent|c\s)/i.test((s && s.attributes.unit_of_measurement) || '') ? v / 100 : v);
+// prix moyen d'une entité de tarif sur la période (moyenne de ses statistiques), sinon sa valeur actuelle
+async function ecPrixEntite(hass, e, deb) {
+  const s = hass.states[e];
+  let v = null;
+  try {
+    const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: e, fixed_period: { start_time: deb.toISOString(), end_time: new Date().toISOString() }, types: ['mean'] });
+    if (r && r.mean != null && isFinite(r.mean)) v = r.mean;
+  } catch (er) { v = null; }
+  if (v == null && s && isFinite(parseFloat(s.state))) v = parseFloat(s.state);
+  return v == null ? null : ecPrixUnite(s, v);
 }
 // lecture du tableau Énergie : correspondances puissance → énergie, sources, prix
 async function ecPrefs(hass) {
@@ -802,12 +879,35 @@ async function ecPrefs(hass) {
 }
 const EC_PER = { day: 'day', month: 'month', year: 'year' };
 const EC_PER_LIB = { day: 'Aujourd’hui', month: 'Ce mois-ci', year: 'Cette année' };
-// variation d'une statistique sur la période calendaire en cours (kWh pour l'énergie, monnaie pour un coût ; null si inconnue)
-async function ecVariation(hass, id, per) {
-  try {
-    const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: id, calendar: { period: EC_PER[per] }, types: ['change'], units: { energy: 'kWh' } });
-    return r && r.change != null ? r.change : null;
-  } catch (e) { return null; }
+// début de la période en cours (minuit, 1er du mois, 1er janvier), ou since: s'il est plus récent
+function ecDebut(per, since) {
+  const n = new Date();
+  let d = per === 'day' ? new Date(n.getFullYear(), n.getMonth(), n.getDate()) : per === 'month' ? new Date(n.getFullYear(), n.getMonth(), 1) : new Date(n.getFullYear(), 0, 1);
+  const s = since ? new Date(since) : null;
+  if (s && !isNaN(s) && s > d && s < n) d = s;
+  return d;
+}
+// variation des statistiques sur la période (kWh pour l'énergie, monnaie pour un coût ; null si inconnue).
+// Additionnée heure par heure (vue Jour) ou jour par jour : un saut de compteur absurde (remise à zéro, valeur aberrante)
+// est ignoré au lieu de fausser tout le total ; la fin de l'heure en cours vient des statistiques courtes.
+const EC_SAUT = { hour: 30, day: 400 };
+async function ecVariations(hass, ids, per, since) {
+  const V = {};
+  if (!ids.length) return V;
+  const deb = ecDebut(per, since), pas = per === 'day' ? 'hour' : 'day', cap = EC_SAUT[pas];
+  const h0 = new Date(); h0.setMinutes(0, 0, 0);
+  let rows = {};
+  try { rows = await hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: h0.toISOString(), statistic_ids: ids, period: pas, types: ['change'], units: { energy: 'kWh' } }) || {}; } catch (e) { rows = {}; }
+  await Promise.all(ids.map(async (id) => {
+    let t = 0, ok = false;
+    (rows[id] || []).forEach((q) => { if (q.change == null) return; ok = true; if (q.change >= 0 && q.change <= cap) t += q.change; });
+    try {
+      const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: id, fixed_period: { start_time: (h0 > deb ? h0 : deb).toISOString(), end_time: new Date().toISOString() }, types: ['change'], units: { energy: 'kWh' } });
+      if (r && r.change != null) { ok = true; if (r.change >= 0 && r.change <= EC_SAUT.hour) t += r.change; }
+    } catch (e) { /* statistique absente */ }
+    V[id] = ok ? t : null;
+  }));
+  return V;
 }
 
 // ---- modèle : construit depuis la config de la carte ----
@@ -1555,19 +1655,22 @@ class EnergyConstellationCard extends HTMLElement {
       if (!this._P) this._P = await (this._prefsP || ecPrefs(hass));
       const P = this._P, ids = new Set(P.grid.cost);
       this._M.all.forEach((n) => { this._resoudre(n); n.st.concat(n.st2).forEach((i) => ids.add(i)); });
-      const V = {};
-      await Promise.all([...ids].map(async (i) => { V[i] = await ecVariation(hass, i, per); }));
-      // prix du kWh : price: (nombre ou entité), sinon prix moyen du réseau sur la période (coût / import), sinon tarif du tableau Énergie
-      const lire = (e) => { const s = e && hass.states[e], v = s ? parseFloat(s.state) : NaN; return isFinite(v) ? v : null; };
-      const cp = (this._config || {}).price;
-      let prix = cp != null && cp !== '' ? (isFinite(Number(cp)) ? Number(cp) : lire(cp)) : null;
-      if (prix == null) {
+      const cfg = this._config || {}, deb = ecDebut(per, cfg.since);
+      const V = await ecVariations(hass, [...ids], per, cfg.since);
+      // prix du kWh : price: (nombre, ou entité de tarif = sa moyenne sur la période) ;
+      // sinon automatique : prix moyen payé au réseau (coût / import du tableau Énergie), s'il est plausible, puis le tarif du tableau Énergie
+      const ok = (p) => p != null && isFinite(p) && p > 0.005 && p < 3;
+      const cp = cfg.price;
+      let prix = null, src = 'auto';
+      if (cp != null && cp !== '') { src = isFinite(Number(cp)) ? 'fixe' : 'entite'; prix = src === 'fixe' ? Number(cp) : await ecPrixEntite(hass, cp, deb); }
+      else {
         const imp = P.grid.imp.reduce((a, i) => a + (V[i] || 0), 0), cs = P.grid.cost.map((i) => V[i]).filter((v) => v != null);
-        if (cs.length && imp > 0.05) prix = cs.reduce((a, b) => a + b, 0) / imp;
-        else if (P.grid.prix != null) prix = P.grid.prix;
-        else if (P.grid.prixE) prix = lire(P.grid.prixE);
+        const moy = cs.length && imp > 0.05 ? cs.reduce((a, b) => a + b, 0) / imp : null;
+        if (ok(moy)) prix = moy;
+        else if (P.grid.prixE) { prix = await ecPrixEntite(hass, P.grid.prixE, deb); src = 'entite'; }
+        if (!ok(prix) && P.grid.prix != null) { prix = P.grid.prix; src = 'fixe'; }
       }
-      this._E = { per, t: Date.now(), V, prix: prix != null && prix > 0 ? prix : null, cur: (hass.config && hass.config.currency) || 'EUR' };
+      this._E = { per, t: Date.now(), V, prix: ok(prix) ? prix : null, src, deb, cur: (hass.config && hass.config.currency) || 'EUR' };
     } finally { this._chg = false; }
     if (this._chgRe) { this._chgRe = false; if (this._per !== per) { this._charger(true); return; } }
     if (this._per === per) { this._update(); if (this._foc) this._renderFocus(false); if (this._dsel) this._detail(this._dsel); }
@@ -2313,13 +2416,30 @@ class EnergyConstellationCard extends HTMLElement {
       this._draft.sources = this._draft.sources || {};
       this._draft.nodes = this._draft.nodes || [];
     } else this._draft = null;
-    this._edit = !!on; this._esel = null; this._drag = null;
+    this._edit = !!on; this._esel = null; this._drag = null; this._prixMode = null;
     this._rebatir();
     this.$('wrap').classList.toggle('edit', this._edit);
     this.$('ebar').hidden = !this._edit;
     this.$('edb').classList.toggle('on', this._edit);
     this.$('edp').classList.add('off');
     this._edDirty(false);
+    // compteurs d'énergie remplis automatiquement pour les appareils qui en ont un (visibles et modifiables ensuite)
+    if (on) {
+      const nb = this._edRemplir();
+      if (nb) { this._edDirty(true); this._rebatir(); this._toast(ecT('{a} compteur(s) d’énergie remplis automatiquement : « Enregistrer » pour les garder.', { a: nb })); }
+    }
+  }
+
+  // energy: des nœuds mesurés en watts qui n'en ont pas, d'après le tableau Énergie ou le même appareil
+  _edRemplir() {
+    if (!this._P || !this._draft) return 0;
+    let nb = 0;
+    const voir = (l) => (l || []).forEach((d) => {
+      if (d.entity && !d.energy && (!d.type || d.type === 'power')) { const c = ecCompteur(this._hass, this._P, d.entity); if (c) { d.energy = c; nb++; } }
+      voir(d.children);
+    });
+    voir(this._draft.nodes);
+    return nb;
   }
 
   _rebatir() {
@@ -2535,6 +2655,8 @@ class EnergyConstellationCard extends HTMLElement {
       // nom automatique depuis l'entité quand le nom est encore celui par défaut
       const o = get(), s = id && this._hass.states[id];
       if (s && (!o.name || /^(Nouvel appareil|Nouveau circuit|New device|New circuit)$/.test(o.name))) o.name = s.attributes.friendly_name || o.name;
+      // capteur de puissance choisi : son compteur d'énergie est rempli aussitôt s'il en a un
+      if (s && (!o.type || o.type === 'power') && this._P) { const c = ecCompteur(this._hass, this._P, id); if (c) o.energy = c; }
       this._edModif(true);
     };
     // compteur d'énergie (vues Jour / Mois / Année) : on montre ce qui serait trouvé automatiquement
@@ -2559,13 +2681,39 @@ class EnergyConstellationCard extends HTMLElement {
       compteur('energy', 'Énergie totale (kWh)', autoC(get().entity), 'Facultatif. Vide = bilan des sources (réseau, solaire, batterie) ou somme des circuits.');
       alerte();
       // réglages de toute la carte : prix du kWh et part non mesurée
-      const pi = ceEl('input'); pi.type = 'text'; pi.placeholder = ecT('ex. 0.2516 ou sensor.prix_kwh'); pi.value = D.price != null ? D.price : '';
-      pi.addEventListener('input', () => {
-        const v = pi.value.trim(), x = Number(v.replace(',', '.'));
-        if (!v) delete D.price; else D.price = isFinite(x) ? x : v;
-        clearTimeout(tm); tm = setTimeout(() => { this._E = null; this._edModif(false); }, 400);
+      // tarif : automatique (tableau Énergie), prix fixe ou entité de tarif
+      const pm = this._prixMode || (D.price == null || D.price === '' ? 'auto' : isFinite(Number(D.price)) ? 'fixe' : 'entite');
+      const seg = ceEl('div', 'seg');
+      [['auto', 'Automatique', 'mdi:auto-fix'], ['fixe', 'Prix fixe', 'mdi:cash'], ['entite', 'Entité de tarif', 'mdi:chart-timeline-variant']].forEach(([v, l, ic]) => {
+        const b = ceEl('button'); b.type = 'button'; b.innerHTML = `<ha-icon icon="${ic}"></ha-icon>`; b.append(ecT(l));
+        b.classList.toggle('on', v === pm);
+        b.addEventListener('click', () => {
+          if (v === pm) return;
+          this._prixMode = v;
+          if (v === 'auto' || (v === 'fixe' && !isFinite(Number(D.price))) || (v === 'entite' && isFinite(Number(D.price)))) delete D.price;
+          this._E = null; this._edModif(true);
+        });
+        seg.append(b);
       });
-      plus(champ('Prix du kWh', pi, 'Facultatif. Un nombre ou une entité de prix. Vide = prix moyen payé au réseau sur la période (tableau Énergie de HA).'));
+      plus(champ('Prix du kWh', seg, {
+        auto: 'Prix moyen réellement payé au réseau sur la période (tableau Énergie de HA), sinon son tarif. Idéal pour heures creuses ou Tempo.',
+        fixe: 'Un seul prix pour tout : pour un abonnement sans heures creuses.',
+        entite: 'Une entité qui donne le prix du kWh (€/kWh ou c€/kWh) : sa moyenne sur la période est utilisée.' }[pm]));
+      if (pm === 'fixe') {
+        const pi = ceEl('input'); pi.type = 'number'; pi.step = '0.0001'; pi.min = '0'; pi.placeholder = ecT('ex. 0.2516'); pi.value = isFinite(Number(D.price)) && D.price !== '' && D.price != null ? D.price : '';
+        pi.addEventListener('input', () => { const x = Number(String(pi.value).replace(',', '.')); if (pi.value === '' || !isFinite(x)) delete D.price; else D.price = x; clearTimeout(tm); tm = setTimeout(() => { this._E = null; this._edModif(false); }, 400); });
+        plus(champ('Prix fixe (€/kWh)', pi));
+      } else if (pm === 'entite') {
+        plus(champ('Entité de tarif', this._edEntite(() => D, 'price', 'price', () => { this._E = null; this._edModif(false); })));
+      }
+      // date de départ des compteurs : ce qui précède est ignoré dans les vues Jour / Mois / Année
+      const dw = ceEl('div', 'ico-in'), di = ceEl('input');
+      di.type = 'datetime-local'; di.value = D.since ? String(D.since).slice(0, 16) : '';
+      di.addEventListener('change', () => { if (di.value) D.since = di.value; else delete D.since; this._E = null; this._edModif(false); });
+      const bn = ceEl('button', 'btn'); bn.type = 'button'; bn.textContent = ecT('Maintenant');
+      bn.addEventListener('click', () => { const n0 = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); D.since = n0.toISOString().slice(0, 16); this._E = null; this._edModif(true); });
+      dw.append(di, bn);
+      plus(champ('Compter à partir du', dw, 'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.'));
       const lu = ceEl('label', 'chk'), cu = ceEl('input'); cu.type = 'checkbox'; cu.checked = !!D.unmeasured;
       cu.addEventListener('change', () => { if (cu.checked) D.unmeasured = true; else delete D.unmeasured; this._edModif(true); });
       lu.append(cu, ecT('Orbe « Autres » : la part non mesurée'));
@@ -2984,11 +3132,11 @@ class EnergyConstellationCard extends HTMLElement {
     svg.innerHTML = ''; lab.textContent = '';
     if (!st.length || !this._hass.callWS) { svg.style.display = 'none'; return; }
     svg.style.display = '';
-    const now = new Date(), deb = per === 'day' ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
-      : per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getFullYear(), 0, 1);
+    const now = new Date(), deb = ecDebut(per, (this._config || {}).since);
     const NB = per === 'day' ? 24 : per === 'month' ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() : 12;
-    const pas = { day: 'hour', month: 'day', year: 'month' }[per];
-    const cle = per + ':' + st.join(',');
+    // l'année est lue jour par jour (et regroupée par mois) pour écarter les sauts de compteur
+    const pas = per === 'day' ? 'hour' : 'day';
+    const cle = per + ':' + deb.getTime() + ':' + st.join(',');
     let h = this._hist.get(cle);
     try {
       if (!h || Date.now() - h.t > 300000) {
@@ -2998,7 +3146,7 @@ class EnergyConstellationCard extends HTMLElement {
         st.forEach((i) => (res[i] || []).forEach((q) => {
           const t = new Date(typeof q.start === 'number' ? q.start : Date.parse(q.start));
           const j = per === 'day' ? t.getHours() : per === 'month' ? t.getDate() - 1 : t.getMonth();
-          if (j >= 0 && j < NB && q.change != null) { vals[j] += Math.max(0, q.change) * 1000; ok = true; }
+          if (j >= 0 && j < NB && q.change != null) { ok = true; if (q.change >= 0 && q.change <= EC_SAUT[pas]) vals[j] += q.change * 1000; }
         }));
         h = { t: Date.now(), vals: ok ? vals : null };
         this._hist.set(cle, h);
@@ -3019,4 +3167,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.5.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.5.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

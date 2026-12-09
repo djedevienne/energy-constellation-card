@@ -200,15 +200,24 @@ At the top of the card, the **Live · Day · Month · Year** buttons switch the 
 
 **Nothing to set up in most cases.** The card finds the energy meter (kWh) of each power sensor by itself: first in the **Home Assistant Energy dashboard**, otherwise among the sensors of the **same device** (a Shelly or Tuya plug has both). Grid, solar and battery come from the Energy dashboard. A circuit without a meter adds up its devices' meters, and the home is the balance *grid − export + solar ± battery*.
 
-If no meter is found for a device, its edit panel offers **Energy meter (kWh)** and shows what would be picked automatically.
+**Auto-fill**: when you enter edit mode (or pick a power sensor), each device's **Energy meter (kWh)** field is filled with the meter that was found. Check it, fix it if needed, then **Save** to keep them.
 
-**The cost** uses the **average price actually paid** to the grid over the period (cost ÷ imported kWh, from the Energy dashboard): with a peak/off-peak or dynamic tariff, it is your real average price. You can set a fixed price or a price entity in the **Home** panel (**Price per kWh**).
+**The price per kWh** is set in the **Home** panel, three choices:
+
+- **Automatic**: the **average price actually paid** to the grid over the period (cost ÷ imported kWh, Energy dashboard), otherwise the Energy dashboard's tariff. Best for peak/off-peak or dynamic tariffs;
+- **Fixed price**: one price (e.g. `0.2516` €/kWh), for a plan without off-peak hours;
+- **Price entity**: an entity giving the price per kWh; its average over the period is used. Entities in **c€/kWh** (cents) are converted automatically.
+
+**Count from** (Home panel, **Now** button): the Day, Month and Year views ignore everything before this date. Handy if old meter readings are wrong, or to start from zero on the day you install the card.
+
+The card also ignores **absurd jumps** in a meter (a reading that leaps by thousands of kWh at once, after a plug was replaced or reset).
 
 The starting view is set in **Appearance → Starting view**.
 
 ```yaml
 period: day              # starting view: live (default), day, month, year
 price: 0.2516            # optional: a number or an entity, otherwise the Energy dashboard's average price
+since: '2026-12-09T08:00'  # optional: count from this date
 nodes:
   - name: Oven
     entity: sensor.oven_power
@@ -296,7 +305,8 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `editable` | `true` | `false` hides the pencil |
 | `period` | `live` | Starting view: `live` (power), `day`, `month`, `year` (energy) |
 | `period_selector` | `true` | `false` hides the Live · Day · Month · Year buttons |
-| `price` | Energy dashboard average price | Price per kWh: a number or an entity |
+| `price` | Energy dashboard average price | Price per kWh: a number (€/kWh) or an entity (€/kWh or c€/kWh) |
+| `since` | — | Date `YYYY-MM-DDTHH:mm`: the Day / Month / Year views count nothing before it |
 | `unmeasured` | `false` | `true` adds the "Other" orbs (unmeasured share) |
 | `appearance` | see below | `stretch`, `lines`, `idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
 | `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
@@ -352,7 +362,7 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 - **Percentages** (*"36 %"*) are shares of the centre's value.
 - **Colours of the values**: green below 100 W, yellow up to 500 W, orange up to 1.5 kW, red above.
 - **Orb size and glow** follow the power, up to 6 kW. In Day / Month / Year, they follow the energy: the biggest circuit fills its orb.
-- **Energy of the period**: the change in Home Assistant's long-term statistics since midnight, the 1st of the month or 1 January (the same ones as the Energy dashboard). Refreshed every 5 minutes.
+- **Energy of the period**: the change in Home Assistant's long-term statistics since midnight, the 1st of the month or 1 January (the same ones as the Energy dashboard), or since `since` if it is more recent. It is added up hour by hour (day by day in Year); a jump of more than 30 kWh in an hour or 400 kWh in a day is ignored as absurd. Refreshed every 5 minutes.
 - **Cost**: kWh × average price per kWh; the average price is the grid cost divided by the imported kWh over the same period.
 - **Other**: the parent's value minus the sum of its children, never negative.
 - A child may draw more than its parent if your meters disagree: the constellation shows what the sensors say, it does not correct them.
@@ -369,6 +379,8 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 | The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |
 | *no energy meter* in the Day / Month / Year views | No kWh meter was found for this sensor: pick it in **Energy meter (kWh)**, or add the device to the HA Energy dashboard. The meter needs statistics (`state_class: total_increasing`). |
 | No cost shown | No price was found: set a tariff in the HA Energy dashboard, or **Price per kWh** in the Home panel. |
+| Huge amounts in the Year view | A meter had wrong readings in the past, or the Energy dashboard's cost was computed with a c€ price taken as €. Pick **Fixed price** or **Price entity**, and/or **Count from → Now** in the Home panel. |
+| kWh show up although I entered nothing | That is by design: meters are found automatically (Energy dashboard or same device). In edit mode, each device shows the one in use; change it if it is not the right one. |
 | The update does not show up | Reload with **Ctrl + F5**; for a manual install, increase `?v=` in the resource URL. |
 
 ---

@@ -200,15 +200,24 @@ En haut de la carte, les boutons **Direct · Jour · Mois · Année** font passe
 
 **Rien à configurer dans la plupart des cas.** La carte trouve toute seule le compteur d'énergie (kWh) de chaque capteur de puissance : d'abord dans le **tableau Énergie de Home Assistant**, sinon parmi les capteurs du **même appareil** (une prise Shelly ou Tuya a les deux). Le réseau, le solaire et la batterie sont repris du tableau Énergie. Un circuit sans compteur additionne les compteurs de ses appareils, et la maison vaut le bilan *réseau − export + solaire ± batterie*.
 
-Si un appareil n'a pas de compteur trouvé, son panneau d'édition propose **Compteur d'énergie (kWh)** et indique ce qui serait pris automatiquement.
+**Remplissage automatique** : en passant en mode édition (ou en choisissant un capteur de puissance), le champ **Compteur d'énergie (kWh)** de chaque appareil se remplit avec le compteur trouvé. Vérifiez, corrigez si besoin, puis **Enregistrer** pour les garder.
 
-**Le coût** utilise le **prix moyen réellement payé** au réseau sur la période (coût ÷ kWh importés, tirés du tableau Énergie) : avec un tarif heures creuses ou Tempo, c'est votre vrai prix moyen. Vous pouvez imposer un prix fixe ou une entité de prix dans le panneau de la **Maison** (**Prix du kWh**).
+**Le prix du kWh** se règle dans le panneau de la **Maison**, trois choix :
+
+- **Automatique** : le **prix moyen réellement payé** au réseau sur la période (coût ÷ kWh importés, tableau Énergie), sinon le tarif du tableau Énergie. Idéal pour heures creuses ou Tempo ;
+- **Prix fixe** : un seul prix (ex. `0.2516` €/kWh), pour un abonnement sans heures creuses ;
+- **Entité de tarif** : une entité qui donne le prix du kWh ; sa moyenne sur la période est utilisée. Les entités en **c€/kWh** sont converties automatiquement.
+
+**Compter à partir du** (panneau de la Maison, bouton **Maintenant**) : les vues Jour, Mois et Année ignorent tout ce qui précède cette date. Pratique si d'anciens relevés de compteur sont faux, ou pour repartir de zéro le jour où vous installez la carte.
+
+La carte ignore aussi les **sauts aberrants** d'un compteur (un relevé qui bondit de plusieurs milliers de kWh d'un coup, après un remplacement de prise ou une remise à zéro).
 
 La vue de départ se règle dans **Apparence → Vue au démarrage**.
 
 ```yaml
 period: day              # vue au démarrage : live (défaut), day, month, year
 price: 0.2516            # facultatif : nombre ou entité, sinon le prix moyen du tableau Énergie
+since: '2026-12-09T08:00'  # facultatif : compter à partir de cette date
 nodes:
   - name: Four
     entity: sensor.four_power
@@ -296,7 +305,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `editable` | `true` | `false` masque le crayon |
 | `period` | `live` | Vue au démarrage : `live` (puissance), `day`, `month`, `year` (énergie) |
 | `period_selector` | `true` | `false` masque les boutons Direct · Jour · Mois · Année |
-| `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre ou une entité |
+| `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre (€/kWh) ou une entité (€/kWh ou c€/kWh) |
+| `since` | — | Date `AAAA-MM-JJTHH:mm` : les vues Jour / Mois / Année ne comptent rien avant |
 | `unmeasured` | `false` | `true` ajoute les orbes « Autres » (part non mesurée) |
 | `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
 | `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
@@ -352,7 +362,7 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 - Les **pourcentages** (*« 36 % »*) sont des parts de la valeur du centre.
 - **Couleur des valeurs** : vert sous 100 W, jaune jusqu'à 500 W, orange jusqu'à 1,5 kW, rouge au-delà.
 - **Taille et éclat des orbes** suivent la puissance, jusqu'à 6 kW. En Jour / Mois / Année, ils suivent l'énergie : le plus gros circuit remplit son orbe.
-- **Énergie de la période** : la variation des statistiques long terme de Home Assistant depuis minuit, le 1er du mois ou le 1er janvier (les mêmes que le tableau Énergie). Rafraîchie toutes les 5 minutes.
+- **Énergie de la période** : la variation des statistiques long terme de Home Assistant depuis minuit, le 1er du mois ou le 1er janvier (les mêmes que le tableau Énergie), ou depuis `since` s'il est plus récent. Elle est additionnée heure par heure (jour par jour en Année) ; un saut de plus de 30 kWh en une heure ou 400 kWh en un jour est ignoré comme aberrant. Rafraîchie toutes les 5 minutes.
 - **Coût** : kWh × prix moyen du kWh ; le prix moyen est le coût du réseau divisé par les kWh importés sur la même période.
 - **Autres** : valeur du parent moins la somme de ses enfants, jamais négative.
 - Un enfant peut consommer plus que son parent si vos compteurs ne sont pas d'accord : la constellation montre ce que disent les capteurs, elle ne les corrige pas.
@@ -369,6 +379,8 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 | La recherche ne montre pas mon capteur | Elle ne liste que les capteurs qui correspondent au type : en W/kW pour *Mesure*, `switch.`/`light.`/`fan.` pour *Interrupteur*, `climate.` pour *Climatisation*, °C pour *Température*, % pour *Pourcentage*. |
 | *pas de compteur d'énergie* en vue Jour / Mois / Année | Aucun compteur kWh trouvé pour ce capteur : choisissez-le dans **Compteur d'énergie (kWh)**, ou ajoutez l'appareil au tableau Énergie de HA. Le compteur doit avoir des statistiques (`state_class: total_increasing`). |
 | Pas de coût affiché | Aucun prix trouvé : renseignez un tarif dans le tableau Énergie de HA, ou **Prix du kWh** dans le panneau de la Maison. |
+| Montants énormes en vue Année | Un compteur a eu des relevés faux par le passé, ou le coût du tableau Énergie est calculé avec un prix en c€ pris pour des €. Choisissez **Prix fixe** ou **Entité de tarif**, et/ou **Compter à partir du → Maintenant** dans le panneau de la Maison. |
+| Des kWh s'affichent alors que je n'ai rien saisi | C'est voulu : les compteurs sont trouvés automatiquement (tableau Énergie ou même appareil). En mode édition, chaque appareil montre celui qui est pris ; changez-le si ce n'est pas le bon. |
 | La mise à jour n'apparaît pas | Rechargez avec **Ctrl + F5** ; en installation manuelle, augmentez `?v=` dans l'URL de la ressource. |
 
 ---

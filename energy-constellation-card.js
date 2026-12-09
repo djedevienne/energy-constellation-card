@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.5.0-beta.2
+ * Documentation: README.md · Version: 1.5.0-beta.3
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -173,7 +173,8 @@ const EC_EN = {
   'Prix fixe (€/kWh)': 'Fixed price (€/kWh)',
   'Maintenant': 'Now',
   'Compter à partir du': 'Count from',
-  'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. The Day, Month and Year views ignore everything before this date: handy if old meter readings are wrong. Empty = from the start of the period.'
+  'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. The Day, Month and Year views ignore everything before this date: handy if old meter readings are wrong. Empty = from the start of the period.',
+  'prix du kWh introuvable': 'price per kWh not found'
 };
 // allemand, espagnol, néerlandais, italien (même clés que EC_EN : le texte français d'origine)
 const EC_I18N = {
@@ -291,7 +292,8 @@ const EC_I18N = {
     'Prix fixe (€/kWh)': 'Festpreis (€/kWh)',
     'Maintenant': 'Jetzt',
     'Compter à partir du': 'Zählen ab',
-    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. Die Ansichten Tag, Monat und Jahr ignorieren alles vor diesem Datum: praktisch, wenn alte Zählerstände falsch sind. Leer = ab Beginn des Zeitraums.'
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. Die Ansichten Tag, Monat und Jahr ignorieren alles vor diesem Datum: praktisch, wenn alte Zählerstände falsch sind. Leer = ab Beginn des Zeitraums.',
+    'prix du kWh introuvable': 'kWh-Preis nicht gefunden'
   },
   es: {
     'introuvable': 'no encontrado', 'indisponible': 'no disponible', 'inconnu': 'desconocido', ' produits': ' producidos',
@@ -407,7 +409,8 @@ const EC_I18N = {
     'Prix fixe (€/kWh)': 'Precio fijo (€/kWh)',
     'Maintenant': 'Ahora',
     'Compter à partir du': 'Contar desde',
-    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Opcional. Las vistas Día, Mes y Año ignoran todo lo anterior a esta fecha: útil si lecturas antiguas del contador son erróneas. Vacío = desde el inicio del periodo.'
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Opcional. Las vistas Día, Mes y Año ignoran todo lo anterior a esta fecha: útil si lecturas antiguas del contador son erróneas. Vacío = desde el inicio del periodo.',
+    'prix du kWh introuvable': 'precio del kWh no encontrado'
   },
   nl: {
     'introuvable': 'niet gevonden', 'indisponible': 'niet beschikbaar', 'inconnu': 'onbekend', ' produits': ' opgewekt',
@@ -523,7 +526,8 @@ const EC_I18N = {
     'Prix fixe (€/kWh)': 'Vaste prijs (€/kWh)',
     'Maintenant': 'Nu',
     'Compter à partir du': 'Tellen vanaf',
-    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optioneel. De weergaven Dag, Maand en Jaar negeren alles vóór deze datum: handig als oude meterstanden fout zijn. Leeg = vanaf het begin van de periode.'
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optioneel. De weergaven Dag, Maand en Jaar negeren alles vóór deze datum: handig als oude meterstanden fout zijn. Leeg = vanaf het begin van de periode.',
+    'prix du kWh introuvable': 'kWh-prijs niet gevonden'
   },
   it: {
     'introuvable': 'non trovato', 'indisponible': 'non disponibile', 'inconnu': 'sconosciuto', ' produits': ' prodotti',
@@ -639,7 +643,8 @@ const EC_I18N = {
     'Prix fixe (€/kWh)': 'Prezzo fisso (€/kWh)',
     'Maintenant': 'Adesso',
     'Compter à partir du': 'Conta dal',
-    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Facoltativo. Le viste Giorno, Mese e Anno ignorano tutto ciò che precede questa data: utile se vecchie letture del contatore sono errate. Vuoto = dall’inizio del periodo.'
+    'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Facoltativo. Le viste Giorno, Mese e Anno ignorano tutto ciò che precede questa data: utile se vecchie letture del contatore sono errate. Vuoto = dall’inizio del periodo.',
+    'prix du kWh introuvable': 'prezzo del kWh non trovato'
   }
 };
 // autres langues : tables EC_I18N (plus bas) ; ce qui manque retombe sur l'anglais
@@ -852,6 +857,21 @@ async function ecPrixEntite(hass, e, deb) {
     const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: e, fixed_period: { start_time: deb.toISOString(), end_time: new Date().toISOString() }, types: ['mean'] });
     if (r && r.mean != null && isFinite(r.mean)) v = r.mean;
   } catch (er) { v = null; }
+  // sans statistiques (pas de state_class) : moyenne pondérée par le temps, tirée de l'historique
+  if (v == null) {
+    try {
+      const fin = Date.now(), t0 = deb.getTime();
+      const res = await hass.callWS({ type: 'history/history_during_period', start_time: deb.toISOString(), end_time: new Date(fin).toISOString(),
+        entity_ids: [e], minimal_response: true, no_attributes: true, significant_changes_only: false });
+      const pts = ((res && res[e]) || []).map((q) => [Math.max(t0, q.lu != null ? q.lu * 1000 : Date.parse(q.last_updated || q.last_changed)), parseFloat(q.s != null ? q.s : q.state)]);
+      let som = 0, duree = 0;
+      pts.forEach((p, i) => {
+        const t1 = i + 1 < pts.length ? pts[i + 1][0] : fin;
+        if (!isNaN(p[0]) && isFinite(p[1]) && t1 > p[0]) { som += p[1] * (t1 - p[0]); duree += t1 - p[0]; }
+      });
+      if (duree > 0) v = som / duree;
+    } catch (er) { v = null; }
+  }
   if (v == null && s && isFinite(parseFloat(s.state))) v = parseFloat(s.state);
   return v == null ? null : ecPrixUnite(s, v);
 }
@@ -1608,7 +1628,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (live) this.$('maj').textContent = ecT('En direct') + ' · ' + heure;
     else {
       const C = Mx.centre, E = this._E;
-      this.$('maj').textContent = ecT(EC_PER_LIB[ecMode]) + (C.w > 0 ? ' · ' + ecFE(C.w) : '') + (E && E.prix != null && C.cout != null ? ' · ' + ecFC(C.cout, E.cur) : '') + ' · ' + heure;
+      this.$('maj').textContent = ecT(EC_PER_LIB[ecMode]) + (C.w > 0 ? ' · ' + ecFE(C.w) : '') + (E && E.prix != null && C.cout != null ? ' · ' + ecFC(C.cout, E.cur) : E && E.t ? ' · ' + ecT('prix du kWh introuvable') : '') + ' · ' + heure;
     }
     this._kpiMaj();
     if (this._foc && performance.now() - this._focT > 1600) this._renderFocus(false);
@@ -3167,4 +3187,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.5.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.5.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

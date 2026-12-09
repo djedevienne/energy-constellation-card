@@ -206,7 +206,7 @@ At the top of the card, the **Live · Day · Month · Year** buttons switch the 
 
 - **Automatic**: the **average price actually paid** to the grid over the period (cost ÷ imported kWh, Energy dashboard), otherwise the Energy dashboard's tariff. Best for peak/off-peak or dynamic tariffs;
 - **Fixed price**: one price (e.g. `0.2516` €/kWh), for a plan without off-peak hours;
-- **Price entity**: an entity giving the price per kWh; its average over the period is used. Entities in **c€/kWh** (cents) are converted automatically.
+- **Price entity**: an entity giving the price per kWh; its average over the period is used (time-weighted average of its history if it has no statistics). Entities in **c€/kWh** (cents) are converted automatically.
 
 **Count from** (Home panel, **Now** button): the Day, Month and Year views ignore everything before this date. Handy if old meter readings are wrong, or to start from zero on the day you install the card.
 
@@ -378,7 +378,7 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 | A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`). |
 | The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |
 | *no energy meter* in the Day / Month / Year views | No kWh meter was found for this sensor: pick it in **Energy meter (kWh)**, or add the device to the HA Energy dashboard. The meter needs statistics (`state_class: total_increasing`). |
-| No cost shown | No price was found: set a tariff in the HA Energy dashboard, or **Price per kWh** in the Home panel. |
+| No cost shown (*price per kWh not found*) | No price was found, often because the Energy dashboard's price entity is unavailable: set a tariff in the HA Energy dashboard, or **Price per kWh** in the Home panel. |
 | Huge amounts in the Year view | A meter had wrong readings in the past, or the Energy dashboard's cost was computed with a c€ price taken as €. Pick **Fixed price** or **Price entity**, and/or **Count from → Now** in the Home panel. |
 | kWh show up although I entered nothing | That is by design: meters are found automatically (Energy dashboard or same device). In edit mode, each device shows the one in use; change it if it is not the right one. |
 | The update does not show up | Reload with **Ctrl + F5**; for a manual install, increase `?v=` in the resource URL. |

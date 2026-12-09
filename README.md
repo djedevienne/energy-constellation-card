@@ -206,7 +206,7 @@ En haut de la carte, les boutons **Direct · Jour · Mois · Année** font passe
 
 - **Automatique** : le **prix moyen réellement payé** au réseau sur la période (coût ÷ kWh importés, tableau Énergie), sinon le tarif du tableau Énergie. Idéal pour heures creuses ou Tempo ;
 - **Prix fixe** : un seul prix (ex. `0.2516` €/kWh), pour un abonnement sans heures creuses ;
-- **Entité de tarif** : une entité qui donne le prix du kWh ; sa moyenne sur la période est utilisée. Les entités en **c€/kWh** sont converties automatiquement.
+- **Entité de tarif** : une entité qui donne le prix du kWh ; sa moyenne sur la période est utilisée (moyenne dans le temps de son historique si elle n'a pas de statistiques). Les entités en **c€/kWh** sont converties automatiquement.
 
 **Compter à partir du** (panneau de la Maison, bouton **Maintenant**) : les vues Jour, Mois et Année ignorent tout ce qui précède cette date. Pratique si d'anciens relevés de compteur sont faux, ou pour repartir de zéro le jour où vous installez la carte.
 
@@ -378,7 +378,7 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 | Un appareil est toujours « en marche » | Sa veille dépasse 5 W : augmentez **En marche au-delà de** (`threshold`). |
 | La recherche ne montre pas mon capteur | Elle ne liste que les capteurs qui correspondent au type : en W/kW pour *Mesure*, `switch.`/`light.`/`fan.` pour *Interrupteur*, `climate.` pour *Climatisation*, °C pour *Température*, % pour *Pourcentage*. |
 | *pas de compteur d'énergie* en vue Jour / Mois / Année | Aucun compteur kWh trouvé pour ce capteur : choisissez-le dans **Compteur d'énergie (kWh)**, ou ajoutez l'appareil au tableau Énergie de HA. Le compteur doit avoir des statistiques (`state_class: total_increasing`). |
-| Pas de coût affiché | Aucun prix trouvé : renseignez un tarif dans le tableau Énergie de HA, ou **Prix du kWh** dans le panneau de la Maison. |
+| Pas de coût affiché (*prix du kWh introuvable*) | Aucun prix trouvé, souvent parce que l'entité de prix du tableau Énergie est indisponible : renseignez un tarif dans le tableau Énergie de HA, ou **Prix du kWh** dans le panneau de la Maison. |
 | Montants énormes en vue Année | Un compteur a eu des relevés faux par le passé, ou le coût du tableau Énergie est calculé avec un prix en c€ pris pour des €. Choisissez **Prix fixe** ou **Entité de tarif**, et/ou **Compter à partir du → Maintenant** dans le panneau de la Maison. |
 | Des kWh s'affichent alors que je n'ai rien saisi | C'est voulu : les compteurs sont trouvés automatiquement (tableau Énergie ou même appareil). En mode édition, chaque appareil montre celui qui est pris ; changez-le si ce n'est pas le bon. |
 | La mise à jour n'apparaît pas | Rechargez avec **Ctrl + F5** ; en installation manuelle, augmentez `?v=` dans l'URL de la ressource. |

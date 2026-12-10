@@ -139,6 +139,7 @@ Sélectionnez un circuit, cliquez sur son **+ doré** (ou **Ajouter un appareil 
 
 - Tapez quelques lettres du nom ou de l'identifiant : la liste ne montre que les capteurs en W ou kW, avec leur valeur actuelle.
 - Quand vous en choisissez un, l'appareil prend son nom automatiquement (vous pouvez le changer).
+- **Plusieurs capteurs pour une même orbe** (plusieurs micro-onduleurs, les deux pinces d'un circuit…) : **Ajouter un capteur** sous le premier. Ils sont additionnés (`entities:` en YAML), et chacun a sa croix pour le retirer.
 - L'icône vient de l'entité ; tapez-en une autre (`mdi:fridge`, `mdi:washing-machine`…) pour la remplacer. Elles sont toutes sur [materialdesignicons.com](https://pictogrammers.com/library/mdi/).
 
 Les appareils peuvent avoir leurs propres enfants : une pompe à chaleur avec ses unités intérieures, un circuit de prises avec ses prises connectées… aussi profond que vous voulez.

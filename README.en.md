@@ -139,6 +139,7 @@ Select a circuit, click its **gold +** (or **Add a device below** in the panel).
 
 - Type a few letters of the name or the entity ID: the list only shows sensors in W or kW, with their current value.
 - When you pick one, the device takes its name automatically (you can change it).
+- **Several sensors for one orb** (several micro-inverters, both clamps of a circuit…): **Add a sensor** under the first one. They are added up (`entities:` in YAML), and each has its own cross to remove it.
 - The icon comes from the entity; type another one (`mdi:fridge`, `mdi:washing-machine`…) to replace it. Browse them on [materialdesignicons.com](https://pictogrammers.com/library/mdi/).
 
 Devices can have children of their own: a heat pump with its indoor units, a socket circuit with its smart plugs… go as deep as you like.

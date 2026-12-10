@@ -7,10 +7,12 @@ Each section is a short summary of what changed. It is also used as the text of 
 🇫🇷
 - **Enfants sous une source** : plusieurs champs PV (ou batteries) en petites orbes autour du solaire, l'énergie remonte vers la source. Le **+** doré sur la source suffit.
 - **Placer une orbe à la souris** : glissez-la dans le vide pour la poser où vous voulez (fini les orbes qui se chevauchent) ; ses appareils la suivent. **Position automatique** pour revenir.
+- **Plusieurs capteurs dans une orbe**, directement depuis l'éditeur : « Ajouter un capteur », ils sont additionnés.
 
 🇬🇧
 - **Children under a source**: several PV arrays (or batteries) as small orbs around the solar orb, energy flowing up to the source. Just use the gold **+** on the source.
 - **Place an orb with the mouse**: drag it into empty space to put it wherever you like (no more overlapping orbs); its devices follow. **Automatic position** to go back.
+- **Several sensors in one orb**, right from the editor: "Add a sensor", they are added up.
 
 ## 1.5.0 — Jour, mois, année · Day, month, year
 

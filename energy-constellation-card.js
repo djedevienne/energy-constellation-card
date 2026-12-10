@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.6.0-beta.1
+ * Documentation: README.md · Version: 1.6.0-beta.2
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -184,7 +184,12 @@ const EC_EN = {
   'Nouveau champ PV': 'New PV array',
   'Placer « {a} » ici': 'Place “{a}” here',
   'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tap an orb to set it up · drag it to place it, or onto another to put it underneath',
-  'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Click an orb to set it up · drag it to place it, or onto another to put it underneath'
+  'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Click an orb to set it up · drag it to place it, or onto another to put it underneath',
+  'Retirer ce capteur': 'Remove this sensor',
+  'Ajouter un capteur': 'Add a sensor',
+  'Capteurs de puissance (W), additionnés': 'Power sensors (W), added up',
+  'L’orbe vaut la somme de ces capteurs (ex. plusieurs micro-onduleurs, les deux pinces d’un circuit).': 'The orb is the sum of these sensors (e.g. several micro-inverters, both clamps of a circuit).',
+  'Plusieurs capteurs pour une même orbe ? « Ajouter un capteur » : ils sont additionnés.': 'Several sensors for one orb? “Add a sensor”: they are added up.'
 };
 // allemand, espagnol, néerlandais, italien (même clés que EC_EN : le texte français d'origine)
 const EC_I18N = {
@@ -313,7 +318,12 @@ const EC_I18N = {
     'Nouveau champ PV': 'Neuer PV-Strang',
     'Placer « {a} » ici': '„{a}“ hier platzieren',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel antippen zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen',
-    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel anklicken zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen'
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel anklicken zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen',
+    'Retirer ce capteur': 'Diesen Sensor entfernen',
+    'Ajouter un capteur': 'Sensor hinzufügen',
+    'Capteurs de puissance (W), additionnés': 'Leistungssensoren (W), addiert',
+    'L’orbe vaut la somme de ces capteurs (ex. plusieurs micro-onduleurs, les deux pinces d’un circuit).': 'Die Kugel ist die Summe dieser Sensoren (z. B. mehrere Mikro-Wechselrichter, beide Zangen eines Stromkreises).',
+    'Plusieurs capteurs pour une même orbe ? « Ajouter un capteur » : ils sont additionnés.': 'Mehrere Sensoren für eine Kugel? „Sensor hinzufügen“: Sie werden addiert.'
   },
   es: {
     'introuvable': 'no encontrado', 'indisponible': 'no disponible', 'inconnu': 'desconocido', ' produits': ' producidos',
@@ -440,7 +450,12 @@ const EC_I18N = {
     'Nouveau champ PV': 'Nuevo campo FV',
     'Placer « {a} » ici': 'Colocar «{a}» aquí',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Toca un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo',
-    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Haz clic en un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo'
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Haz clic en un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo',
+    'Retirer ce capteur': 'Quitar este sensor',
+    'Ajouter un capteur': 'Añadir un sensor',
+    'Capteurs de puissance (W), additionnés': 'Sensores de potencia (W), sumados',
+    'L’orbe vaut la somme de ces capteurs (ex. plusieurs micro-onduleurs, les deux pinces d’un circuit).': 'El orbe es la suma de estos sensores (p. ej. varios microinversores, las dos pinzas de un circuito).',
+    'Plusieurs capteurs pour une même orbe ? « Ajouter un capteur » : ils sont additionnés.': '¿Varios sensores para un mismo orbe? «Añadir un sensor»: se suman.'
   },
   nl: {
     'introuvable': 'niet gevonden', 'indisponible': 'niet beschikbaar', 'inconnu': 'onbekend', ' produits': ' opgewekt',
@@ -567,7 +582,12 @@ const EC_I18N = {
     'Nouveau champ PV': 'Nieuw PV-veld',
     'Placer « {a} » ici': '‘{a}’ hier plaatsen',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten',
-    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Klik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten'
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Klik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten',
+    'Retirer ce capteur': 'Deze sensor verwijderen',
+    'Ajouter un capteur': 'Sensor toevoegen',
+    'Capteurs de puissance (W), additionnés': 'Vermogenssensoren (W), opgeteld',
+    'L’orbe vaut la somme de ces capteurs (ex. plusieurs micro-onduleurs, les deux pinces d’un circuit).': 'De bol is de som van deze sensoren (bijv. meerdere micro-omvormers, beide klemmen van een groep).',
+    'Plusieurs capteurs pour une même orbe ? « Ajouter un capteur » : ils sont additionnés.': 'Meerdere sensoren voor één bol? ‘Sensor toevoegen’: ze worden opgeteld.'
   },
   it: {
     'introuvable': 'non trovato', 'indisponible': 'non disponibile', 'inconnu': 'sconosciuto', ' produits': ' prodotti',
@@ -694,7 +714,12 @@ const EC_I18N = {
     'Nouveau champ PV': 'Nuovo campo FV',
     'Placer « {a} » ici': 'Posiziona «{a}» qui',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tocca una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto',
-    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Fai clic su una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto'
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Fai clic su una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto',
+    'Retirer ce capteur': 'Rimuovi questo sensore',
+    'Ajouter un capteur': 'Aggiungi un sensore',
+    'Capteurs de puissance (W), additionnés': 'Sensori di potenza (W), sommati',
+    'L’orbe vaut la somme de ces capteurs (ex. plusieurs micro-onduleurs, les deux pinces d’un circuit).': 'La sfera è la somma di questi sensori (es. più microinverter, le due pinze di un circuito).',
+    'Plusieurs capteurs pour une même orbe ? « Ajouter un capteur » : ils sont additionnés.': 'Più sensori per una sfera? «Aggiungi un sensore»: vengono sommati.'
   }
 };
 // autres langues : tables EC_I18N (plus bas) ; ce qui manque retombe sur l'anglais
@@ -1077,7 +1102,7 @@ function ceModele(cfg, hass, edit) {
     if (Number(d.watts) > 0) n.watts = Number(d.watts);
     n.phOwn = tri ? ecPhaseNorm(d.phase) : undefined; n.phi = n.phOwn === 'unk' ? undefined : n.phOwn !== undefined ? n.phOwn : par && par.phi;
     n.kids = (d.children || []).map((c) => build(c, n, dep + 1, hue, d.children));
-    if (d.entities) { n.k = 'sum'; n.es = [].concat(d.entities); n.e = undefined; }
+    if (d.entities) { n.k = 'sum'; n.es = [].concat(d.entities).filter(Boolean); n.e = undefined; }
     else if (!d.entity && k === 'w') { n.k = 'sum'; n.es = mesures(n); n.vs = estimees(n); }
     n.p = n.k === 'sum' ? 'calc' : plat(n.e);
     n.icon = d.icon || icone(n.e, n.k);
@@ -1458,6 +1483,11 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .ed .btn.del{color:#ffb3b8;border-color:rgba(226,98,107,.45);background:rgba(226,98,107,.08)}
 .ed .aide{font-size:11.5px;color:rgba(143,163,160,.8);line-height:1.5;margin:0}
 .srch{position:relative}
+.ed .multi{display:flex;flex-direction:column;gap:6px}
+.ed .multi .ico-in .srch{flex:1;min-width:0}
+.ed .multi .ico-in .btn{flex:none;padding:6px 8px}
+.ed .multi .ico-in .btn ha-icon{--mdc-icon-size:16px;color:inherit}
+.ed .multi>.btn{align-self:flex-start}
 .srch .lst{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:3;max-height:260px;overflow:auto;border-radius:11px;background:#0f201f;border:1px solid rgba(140,220,205,.28);box-shadow:0 16px 40px rgba(0,0,0,.55);scrollbar-width:thin}
 .srch .it{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(140,220,205,.07)}
 .srch .it:hover,.srch .it.on{background:rgba(79,224,200,.1)}
@@ -2897,6 +2927,7 @@ class EnergyConstellationCard extends HTMLElement {
         if (v === 'group') { d.type = 'group'; delete d.entity; delete d.entities; }
         else if (v === 'power') delete d.type; else d.type = v;
         if (v !== typ && d.entity && v !== 'group') delete d.entity;
+        if (v !== 'power') delete d.entities;
         this._edModif(true);
       });
       plus(champ('Type', sel));
@@ -2905,8 +2936,36 @@ class EnergyConstellationCard extends HTMLElement {
         a.textContent = n.kids.length ? ecT('Valeur = somme des enfants mesurés en watts ({a} capteur(s)).', { a: (n.es || []).length }) : ecT('Valeur = somme des enfants mesurés en watts. Ajoutez-lui des appareils avec le +.');
         plus(a);
       } else if (typ === 'text') plus(texte('value', 'Texte affiché', ''));
-      else {
-        const lib = { power: 'Capteur de puissance (W)', switch: 'Interrupteur', climate: 'Climatisation / thermostat', temperature: 'Capteur de température', percent: 'Capteur en %' }[typ];
+      else if (typ === 'power') {
+        // un ou plusieurs capteurs de puissance : entity: pour un seul, entities: (additionnés) au-delà
+        const liste = () => (Array.isArray(d.entities) ? d.entities.slice() : [d.entity || '']);
+        const ranger = (l) => {
+          if (l.length <= 1) { if (l[0]) d.entity = l[0]; else delete d.entity; delete d.entities; }
+          else { d.entities = l; delete d.entity; }
+        };
+        const l0 = liste(), multi = l0.length > 1;
+        const box = ceEl('div', 'multi');
+        l0.forEach((e, i) => {
+          const h = { v: e }, row = ceEl('div', 'ico-in');
+          row.append(this._edEntite(() => h, 'v', 'power', (id) => {
+            const l = liste(); l[i] = id || ''; ranger(l);
+            if (!multi && id) nommer(id); else this._edModif(true);
+            if (multi) this._edPanel();
+          }));
+          if (multi) {
+            const x = ceEl('button', 'btn'); x.type = 'button'; x.title = ecT('Retirer ce capteur'); x.innerHTML = '<ha-icon icon="mdi:close"></ha-icon>';
+            x.addEventListener('click', () => { const l = liste(); l.splice(i, 1); ranger(l); this._edModif(true); this._edPanel(); });
+            row.append(x);
+          }
+          box.append(row);
+        });
+        const add = ceEl('button', 'btn'); add.type = 'button'; add.innerHTML = '<ha-icon icon="mdi:plus"></ha-icon>'; add.append(ecT('Ajouter un capteur'));
+        add.addEventListener('click', () => { const l = liste(); l.push(''); d.entities = l; delete d.entity; this._edPanel(); const ins = this.$('edp').querySelectorAll('.multi .srch input'); if (ins.length) setTimeout(() => ins[ins.length - 1].focus(), 60); });
+        box.append(add);
+        plus(champ(multi ? 'Capteurs de puissance (W), additionnés' : 'Capteur de puissance (W)', box,
+          multi ? 'L’orbe vaut la somme de ces capteurs (ex. plusieurs micro-onduleurs, les deux pinces d’un circuit).' : 'Plusieurs capteurs pour une même orbe ? « Ajouter un capteur » : ils sont additionnés.'));
+      } else {
+        const lib = { switch: 'Interrupteur', climate: 'Climatisation / thermostat', temperature: 'Capteur de température', percent: 'Capteur en %' }[typ];
         plus(champ(lib, this._edEntite(get, 'entity', typ, nommer)));
       }
       if (typ === 'switch' || typ === 'climate') {
@@ -3297,4 +3356,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.6.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.6.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

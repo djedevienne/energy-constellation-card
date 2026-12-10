@@ -148,7 +148,7 @@ Les autres types d'appareils, dans **Type** :
 
 | Type | Pour | L'orbe est « en marche » quand |
 |---|---|---|
-| Mesure en watts | tout ce qui mesure une puissance | au-delà de 5 W (réglable avec **En marche au-delà de**) |
+| Mesure en watts | tout ce qui mesure une puissance | au-delà de 5 W (réglable avec **En marche au-delà de**, par appareil ou pour tout un circuit) |
 | Groupe | un ensemble d'appareils sans compteur propre | ses enfants consomment |
 | Interrupteur | un relais, une prise, une lampe ou un détecteur sans mesure (avec puissance estimée en option) | il est allumé |
 | Climatisation / thermostat | une clim, une unité de PAC | elle chauffe, refroidit ou déshumidifie |
@@ -357,7 +357,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `type` | `power` (par défaut), `group`, `switch`, `climate`, `temperature`, `percent`, `text` |
 | `icon` | `mdi:…` — par défaut, l'icône de l'entité |
 | `color` | Premier niveau seulement : couleur de la branche, ex. `'#FF7C9E'` |
-| `threshold` | W au-delà desquels l'appareil est « en marche » (5 par défaut) |
+| `threshold` | W au-delà desquels l'appareil est « en marche » (5 par défaut). Sur un circuit, vaut pour tous ses appareils qui n'ont pas le leur (ex. 2 W sur les prises, 50 W sur les radiateurs) |
 | `max` | Puissance nominale en W, affichée à côté de la valeur |
 | `orb` | Contenu de cette orbe : `none`, `icon`, `image`, `power`, `name`, `percent` (remplace le réglage général) — aussi pour `home` et les sources |
 | `image` | Avec `orb: image` : adresse d'un SVG ou PNG, ex. `/local/logos/four.svg` |
@@ -394,7 +394,7 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 | Pas de crayon | Seuls les administrateurs peuvent modifier, et `editable: false` le masque. |
 | *Carte introuvable* à l'enregistrement | Le tableau de bord est en mode YAML, ou contient deux constellations identiques. Utilisez le bouton **YAML** et collez le résultat dans la carte. |
 | L'export s'affiche en import, la charge en décharge | Cochez **Inverser le signe** sur la source (ou `invert: true`). |
-| Un appareil est toujours « en marche » | Sa veille dépasse 5 W : augmentez **En marche au-delà de** (`threshold`). |
+| Un appareil est toujours « en marche » | Sa veille dépasse 5 W : augmentez **En marche au-delà de** (`threshold`), sur l'appareil ou sur tout son circuit. |
 | La recherche ne montre pas mon capteur | Elle ne liste que les capteurs qui correspondent au type : en W/kW pour *Mesure*, `switch.`/`light.`/`fan.` pour *Interrupteur*, `climate.` pour *Climatisation*, °C pour *Température*, % pour *Pourcentage*. |
 | *pas de compteur d'énergie* en vue Jour / Mois / Année | Aucun compteur kWh trouvé pour ce capteur : choisissez-le dans **Compteur d'énergie (kWh)**, ou ajoutez l'appareil au tableau Énergie de HA. Le compteur doit avoir des statistiques (`state_class: total_increasing`). |
 | Pas de coût affiché (*prix du kWh introuvable*) | Aucun prix trouvé, souvent parce que l'entité de prix du tableau Énergie est indisponible : renseignez un tarif dans le tableau Énergie de HA, ou **Prix du kWh** dans le panneau de la Maison. |

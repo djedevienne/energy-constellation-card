@@ -148,7 +148,7 @@ Other device types are available in **Type**:
 
 | Type | Use it for | The orb is "on" when |
 |---|---|---|
-| Power sensor (W) | anything that measures power | above 5 W (change it with **On above**) |
+| Power sensor (W) | anything that measures power | above 5 W (change it with **On above**, per device or for a whole circuit) |
 | Group | a set of devices without its own meter | its children draw power |
 | Switch | a relay, plug, light or sensor without measurement (optionally with an estimated power) | it is on |
 | Climate / thermostat | an air conditioner, a heat pump unit | it heats, cools or dries |
@@ -357,7 +357,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `type` | `power` (default), `group`, `switch`, `climate`, `temperature`, `percent`, `text` |
 | `icon` | `mdi:…` — default: the entity's icon |
 | `color` | First level only: colour of the branch, e.g. `'#FF7C9E'` |
-| `threshold` | W above which the device counts as "on" (default 5) |
+| `threshold` | W above which the device counts as "on" (default 5). On a circuit, applies to all its devices that don't have their own (e.g. 2 W for sockets, 50 W for heaters) |
 | `max` | Rated power in W, shown next to the value |
 | `orb` | This orb's content: `none`, `icon`, `image`, `power`, `name`, `percent` (overrides the general setting) — also for `home` and the sources |
 | `image` | With `orb: image`: address of an SVG or PNG, e.g. `/local/logos/oven.svg` |
@@ -394,7 +394,7 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 | No pencil | Only administrators can edit, and `editable: false` hides it. |
 | *Card not found* when saving | The dashboard is in YAML mode, or contains two identical constellations. Use the **YAML** button and paste the result into the card. |
 | Export shows as import, charging as discharging | Tick **Invert the sign** on the source (or `invert: true`). |
-| A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`). |
+| A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`), on the device or on its whole circuit. |
 | The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |
 | *no energy meter* in the Day / Month / Year views | No kWh meter was found for this sensor: pick it in **Energy meter (kWh)**, or add the device to the HA Energy dashboard. The meter needs statistics (`state_class: total_increasing`). |
 | No cost shown (*price per kWh not found*) | No price was found, often because the Energy dashboard's price entity is unavailable: set a tariff in the HA Energy dashboard, or **Price per kWh** in the Home panel. |

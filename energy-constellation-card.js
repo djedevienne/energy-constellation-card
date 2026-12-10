@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.7.0-beta.3
+ * Documentation: README.md · Version: 1.7.0-beta.4
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -188,6 +188,7 @@ const EC_EN = {
   'Masquer les appareils éteints': 'Hide idle devices',
   'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'When hidden, they come back as soon as they draw power, in edit mode and when zoomed on their circuit.',
   'charge de la batterie déduite': 'battery charging deducted',
+  'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Also applies to all its devices, except those with their own threshold (e.g. 2 W for sockets, 50 W for heaters).',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
   'Capteurs de puissance (W), additionnés': 'Power sensors (W), added up',
@@ -325,6 +326,7 @@ const EC_I18N = {
     'Masquer les appareils éteints': 'Inaktive Geräte ausblenden',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ausgeblendet erscheinen sie wieder, sobald sie Strom verbrauchen, im Bearbeitungsmodus und beim Zoom auf ihren Stromkreis.',
     'charge de la batterie déduite': 'Batterieladung abgezogen',
+    'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Gilt auch für alle seine Geräte, außer denen mit eigener Schwelle (z. B. 2 W für Steckdosen, 50 W für Heizkörper).',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
     'Capteurs de puissance (W), additionnés': 'Leistungssensoren (W), addiert',
@@ -460,6 +462,7 @@ const EC_I18N = {
     'Masquer les appareils éteints': 'Ocultar los aparatos apagados',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ocultos, reaparecen en cuanto consumen, en modo edición y al hacer zoom en su circuito.',
     'charge de la batterie déduite': 'carga de la batería descontada',
+    'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'También se aplica a todos sus aparatos, salvo los que tienen su propio umbral (p. ej. 2 W para enchufes, 50 W para radiadores).',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
     'Capteurs de puissance (W), additionnés': 'Sensores de potencia (W), sumados',
@@ -595,6 +598,7 @@ const EC_I18N = {
     'Masquer les appareils éteints': 'Uitgeschakelde apparaten verbergen',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Verborgen apparaten verschijnen weer zodra ze stroom verbruiken, in de bewerkmodus en bij inzoomen op hun groep.',
     'charge de la batterie déduite': 'batterijlading afgetrokken',
+    'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Geldt ook voor al zijn apparaten, behalve die met een eigen drempel (bijv. 2 W voor stopcontacten, 50 W voor radiatoren).',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
     'Capteurs de puissance (W), additionnés': 'Vermogenssensoren (W), opgeteld',
@@ -730,6 +734,7 @@ const EC_I18N = {
     'Masquer les appareils éteints': 'Nascondi gli apparecchi spenti',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Nascosti, ricompaiono appena consumano, in modalità modifica e con lo zoom sul loro circuito.',
     'charge de la batterie déduite': 'carica della batteria dedotta',
+    'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Vale anche per tutti i suoi apparecchi, tranne quelli con una propria soglia (es. 2 W per le prese, 50 W per i radiatori).',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
     'Capteurs de puissance (W), additionnés': 'Sensori di potenza (W), sommati',
@@ -876,7 +881,7 @@ function ecEvaluer(hass, nd) {
       const vs = (nd.vs || []).filter((x) => hass.states[x.e]);
       if (!xs.length && !vs.length) return (nd.es || []).length ? { v: ecT('indisponible'), s: 'down' } : { v: '—', s: 'idle' };
       const t = Math.max(0, xs.reduce((a, x) => a + x.v, 0) + vs.reduce((a, x) => a + (ecAllume(hass, x.e, x.k) ? x.w : 0), 0));
-      return { v: ecFW(t), s: t > 5 ? 'live' : 'idle', w: t };
+      return { v: ecFW(t), s: t > (nd.on || 5) ? 'live' : 'idle', w: t };
     }
     case 'rad': return r.down ? down(r) : { v: (r.v > (nd.on || 5) ? ecFW(r.v) : ecT('arrêt')) + ' · max ' + ecFW(nd.max), s: r.v > (nd.on || 5) ? 'live' : 'idle', w: r.v };
     case 'sw': {
@@ -1112,7 +1117,7 @@ function ceModele(cfg, hass, edit) {
   const build = (d, par, dep, hue, list) => {
     let k = EC_TYPES[d.type || 'power'] || 'w';
     if (k === 'w' && d.max) k = 'rad';
-    const n = { name: String(d.name), e: d.entity, k, note: d.note, on: d.threshold, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
+    const n = { name: String(d.name), e: d.entity, k, note: d.note, on: Number(d.threshold) > 0 ? Number(d.threshold) : par && par.on, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
     n.path = (par && par.path ? par.path + '/' : '') + n.name; n.en = d.energy; n.alr = ecAlerte(d);
     if (Number(d.watts) > 0) n.watts = Number(d.watts);
     n.phOwn = tri ? ecPhaseNorm(d.phase) : undefined; n.phi = n.phOwn === 'unk' ? undefined : n.phOwn !== undefined ? n.phOwn : par && par.phi;
@@ -1743,8 +1748,10 @@ class EnergyConstellationCard extends HTMLElement {
     Mx.all.forEach((n) => {
       if (!n.virt) return;
       const P = n.par, conn = P.res && P.res.s !== 'down' && (live || P._wh != null);
-      const w = conn ? Math.max(0, (P.w || 0) - P.kids.reduce((s, k) => s + (k.virt ? 0 : k.w || 0), 0)) : 0;
-      n.res = !conn ? { v: '—', s: 'idle' } : { v: S.fW(w), s: w > (live ? 5 : 10) ? 'live' : 'idle', w };
+      // appareils sous leur seuil : comptés quand même (sinon leur veille passerait dans « Autres »)
+      const brut = (k) => (k.virt ? 0 : k.res && k.res.s !== 'down' && k.res.w > 0 ? k.res.w : k.w || 0);
+      const w = conn ? Math.max(0, (P.res && P.res.w > 0 ? P.res.w : P.w || 0) - P.kids.reduce((s, k) => s + brut(k), 0)) : 0;
+      n.res = !conn ? { v: '—', s: 'idle' } : { v: S.fW(w), s: w > (live ? P.on || 5 : 10) ? 'live' : 'idle', w };
       n.live = n.res.s === 'live'; n.w = n.live ? w : 0;
       if (!live && this._E && this._E.prix != null) n.cout = n.w / 1000 * this._E.prix;
     });
@@ -2073,7 +2080,7 @@ class EnergyConstellationCard extends HTMLElement {
     C.kids.forEach(faisceau);
     // charge de la batterie : arc direct depuis le solaire et/ou le réseau, sans passer par la maison
     const F = this._flux;
-    if (F) F.l.forEach((l) => this._arcFlux(l.a, F.b, l.w, sobre, L));
+    if (F) F.l.forEach((l) => { l.Q = this._arcQ(l.a, F.b); this._arcFlux(l.a, F.b, l.w, sobre, L, l.Q); });
     M.all.forEach((n) => {
       if (n.dep < 2 || n.al < 0.01) return;
       const P = n.par, a = Math.min(n.al, P.al);
@@ -2098,7 +2105,7 @@ class EnergyConstellationCard extends HTMLElement {
         const sortant = (n.k === 'net' && r.exp) || (n.k === 'batt' && !r.rev);
         if (sortant) this._parts(C, n, w, n.hue, t, n.seed, n.al); else this._parts(n, C, w, n.hue, t, n.seed, n.al);
       });
-      if (F) F.l.forEach((l) => this._arcParts(l.a, F.b, l.w, t));
+      if (F) F.l.forEach((l) => this._arcParts(l.a, F.b, l.w, t, l.Q || this._arcQ(l.a, F.b)));
       M.all.forEach((n) => { if (n.dep >= 1 && n.live && n.w > 0 && n.al > 0.05) { if (n.sk) this._parts(n, n.par, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); else this._parts(n.par, n, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); } });
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -2144,18 +2151,53 @@ class EnergyConstellationCard extends HTMLElement {
   }
 
   // arc source → batterie, bombé vers l'extérieur (à l'écart de la maison)
+  // la courbure est choisie pour ne traverser aucune étiquette (sources et circuits), en gardant la précédente si elle convient
   _arcQ(A, B) {
-    const C = this._M.centre, mx = (A.sx + B.sx) / 2, my = (A.sy + B.sy) / 2;
+    const C = this._M.centre, mx = (A.sx + B.sx) / 2, my = (A.sy + B.sy) / 2, D = Math.hypot(B.sx - A.sx, B.sy - A.sy);
     let dx = mx - C.sx, dy = my - C.sy, d = Math.hypot(dx, dy);
     if (d < 20) { const ux = B.sx - A.sx, uy = B.sy - A.sy, u = Math.hypot(ux, uy) || 1; dx = -uy / u; dy = ux / u; d = 1; }
-    const k = 0.28 * Math.hypot(B.sx - A.sx, B.sy - A.sy);
-    return { x: mx + dx / d * k, y: my + dy / d * k };
+    const Qk = (k) => ({ x: mx + dx / d * k * D, y: my + dy / d * k * D });
+    const boites = this._M.src.concat(this._M.centre.kids).filter((n) => n.al > 0.1).map((n) => this._boite(n));
+    // note d'une courbure (plus bas = mieux) : étiquettes traversées, passage près de la maison, sortie de l'écran
+    const pres = 0.6 * Math.min(Math.hypot(A.sx - C.sx, A.sy - C.sy), Math.hypot(B.sx - C.sx, B.sy - C.sy));
+    const note = (k) => {
+      const Q = Qk(k);
+      let s = Math.abs(k - 0.3) * 4;
+      for (let i = 1; i < 40; i++) {
+        const f = i / 40, e = 1 - f, x = e * e * A.sx + 2 * e * f * Q.x + f * f * B.sx, y = e * e * A.sy + 2 * e * f * Q.y + f * f * B.sy;
+        if (x < 4 || y < 4 || x > this._W - 4 || y > this._H - 4) s += 3;
+        if (Math.hypot(x - C.sx, y - C.sy) < pres) s += 2;
+        if (Math.hypot(x - A.sx, y - A.sy) < A.sr + 3 || Math.hypot(x - B.sx, y - B.sy) < B.sr + 3) continue;
+        for (const b of boites) if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) s += 5;
+      }
+      return s;
+    };
+    let best = 0.3, bn = Infinity;
+    for (const k of [0.3, 0.42, 0.55, 0.7, 0.85, 1, 0.18, 0.08, -0.15, -0.3]) { const n = note(k); if (n < bn) { bn = n; best = k; } }
+    // on garde la courbure précédente si elle reste presque aussi bonne (pas de sauts d'une image à l'autre) ;
+    // rien n'est mémorisé pendant l'animation d'ouverture
+    this._arcK = this._arcK || {};
+    const cle = A.path + '>' + B.path, k0 = this._arcK[cle];
+    if (k0 != null && note(k0) <= bn + 3) best = k0;
+    if (A.ip >= 1 && B.ip >= 1) this._arcK[cle] = best;
+    return Qk(best);
   }
 
-  _arcFlux(A, B, w, sobre, L) {
+  // rectangle approximatif de l'étiquette d'une orbe (nom + pastilles), comme la dessine _etiq
+  _boite(n) {
+    const c = this._ctx, C = this._M.centre, side = n.sx < C.sx - 6 ? -1 : 1;
+    const x = n.sx + side * (n.sr + 13 + (n.kind === 'hub' ? n.sr * 0.25 : 0));
+    c.font = `600 ${n.dep === 1 || n.kind === 'source' ? 15 : 12.5}px ${CE_SANS}`;
+    let w = c.measureText(n.name || '').width;
+    c.font = `600 11px ${CE_MONO}`;
+    w = Math.max(w, c.measureText(this._court(n) || '').width + 12 + (n.kind === 'hub' ? 50 : 0)) + 6;
+    return side > 0 ? [x - 4, n.sy - 24, x + w, n.sy + 21] : [x - w, n.sy - 24, x + 4, n.sy + 21];
+  }
+
+  _arcFlux(A, B, w, sobre, L, Q) {
     const c = this._ctx, a = Math.min(A.al, B.al);
     if (a < 0.01) return;
-    const Q = this._arcQ(A, B), pw = cePW(w), g = c.createLinearGradient(A.sx, A.sy, B.sx, B.sy);
+    const pw = cePW(w), g = c.createLinearGradient(A.sx, A.sy, B.sx, B.sy);
     const trace = () => { c.beginPath(); c.moveTo(A.sx, A.sy); c.quadraticCurveTo(Q.x, Q.y, B.sx, B.sy); c.stroke(); };
     c.save(); c.setLineDash([]); c.lineCap = 'round';
     if (sobre) {
@@ -2172,10 +2214,10 @@ class EnergyConstellationCard extends HTMLElement {
     c.restore();
   }
 
-  _arcParts(A, B, w, t) {
+  _arcParts(A, B, w, t, Q) {
     const c = this._ctx, a = Math.min(A.al, B.al);
     if (a < 0.05) return;
-    const Q = this._arcQ(A, B), pw = cePW(w), L = Math.hypot(B.sx - A.sx, B.sy - A.sy) * 1.1;
+    const pw = cePW(w), L = Math.hypot(B.sx - A.sx, B.sy - A.sy) * 1.1;
     if (L < 4) return;
     const nb = ceClamp(Math.round(2 + Math.sqrt(w) / 7), 2, 10), v = (55 + 160 * pw) / L, rad = 1.3 + 1.7 * pw;
     for (let i = 0; i < nb; i++) {
@@ -3081,10 +3123,14 @@ class EnergyConstellationCard extends HTMLElement {
         plus(texte('watts', 'Puissance quand il est allumé (W)', 'ex. 750', { num: true,
           aide: 'Facultatif. L’appareil compte alors comme une mesure estimée : il s’allume, grossit et s’ajoute à son circuit.' }));
       }
+      // seuil « en marche » : hérité du circuit parent, et transmis à ses appareils
+      const herite = String((n.par && n.par.on) || 5), aideS = 'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).';
       if (typ === 'power') {
         const r = plus(ceEl('div', 'row2'));
-        r.append(texte('threshold', 'En marche au-delà de (W)', '5', { num: true }), texte('max', 'Puissance max (W)', '', { num: true }));
+        r.append(texte('threshold', 'En marche au-delà de (W)', herite, { num: true }), texte('max', 'Puissance max (W)', '', { num: true }));
+        if (n.kids.some((k) => !k.virt)) { const a = plus(ceEl('p', 'aide')); a.textContent = ecT(aideS); }
       }
+      if (typ === 'group') plus(texte('threshold', 'En marche au-delà de (W)', herite, { num: true, aide: aideS }));
       if (typ === 'power') compteur('energy', 'Compteur d’énergie (kWh)', autoC(d.entity));
       if (typ === 'group') compteur('energy', 'Compteur d’énergie (kWh)', null, 'Facultatif. Vide = somme des compteurs de ses appareils.');
       if (['power', 'group', 'switch', 'climate'].includes(typ)) alerte();
@@ -3472,4 +3518,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.4 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

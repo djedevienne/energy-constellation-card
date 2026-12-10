@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.7.0-beta.1
+ * Documentation: README.md · Version: 1.7.0-beta.2
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -187,6 +187,7 @@ const EC_EN = {
   'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Click an orb to set it up · drag it to place it, or onto another to put it underneath',
   'Masquer les appareils éteints': 'Hide idle devices',
   'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'When hidden, they come back as soon as they draw power, in edit mode and when zoomed on their circuit.',
+  'charge de la batterie déduite': 'battery charging deducted',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
   'Capteurs de puissance (W), additionnés': 'Power sensors (W), added up',
@@ -323,6 +324,7 @@ const EC_I18N = {
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel anklicken zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen',
     'Masquer les appareils éteints': 'Inaktive Geräte ausblenden',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ausgeblendet erscheinen sie wieder, sobald sie Strom verbrauchen, im Bearbeitungsmodus und beim Zoom auf ihren Stromkreis.',
+    'charge de la batterie déduite': 'Batterieladung abgezogen',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
     'Capteurs de puissance (W), additionnés': 'Leistungssensoren (W), addiert',
@@ -457,6 +459,7 @@ const EC_I18N = {
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Haz clic en un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo',
     'Masquer les appareils éteints': 'Ocultar los aparatos apagados',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ocultos, reaparecen en cuanto consumen, en modo edición y al hacer zoom en su circuito.',
+    'charge de la batterie déduite': 'carga de la batería descontada',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
     'Capteurs de puissance (W), additionnés': 'Sensores de potencia (W), sumados',
@@ -591,6 +594,7 @@ const EC_I18N = {
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Klik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten',
     'Masquer les appareils éteints': 'Uitgeschakelde apparaten verbergen',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Verborgen apparaten verschijnen weer zodra ze stroom verbruiken, in de bewerkmodus en bij inzoomen op hun groep.',
+    'charge de la batterie déduite': 'batterijlading afgetrokken',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
     'Capteurs de puissance (W), additionnés': 'Vermogenssensoren (W), opgeteld',
@@ -725,6 +729,7 @@ const EC_I18N = {
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Fai clic su una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto',
     'Masquer les appareils éteints': 'Nascondi gli apparecchi spenti',
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Nascosti, ricompaiono appena consumano, in modalità modifica e con lo zoom sul loro circuito.',
+    'charge de la batterie déduite': 'carica della batteria dedotta',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
     'Capteurs de puissance (W), additionnés': 'Sensori di potenza (W), sommati',
@@ -1879,13 +1884,23 @@ class EnergyConstellationCard extends HTMLElement {
   }
 
   // direct, maison non mesurée + part non mesurée : la maison vaut le bilan des sources (réseau + solaire + batterie)
+  // maison mesurée : si son capteur compte la charge de la batterie (batterie sur prise, total calculé…),
+  // la charge est retirée, sinon elle apparaîtrait deux fois (faisceau vers la batterie + orbes « Autres »)
   _bilan() {
     const M = this._M, C = M.centre;
-    if (!(this._config || {}).unmeasured || C.k !== 'sum') return;
     const sv = (k) => M.src.find((s) => s.k === k), g = sv('net');
     if (!g || !g.res || g.res.s === 'down') return;
     const so = sv('prod'), b = sv('batt');
     const t = (g.res.exp ? -g.w : g.w) + (so && so.live ? so.w : 0) + (b && b.live ? (b.res.rev ? b.w : -b.w) : 0);
+    C.bInc = false;
+    if (C.k !== 'sum') {
+      if (C.live && b && b.live && !b.res.rev && b.w >= 200 && C.w - t > 0.6 * b.w) {
+        const w = Math.max(0, C.w - b.w);
+        C.w = w; C.bInc = true; C.res = Object.assign({}, C.res, { v: ecFW(w), w });
+      }
+      return;
+    }
+    if (!(this._config || {}).unmeasured) return;
     if (t > C.w) { C.w = t; C.live = true; C.res = { v: ecFW(t), s: 'live', w: t }; }
   }
 
@@ -3255,7 +3270,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (!cost.hidden) cost.textContent = ecFC(n.cout, this._E.cur) + (n.k === 'net' ? ' · ' + ecT('import') : '') + ' · ' + ecT('{a}/kWh en moyenne', { a: ecFC(this._E.prix, this._E.cur, 4) });
     const p = this._pct(n);
     d.querySelector('.big .d').textContent = n.virt ? ecT('Consommation que les appareils mesurés n’expliquent pas.') + (p !== null ? ' ' + p + ecT(' % de la consommation de la maison') : '')
-      : n.kind === 'centre' ? ecT(!live ? (n.st && n.st.length ? 'consommation totale' : 'bilan des sources ou somme des circuits') : n.k === 'sum' ? 'somme des circuits mesurés' : 'consommation totale')
+      : n.kind === 'centre' ? ecT(!live ? (n.st && n.st.length ? 'consommation totale' : 'bilan des sources ou somme des circuits') : n.k === 'sum' ? 'somme des circuits mesurés' : 'consommation totale') + (live && n.bInc ? ' · ' + ecT('charge de la batterie déduite') : '')
       : p !== null && n.sk ? p + ecT(' % de « {a} »', { a: ecRacine(n).name })
       : p !== null && n.kind !== 'source' ? p + ecT(' % de la consommation de la maison') : (puissance && r.s !== 'live' && nrj !== false ? ecT(live ? 'rien en ce moment' : 'rien sur la période') : '');
     const al = d.querySelector('.big .al');
@@ -3385,4 +3400,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

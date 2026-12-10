@@ -267,7 +267,7 @@ Click **Appearance** in the editing bar. Every change shows up live:
 | **Orb content** | What is drawn **inside** the orbs: nothing, the icon, the power, the name or the share of the home. Each orb can have its own (click it → *Orb content*), including your own **SVG or PNG image** (`/local/…`). Only shown when the orb is big enough. |
 | **Orb size** | Bigger orbs, handy with content inside. |
 | **Labels** | *Name and values*, *Name only* or *Hidden* (shown on hover). |
-| **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. |
+| **Visibility of idle devices** | Makes the links and names of devices drawing nothing easier to see. **Hide idle devices** makes them disappear: they come back as soon as they draw power (and always in edit mode or when zoomed on their circuit). A circuit only disappears when all its devices are idle. |
 | **Theme** | 10 moods, see below. Circuits without their own colour take the theme palette; *Theme colours for every circuit* removes custom colours. |
 
 In YAML:
@@ -277,6 +277,7 @@ appearance:
   stretch: auto      # or a number between 0.9 and 2.8
   lines: 1.6
   idle: 0.85
+  hide_idle: true    # hide idle devices
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
   orb: icon          # orb content: none, icon, power, name, percent
   orb_scale: 1.5     # orb size (0.6 to 2.5)
@@ -323,7 +324,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `price` | Energy dashboard average price | Price per kWh: a number (€/kWh) or an entity (€/kWh or c€/kWh) |
 | `since` | — | Date `YYYY-MM-DDTHH:mm`: the Day / Month / Year views count nothing before it |
 | `unmeasured` | `false` | `true` adds the "Other" orbs (unmeasured share) |
-| `appearance` | see below | `stretch`, `lines`, `idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
+| `appearance` | see below | `stretch`, `lines`, `idle`, `hide_idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
 | `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
 | `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (see below) |

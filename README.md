@@ -267,7 +267,7 @@ Cliquez sur **Apparence** dans la barre d'édition. Chaque réglage s'applique e
 | **Contenu des orbes** | Ce qui s'affiche **dans** les orbes : rien, l'icône, la puissance, le nom ou le pourcentage de la maison. Chaque orbe peut avoir le sien (cliquez dessus → *Contenu de l'orbe*), y compris une **image SVG ou PNG** à vous (`/local/…`). Affiché seulement si l'orbe est assez grande. |
 | **Taille des orbes** | Des orbes plus grosses, pratique avec du contenu dedans. |
 | **Étiquettes** | *Nom et valeurs*, *Nom seul* ou *Masquées* (visibles au survol). |
-| **Visibilité des appareils éteints** | Rend plus visibles les liens et les noms des appareils qui ne consomment rien. |
+| **Visibilité des appareils éteints** | Rend plus visibles les liens et les noms des appareils qui ne consomment rien. **Masquer les appareils éteints** les fait disparaître : ils réapparaissent dès qu’ils consomment (et toujours en édition ou en zoom sur leur circuit). Un circuit disparaît seulement si tous ses appareils sont éteints. |
 | **Thème** | 10 ambiances, voir ci-dessous. Les circuits sans couleur imposée prennent la palette du thème ; le bouton *Couleurs du thème pour tous les circuits* retire les couleurs personnalisées. |
 
 En YAML :
@@ -277,6 +277,7 @@ appearance:
   stretch: auto      # ou un nombre entre 0.9 et 2.8
   lines: 1.6
   idle: 0.85
+  hide_idle: true    # masquer les appareils éteints
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
   orb: icon          # contenu des orbes : none, icon, power, name, percent
   orb_scale: 1.5     # taille des orbes (0.6 à 2.5)
@@ -323,7 +324,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre (€/kWh) ou une entité (€/kWh ou c€/kWh) |
 | `since` | — | Date `AAAA-MM-JJTHH:mm` : les vues Jour / Mois / Année ne comptent rien avant |
 | `unmeasured` | `false` | `true` ajoute les orbes « Autres » (part non mesurée) |
-| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
+| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `hide_idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
 | `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
 | `home` | — | Le centre : `name`, `entity` (puissance totale, facultatif), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (voir ci-dessous) |

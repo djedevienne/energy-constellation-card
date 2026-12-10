@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.6.0
+ * Documentation: README.md · Version: 1.7.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -30,7 +30,7 @@
  *            energy_return (grid export), energy_charge (battery). Optional: found from the HA Energy dashboard or the same device.
  * Alert keys (nodes, home, grid): alert (W threshold), alert_for (minutes above it) — the orb pulses red.
  * appearance: { stretch: auto|0.9-2.8 (ellipse width), lines: 0.5-3 (line thickness), idle: 0-1 (visibility of idle
- *              devices), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic,
+ *              devices), hide_idle: true (hide devices drawing nothing), theme: cosmos|minimal|nebula|aurora|ember|ocean|neon|artdeco|blueprint|arctic,
  *              orb: none|icon|power|name|percent (orb content), orb_scale: 0.6-2.5, labels: all|name|none }
  * Node key phase: L1|L2|L3|tri|unknown (three-phase installs; inherited by children; without phase sensors, the balance is estimated from it).
  * Node / home / source keys: orb: none|icon|image|power|name|percent (overrides appearance.orb), image: /local/x.svg — also set live from the editor (pencil → Appearance).
@@ -185,6 +185,8 @@ const EC_EN = {
   'Placer « {a} » ici': 'Place “{a}” here',
   'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tap an orb to set it up · drag it to place it, or onto another to put it underneath',
   'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Click an orb to set it up · drag it to place it, or onto another to put it underneath',
+  'Masquer les appareils éteints': 'Hide idle devices',
+  'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'When hidden, they come back as soon as they draw power, in edit mode and when zoomed on their circuit.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
   'Capteurs de puissance (W), additionnés': 'Power sensors (W), added up',
@@ -319,6 +321,8 @@ const EC_I18N = {
     'Placer « {a} » ici': '„{a}“ hier platzieren',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel antippen zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen',
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel anklicken zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen',
+    'Masquer les appareils éteints': 'Inaktive Geräte ausblenden',
+    'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ausgeblendet erscheinen sie wieder, sobald sie Strom verbrauchen, im Bearbeitungsmodus und beim Zoom auf ihren Stromkreis.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
     'Capteurs de puissance (W), additionnés': 'Leistungssensoren (W), addiert',
@@ -451,6 +455,8 @@ const EC_I18N = {
     'Placer « {a} » ici': 'Colocar «{a}» aquí',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Toca un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo',
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Haz clic en un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo',
+    'Masquer les appareils éteints': 'Ocultar los aparatos apagados',
+    'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ocultos, reaparecen en cuanto consumen, en modo edición y al hacer zoom en su circuito.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
     'Capteurs de puissance (W), additionnés': 'Sensores de potencia (W), sumados',
@@ -583,6 +589,8 @@ const EC_I18N = {
     'Placer « {a} » ici': '‘{a}’ hier plaatsen',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten',
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Klik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten',
+    'Masquer les appareils éteints': 'Uitgeschakelde apparaten verbergen',
+    'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Verborgen apparaten verschijnen weer zodra ze stroom verbruiken, in de bewerkmodus en bij inzoomen op hun groep.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
     'Capteurs de puissance (W), additionnés': 'Vermogenssensoren (W), opgeteld',
@@ -715,6 +723,8 @@ const EC_I18N = {
     'Placer « {a} » ici': 'Posiziona «{a}» qui',
     'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tocca una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto',
     'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Fai clic su una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto',
+    'Masquer les appareils éteints': 'Nascondi gli apparecchi spenti',
+    'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Nascosti, ricompaiono appena consumano, in modalità modifica e con lo zoom sul loro circuito.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
     'Capteurs de puissance (W), additionnés': 'Sensori di potenza (W), sommati',
@@ -1233,7 +1243,7 @@ function ecApparence(cfg) {
   const num = (v, d, lo, hi) => (v !== '' && v != null && Number.isFinite(Number(v)) ? ceClamp(Number(v), lo, hi) : d);
   return {
     stretch: a.stretch === undefined || a.stretch === 'auto' ? 'auto' : num(a.stretch, CE_KX, 0.9, 2.8),
-    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), theme: EC_THEMES[a.theme] ? a.theme : 'cosmos',
+    lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), hideIdle: a.hide_idle === true, theme: EC_THEMES[a.theme] ? a.theme : 'cosmos',
     orb: EC_ORB.includes(a.orb) ? a.orb : 'none', orbScale: num(a.orb_scale, 1, 0.6, 2.5),
     labels: ['all', 'name', 'none'].includes(a.labels) ? a.labels : 'all'
   };
@@ -1970,7 +1980,19 @@ class EnergyConstellationCard extends HTMLElement {
     });
 
     const M = this._M, C = M.centre, s = this._s, intro = (now - this._t0) / 1000, zs = ceClamp(s, 0.6, 1.7);
+    // « Masquer les appareils éteints » : l'orbe s'efface en fondu (sauf en édition, en zoom sur son circuit,
+    // indisponible ou en alerte) ; un circuit ne disparaît que si tous ses appareils sont éteints. Places inchangées.
+    const cache = AP.hideIdle && !this._edit, memo = new Map();
+    const masque = (n) => {
+      if (!cache || n.kind === 'centre' || n.kind === 'source' || n.ghost || n.k === 'txt') return false;
+      if (memo.has(n)) return memo.get(n);
+      let m = !n.live && !(n.res && n.res.s === 'down') && !this._alarme(n);
+      if (m && this._fn) for (let q = n.par; q; q = q.par) if (q === this._fn) { m = false; break; }
+      if (m && n.kids.length) m = n.kids.every(masque);
+      memo.set(n, m); return m;
+    };
     M.all.forEach((n) => {
+      n.vis = n.vis == null ? 1 : n.vis + ((masque(n) ? 0 : 1) - n.vis) * 0.08;
       const p = n.kind === 'source' ? ceEase((intro - 0.55) / 1) : ceEase((intro - 0.1 - n.dep * 0.2) / 1.1);
       n.ip = p;
       n.sx = this._tx + n.wx * s * p; n.sy = this._ty + n.wy * s * p;
@@ -1980,7 +2002,7 @@ class EnergyConstellationCard extends HTMLElement {
       R *= zs * (n.kind === 'centre' ? 1 : AP.orbScale);
       if (n === this._fn) R += (60 - R) * this._fk;
       n.sr = R * (0.25 + 0.75 * p);
-      n.al = ceClamp(p * 1.5, 0, 1) * (n === this._fn ? Math.max(this._gA, this._fk) : this._gA);
+      n.al = ceClamp(p * 1.5, 0, 1) * (n === this._fn ? Math.max(this._gA, this._fk) : this._gA) * (n.vis < 0.02 ? 0 : n.vis);
     });
     const gA = this._gA;
 
@@ -3063,8 +3085,15 @@ class EnergyConstellationCard extends HTMLElement {
     sp.value = EC_PER[D.period] ? D.period : 'live';
     sp.addEventListener('change', () => { if (sp.value === 'live') delete D.period; else D.period = sp.value; this._edDirty(true); });
     champ('Vue au démarrage', sp, 'Les boutons Direct · Jour · Mois · Année en haut de la carte changent la vue à tout moment.');    champ('Épaisseur des traits', curseur(0.5, 3, 0.1, A0.lines, (v) => '× ' + ecFN(v, 1), (v) => { if (v === 1) delete ap().lines; else ap().lines = v; appliquer(false); }));
-    champ('Visibilité des appareils éteints', curseur(0, 1, 0.05, A0.idle, (v) => Math.round(v * 100) + ' %', (v) => { if (v === 0) delete ap().idle; else ap().idle = v; appliquer(false); }),
+    const mi = ceEl('label', 'chk'), mc = ceEl('input');
+    mc.type = 'checkbox'; mc.checked = A0.hideIdle;
+    mi.append(mc, ecT('Masquer les appareils éteints'));
+    mc.addEventListener('change', () => { if (mc.checked) ap().hide_idle = true; else delete ap().hide_idle; appliquer(false); });
+    const vcur = curseur(0, 1, 0.05, A0.idle, (v) => Math.round(v * 100) + ' %', (v) => { if (v === 0) delete ap().idle; else ap().idle = v; appliquer(false); });
+    const vi = champ('Visibilité des appareils éteints', vcur,
       'Rend plus visibles les liens et les noms des appareils qui ne consomment rien en ce moment.');
+    vi.insertBefore(mi, vcur);
+    const va = ceEl('p', 'aide'); va.textContent = ecT('Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.'); vi.append(va);
     const th = ceEl('select');
     Object.keys(EC_THEMES).forEach((v) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(EC_THEMES[v].nom); th.append(o); });
     th.value = A0.theme;
@@ -3356,4 +3385,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.6.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

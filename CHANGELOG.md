@@ -2,6 +2,14 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.7.0 — Masquer les appareils éteints · Hide idle devices
+
+🇫🇷
+- **Masquer les appareils éteints** (Apparence) : les orbes qui ne consomment rien s'effacent en fondu et réapparaissent dès qu'elles consomment. Un circuit ne disparaît que si tous ses appareils sont éteints ; tout reste visible en édition et en zoom sur un circuit.
+
+🇬🇧
+- **Hide idle devices** (Appearance): orbs drawing nothing fade out and come back as soon as they draw power. A circuit only disappears when all its devices are idle; everything stays visible in edit mode and when zoomed on a circuit.
+
 ## 1.6.0 — Champs PV et orbes à placer · PV arrays and orbs you can place
 
 🇫🇷

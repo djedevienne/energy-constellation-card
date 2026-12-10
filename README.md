@@ -100,6 +100,19 @@ Cliquez dessus pour les régler :
 Si votre capteur compte dans l'autre sens, cochez **Inverser le signe**.
 Pas de solaire ou de batterie ? Laissez-les vides : ils ne s'afficheront pas.
 
+**Plusieurs champs PV, plusieurs batteries ?** Sélectionnez la source et cliquez sur le **+** doré (ou **Ajouter un champ PV dessous**) : chaque champ devient une petite orbe au-delà de la source, avec son propre capteur de puissance, et l'énergie remonte de lui vers la source. Leur pourcentage est une part de la source. La source garde son propre capteur (la production totale).
+
+```yaml
+sources:
+  solar:
+    entity: sensor.production_solaire
+    children:
+      - name: Toit est
+        entity: sensor.pv_est_power
+      - name: Toit ouest
+        entity: sensor.pv_ouest_power
+```
+
 ![Réglage d'une source](images/source-fr.png)
 
 ### Étape 3 — Régler le centre
@@ -233,9 +246,10 @@ Cochez **Orbe « Autres »** dans le panneau de la **Maison** (`unmeasured: true
 Dans le panneau d'un appareil, d'un circuit, de la maison ou du réseau, remplissez **Alerte au-delà de (W)** et, si vous voulez, **Pendant (minutes)**. Quand la puissance reste au-dessus du seuil, l'orbe s'entoure d'ondes rouges, sa valeur passe en rouge avec ⚠, et le panneau de détail indique depuis combien de temps.
 
 Exemples : le four allumé depuis plus de 2 h (`alert: 1000`, `alert_for: 120`), le réseau au-delà de votre abonnement (`alert: 6000` sur `grid`), un congélateur qui ne s'arrête plus.
+### Étape 6 — Réorganiser
 
-
-- **Déplacer** : faites glisser une orbe sur une autre. La cible s'entoure de turquoise avec *« Déplacer sous … »*. Relâchez pour la déplacer, avec tout ce qu'elle contient.
+- **Ranger sous un autre** : faites glisser une orbe sur une autre. La cible s'entoure de turquoise avec *« Déplacer sous … »*. Relâchez pour la déplacer, avec tout ce qu'elle contient.
+- **Placer à la main** : faites glisser une orbe dans le vide (*« Placer … ici »*) pour la poser où vous voulez, par exemple quand deux orbes se chevauchent. Ses appareils la suivent, et les sources se déplacent de la même façon. **Position automatique**, dans son panneau, la remet à sa place.
 - **Réordonner** entre frères et sœurs : **Avant** / **Après** dans le panneau.
 - **Supprimer** : **Supprimer**, puis confirmer. Le panneau indique combien d'appareils partent avec.
 
@@ -327,6 +341,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `energy` | Compteur kWh : import (réseau), production (solaire), décharge (batterie) — sinon repris du tableau Énergie |
 | `energy_return` / `energy_charge` | Compteur kWh de l'export (réseau) / de la charge (batterie) |
 | `alert`, `alert_for` | Réseau : alerte au-delà de `alert` W, après `alert_for` minutes |
+| `children` | Éléments sous la source (champs PV, batteries…) : mêmes clés que les nœuds, capteurs de puissance |
+| `offset` | Position choisie à la souris : `[dx, dy]`, décalage par rapport à la place automatique |
 | `name`, `icon`, `note` | Facultatifs |
 
 ### Nœuds (circuits et appareils)
@@ -353,6 +369,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `value` | Type `text` : le texte |
 | `note` | Texte libre, affiché dans le panneau de détail |
 | `children` | Les nœuds en dessous |
+| `offset` | Position choisie à la souris : `[dx, dy]`, décalage par rapport à la place automatique (les enfants suivent) |
 
 Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`examples/full.yaml`](examples/full.yaml) (la maison des captures).
 

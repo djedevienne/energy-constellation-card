@@ -100,6 +100,19 @@ Click one to set it up:
 If your sensor counts the other way round, tick **Invert the sign**.
 You don't have solar or a battery? Just leave them empty: they will not be shown.
 
+**Several PV arrays, several batteries?** Select the source and click the gold **+** (or **Add a PV array below**): each array becomes a small orb beyond the source, with its own power sensor, and energy flows from it up to the source. Their percentage is a share of the source. The source keeps its own sensor (the total production).
+
+```yaml
+sources:
+  solar:
+    entity: sensor.solar_production
+    children:
+      - name: East roof
+        entity: sensor.pv_east_power
+      - name: West roof
+        entity: sensor.pv_west_power
+```
+
 ![Setting up a source](images/source.png)
 
 ### Step 3 — Set the centre
@@ -233,9 +246,10 @@ Tick **"Other" orb** in the **Home** panel (`unmeasured: true`). Under every mea
 In the panel of a device, a circuit, the home or the grid, fill in **Alert above (W)** and, if you like, **For (minutes)**. While the power stays above the threshold, the orb is ringed with red waves, its value turns red with ⚠, and the detail panel says for how long.
 
 Examples: the oven on for more than 2 h (`alert: 1000`, `alert_for: 120`), the grid above your contracted power (`alert: 6000` on `grid`), a freezer that never stops.
+### Step 6 — Rearrange
 
-
-- **Move**: drag an orb onto another one. The target lights up in turquoise with *"Move under …"*. Release to move it — with everything below it.
+- **Put under another one**: drag an orb onto another one. The target lights up in turquoise with *"Move under …"*. Release to move it — with everything below it.
+- **Place by hand**: drag an orb into empty space (*"Place … here"*) to put it wherever you like, for instance when two orbs overlap. Its devices follow it, and sources move the same way. **Automatic position**, in its panel, puts it back.
 - **Reorder** among brothers and sisters: **Earlier** / **Later** in the panel.
 - **Delete**: **Delete**, then confirm. The panel tells you how many devices go with it.
 
@@ -327,6 +341,8 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `energy` | kWh meter: import (grid), production (solar), discharge (battery) — otherwise taken from the Energy dashboard |
 | `energy_return` / `energy_charge` | kWh meter of the export (grid) / of the charge (battery) |
 | `alert`, `alert_for` | Grid: alert above `alert` W, after `alert_for` minutes |
+| `children` | Items under the source (PV arrays, batteries…): same keys as nodes, power sensors |
+| `offset` | Position chosen with the mouse: `[dx, dy]`, shift from the automatic place |
 | `name`, `icon`, `note` | Optional |
 
 ### Nodes (circuits and devices)
@@ -353,6 +369,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `value` | `text` type: the text |
 | `note` | Free text, shown in the detail panel |
 | `children` | The nodes below |
+| `offset` | Position chosen with the mouse: `[dx, dy]`, shift from the automatic place (children follow) |
 
 Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`examples/full.yaml`](examples/full.yaml) (the home in the screenshots).
 

@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.5.0
+ * Documentation: README.md · Version: 1.6.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -174,7 +174,17 @@ const EC_EN = {
   'Maintenant': 'Now',
   'Compter à partir du': 'Count from',
   'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. The Day, Month and Year views ignore everything before this date: handy if old meter readings are wrong. Empty = from the start of the period.',
-  'prix du kWh introuvable': 'price per kWh not found'
+  'prix du kWh introuvable': 'price per kWh not found',
+  ' % de « {a} »': ' % of “{a}”',
+  '« {a} » placé à la main : « Position automatique » dans son panneau pour revenir.': '“{a}” placed by hand: “Automatic position” in its panel to go back.',
+  'Position automatique': 'Automatic position',
+  'Ajouter un champ PV dessous': 'Add a PV array below',
+  'Ajouter un élément dessous': 'Add an item below',
+  'Les éléments ajoutés sous une source (champs PV, batteries…) sont des capteurs de puissance : l’énergie remonte d’eux vers la source.': 'Items added under a source (PV arrays, batteries…) are power sensors: energy flows from them up to the source.',
+  'Nouveau champ PV': 'New PV array',
+  'Placer « {a} » ici': 'Place “{a}” here',
+  'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tap an orb to set it up · drag it to place it, or onto another to put it underneath',
+  'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Click an orb to set it up · drag it to place it, or onto another to put it underneath'
 };
 // allemand, espagnol, néerlandais, italien (même clés que EC_EN : le texte français d'origine)
 const EC_I18N = {
@@ -293,7 +303,17 @@ const EC_I18N = {
     'Maintenant': 'Jetzt',
     'Compter à partir du': 'Zählen ab',
     'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optional. Die Ansichten Tag, Monat und Jahr ignorieren alles vor diesem Datum: praktisch, wenn alte Zählerstände falsch sind. Leer = ab Beginn des Zeitraums.',
-    'prix du kWh introuvable': 'kWh-Preis nicht gefunden'
+    'prix du kWh introuvable': 'kWh-Preis nicht gefunden',
+    ' % de « {a} »': ' % von „{a}“',
+    '« {a} » placé à la main : « Position automatique » dans son panneau pour revenir.': '„{a}“ von Hand platziert: „Automatische Position“ in seinem Bereich, um zurückzukehren.',
+    'Position automatique': 'Automatische Position',
+    'Ajouter un champ PV dessous': 'PV-Strang darunter hinzufügen',
+    'Ajouter un élément dessous': 'Element darunter hinzufügen',
+    'Les éléments ajoutés sous une source (champs PV, batteries…) sont des capteurs de puissance : l’énergie remonte d’eux vers la source.': 'Elemente unter einer Quelle (PV-Stränge, Batterien…) sind Leistungssensoren: Die Energie fließt von ihnen zur Quelle.',
+    'Nouveau champ PV': 'Neuer PV-Strang',
+    'Placer « {a} » ici': '„{a}“ hier platzieren',
+    'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel antippen zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen',
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Kugel anklicken zum Einstellen · ziehen zum Platzieren oder auf eine andere, um sie darunter einzuordnen'
   },
   es: {
     'introuvable': 'no encontrado', 'indisponible': 'no disponible', 'inconnu': 'desconocido', ' produits': ' producidos',
@@ -410,7 +430,17 @@ const EC_I18N = {
     'Maintenant': 'Ahora',
     'Compter à partir du': 'Contar desde',
     'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Opcional. Las vistas Día, Mes y Año ignoran todo lo anterior a esta fecha: útil si lecturas antiguas del contador son erróneas. Vacío = desde el inicio del periodo.',
-    'prix du kWh introuvable': 'precio del kWh no encontrado'
+    'prix du kWh introuvable': 'precio del kWh no encontrado',
+    ' % de « {a} »': ' % de «{a}»',
+    '« {a} » placé à la main : « Position automatique » dans son panneau pour revenir.': '«{a}» colocado a mano: «Posición automática» en su panel para volver.',
+    'Position automatique': 'Posición automática',
+    'Ajouter un champ PV dessous': 'Añadir un campo FV debajo',
+    'Ajouter un élément dessous': 'Añadir un elemento debajo',
+    'Les éléments ajoutés sous une source (champs PV, batteries…) sont des capteurs de puissance : l’énergie remonte d’eux vers la source.': 'Los elementos añadidos bajo una fuente (campos FV, baterías…) son sensores de potencia: la energía sube de ellos hacia la fuente.',
+    'Nouveau champ PV': 'Nuevo campo FV',
+    'Placer « {a} » ici': 'Colocar «{a}» aquí',
+    'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Toca un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo',
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Haz clic en un orbe para ajustarlo · arrástralo para colocarlo, o sobre otro para ponerlo debajo'
   },
   nl: {
     'introuvable': 'niet gevonden', 'indisponible': 'niet beschikbaar', 'inconnu': 'onbekend', ' produits': ' opgewekt',
@@ -527,7 +557,17 @@ const EC_I18N = {
     'Maintenant': 'Nu',
     'Compter à partir du': 'Tellen vanaf',
     'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Optioneel. De weergaven Dag, Maand en Jaar negeren alles vóór deze datum: handig als oude meterstanden fout zijn. Leeg = vanaf het begin van de periode.',
-    'prix du kWh introuvable': 'kWh-prijs niet gevonden'
+    'prix du kWh introuvable': 'kWh-prijs niet gevonden',
+    ' % de « {a} »': ' % van ‘{a}’',
+    '« {a} » placé à la main : « Position automatique » dans son panneau pour revenir.': '‘{a}’ met de hand geplaatst: ‘Automatische positie’ in het paneel om terug te gaan.',
+    'Position automatique': 'Automatische positie',
+    'Ajouter un champ PV dessous': 'PV-veld eronder toevoegen',
+    'Ajouter un élément dessous': 'Element eronder toevoegen',
+    'Les éléments ajoutés sous une source (champs PV, batteries…) sont des capteurs de puissance : l’énergie remonte d’eux vers la source.': 'Elementen onder een bron (PV-velden, batterijen…) zijn vermogenssensoren: de energie stroomt van hen naar de bron.',
+    'Nouveau champ PV': 'Nieuw PV-veld',
+    'Placer « {a} » ici': '‘{a}’ hier plaatsen',
+    'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten',
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Klik op een bol om hem in te stellen · sleep hem om hem te plaatsen, of op een andere om hem eronder te zetten'
   },
   it: {
     'introuvable': 'non trovato', 'indisponible': 'non disponibile', 'inconnu': 'sconosciuto', ' produits': ' prodotti',
@@ -644,7 +684,17 @@ const EC_I18N = {
     'Maintenant': 'Adesso',
     'Compter à partir du': 'Conta dal',
     'Facultatif. Les vues Jour, Mois et Année ignorent tout ce qui précède cette date : pratique si d’anciens relevés de compteur sont faux. Vide = depuis le début de la période.': 'Facoltativo. Le viste Giorno, Mese e Anno ignorano tutto ciò che precede questa data: utile se vecchie letture del contatore sono errate. Vuoto = dall’inizio del periodo.',
-    'prix du kWh introuvable': 'prezzo del kWh non trovato'
+    'prix du kWh introuvable': 'prezzo del kWh non trovato',
+    ' % de « {a} »': ' % di «{a}»',
+    '« {a} » placé à la main : « Position automatique » dans son panneau pour revenir.': '«{a}» posizionato a mano: «Posizione automatica» nel suo pannello per tornare.',
+    'Position automatique': 'Posizione automatica',
+    'Ajouter un champ PV dessous': 'Aggiungi un campo FV sotto',
+    'Ajouter un élément dessous': 'Aggiungi un elemento sotto',
+    'Les éléments ajoutés sous une source (champs PV, batteries…) sont des capteurs de puissance : l’énergie remonte d’eux vers la source.': 'Gli elementi aggiunti sotto una sorgente (campi FV, batterie…) sono sensori di potenza: l’energia risale da loro verso la sorgente.',
+    'Nouveau champ PV': 'Nuovo campo FV',
+    'Placer « {a} » ici': 'Posiziona «{a}» qui',
+    'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous': 'Tocca una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto',
+    'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous': 'Fai clic su una sfera per impostarla · trascinala per posizionarla, o su un’altra per metterla sotto'
   }
 };
 // autres langues : tables EC_I18N (plus bas) ; ce qui manque retombe sur l'anglais
@@ -944,6 +994,12 @@ function ecValider(cfg) {
     if (d.children) { if (!Array.isArray(d.children)) throw new Error('energy-constellation-card: ' + ecT('« children » de {a} doit être une liste.', { a: d.name })); voir(d.children, d.name + '.children'); }
   });
   voir(cfg.nodes, 'nodes');
+  Object.keys(cfg.sources || {}).forEach((k) => {
+    const c = cfg.sources[k] && cfg.sources[k].children;
+    if (c === undefined) return;
+    if (!Array.isArray(c)) throw new Error('energy-constellation-card: ' + ecT('« children » de {a} doit être une liste.', { a: 'sources.' + k }));
+    voir(c, 'sources.' + k + '.children');
+  });
 }
 
 // config propre pour l'enregistrement : sans champs vides, type en premier
@@ -998,6 +1054,8 @@ const EC_FILTRES = {
   price: (s) => /\/\s*(kWh|MWh|Wh)$/.test(s.attributes.unit_of_measurement || '') || s.attributes.device_class === 'monetary'
 };
 // alerte (alert: seuil en W, alert_for: minutes au-dessus avant d'alerter)
+// orbe de tête : la maison, ou la source dont dépend un enfant de source
+const ecRacine = (n) => { let p = n; while (p.par) p = p.par; return p; };
 const ecAlerte = (d) => (d && Number(d.alert) > 0 ? { w: Number(d.alert), min: Number(d.alert_for) > 0 ? Number(d.alert_for) : 0 } : undefined);
 
 // edit : mode édition (sources absentes dessinées en fantômes à configurer).
@@ -1033,8 +1091,12 @@ function ceModele(cfg, hass, edit) {
   const src = [], S = cfg.sources || {};
   const mk = (slot, nom, ico, k, hue, deg) => {
     const d = S[slot], base = { pw0: 0, par: null, dep: 0, hue, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
-    if (d && d.entity) src.push(Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined }));
-    else if (edit) src.push(Object.assign(base, { name: ecT(nom), icon: ico, ghost: true, p: 'calc', d: d || {} }));
+    if (d && d.entity) {
+      const s = Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined });
+      // enfants d'une source (champs PV, batteries…) : petites orbes au-delà de la source, l'énergie remonte vers elle
+      if (Array.isArray(d.children)) s.kids = d.children.map((c) => { const k = build(c, s, 2, hue, d.children); k.kind = k.kids.length ? 'hub' : 'leaf'; return k; });
+      src.push(s);
+    } else if (edit) src.push(Object.assign(base, { name: ecT(nom), icon: ico, ghost: true, p: 'calc', d: d || {} }));
   };
   mk('grid', 'Réseau', 'mdi:transmission-tower', 'net', CE_LINKY, -90);
   mk('solar', 'Solaire', 'mdi:solar-power-variant', 'prod', CE_SOLAIRE, -136);
@@ -1055,7 +1117,9 @@ function ceModele(cfg, hass, edit) {
   const all = [centre];
   const walk = (n) => n.kids.forEach((c) => { all.push(c); walk(c); });
   walk(centre);
-  const tous = all.concat(src);
+  const sk = [];
+  src.forEach((s) => s.kids.forEach((c) => { const w = (n) => { n.sk = true; sk.push(n); n.kids.forEach(w); }; w(c); }));
+  const tous = all.concat(src, sk);
   tous.forEach((n, i) => { n.seed = i * 1.37; });
   // ordre de dessin : feuilles, petits noeuds, départs, sources, centre
   const rang = (n) => (n.kind === 'centre' ? 9 : n.kind === 'source' ? 8 : n.dep === 1 ? 7 : n.kids.length ? 6 - n.dep * 0.1 : 1);
@@ -1151,7 +1215,7 @@ function ecApparence(cfg) {
 }
 
 // kx : étirement horizontal de l'ellipse (1.32 = rendu d'origine ; « auto » l'adapte à la largeur, voir _etirer)
-function ceDisposer(M, kx = CE_KX) {
+function ceDisposer(M, kx = CE_KX, brut) {
   M.kx = kx;
   const poids = (n) => (n.kids.length ? n.kids.reduce((a, c) => a + poids(c), 0) : 1);
   const pose = (n, r) => { n.wx = Math.cos(n.ang) * r * kx; n.wy = Math.sin(n.ang) * r * CE_KY; };
@@ -1173,6 +1237,29 @@ function ceDisposer(M, kx = CE_KX) {
   placer(M.centre, 208 * deg, -28 * deg);
   M.centre.wx = 0; M.centre.wy = 0;
   M.src.forEach((n) => pose(n, 345));
+  // enfants des sources : en éventail au-delà de la source, dans sa direction
+  const placerS = (n, a0, a1) => {
+    n.ang = (a0 + a1) / 2; pose(n, 345 + 165 * (n.dep - 1));
+    if (!n.kids.length) return;
+    const ws = n.kids.map(poids), tot = ws.reduce((a, b) => a + b, 0);
+    let a = a0;
+    n.kids.forEach((c, i) => { const da = (a1 - a0) * ws[i] / tot; placerS(c, a, a + da); a += da; });
+  };
+  M.src.forEach((s) => {
+    if (!s.kids.length) return;
+    const ouv = Math.min(80, 17 * poids(s)) * deg, a0 = s.ang - ouv / 2, tot = s.kids.reduce((a, c) => a + poids(c), 0);
+    let a = a0;
+    s.kids.forEach((c) => { const da = ouv * poids(c) / tot; placerS(c, a, a + da); a += da; });
+  });
+  // positions choisies à la souris (offset: [dx, dy], dx à l'échelle de l'étirement) : l'orbe emmène ses enfants
+  const decaler = (n, ox, oy) => {
+    const o = !n.virt && n.d && Array.isArray(n.d.offset) ? n.d.offset : null;
+    if (o) { ox += (Number(o[0]) || 0) * kx; oy += Number(o[1]) || 0; }
+    n.wx += ox; n.wy += oy;
+    n.kids.forEach((k) => decaler(k, ox, oy));
+  };
+  if (!brut) M.centre.kids.forEach((k) => decaler(k, 0, 0));
+  if (!brut) M.src.forEach((s) => decaler(s, 0, 0));
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   M.all.forEach((n) => { x0 = Math.min(x0, n.wx); x1 = Math.max(x1, n.wx); y0 = Math.min(y0, n.wy); y1 = Math.max(y1, n.wy); });
   M.bornes = { x0: x0 - 150, x1: x1 + 150, y0: y0 - 60, y1: y1 + 70 };
@@ -1498,7 +1585,7 @@ class EnergyConstellationCard extends HTMLElement {
     });
     if (cfg.period_selector === false) $('per').hidden = true;
     this._perBtns();
-    $('etip').textContent = ecT(tactile ? 'Toucher une orbe pour la régler · la faire glisser sur une autre pour la déplacer' : 'Cliquer une orbe pour la régler · la glisser sur une autre pour la déplacer');
+    $('etip').textContent = ecT(tactile ? 'Toucher une orbe pour la régler · la faire glisser pour la placer, ou sur une autre pour la ranger dessous' : 'Cliquer une orbe pour la régler · la glisser pour la placer, ou sur une autre pour la ranger dessous');
     // link: chemin d'une autre vue (bouton à côté de la constellation), link_icon / link_title facultatifs
     if (!cfg.link) $('vues').hidden = true;
     else {
@@ -1543,7 +1630,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (kx === 'auto') {
       const W0 = this._W, H0 = this._H;
       if (!W0 || !H0) { ceDisposer(M); return; }
-      ceDisposer(M, 1);
+      ceDisposer(M, 1, true);
       const B = M.bornes, xw = B.x1 - B.x0 - 300, h = B.y1 - B.y0;
       const W = this._edit && W0 > 1000 ? W0 - 392 : W0, aw = W - 40, ah = H0 - 64 - (this._edit ? 24 : 104);
       kx = xw > 0 && ah > 0 ? ceClamp((aw / ah * h - 300) / xw, 1.05, 2.4) : CE_KX;
@@ -1719,6 +1806,7 @@ class EnergyConstellationCard extends HTMLElement {
     };
     M.src.forEach((s) => { if (s.st === undefined) this._resoudre(s); s._wh = somme(s.st); s._wh2 = somme(s.st2); });
     calc(M.centre);
+    M.src.forEach((s) => s.kids.forEach(calc));
     if (manque) this._charger(true);
     const prix = E.prix;
     M.all.forEach((n) => {
@@ -1743,7 +1831,7 @@ class EnergyConstellationCard extends HTMLElement {
       }
       n.res = { v: ecFE(n._wh), s: n._wh > 10 ? 'live' : 'idle', w: n._wh };
       n.live = n.res.s === 'live'; n.w = n.live ? n._wh : 0;
-      if (prix != null) n.cout = n._wh / 1000 * prix;
+      if (prix != null && !n.sk) n.cout = n._wh / 1000 * prix;
     });
     // échelle : le plus gros circuit remplit son orbe
     this._ech = Math.max(1, ...M.centre.kids.map((k) => (k.virt ? 0 : k.w || 0)), (M.centre.w || 0) * 0.35);
@@ -1786,7 +1874,7 @@ class EnergyConstellationCard extends HTMLElement {
     return n.w > 0 ? this._S.heat(n.w) : '#4CC38A';
   }
 
-  _pct(n) { const T = this._M.centre.w; return n.w > 0 && T > 0 ? Math.round(n.w / T * 100) : null; }
+  _pct(n) { const T = (n.sk ? ecRacine(n) : this._M.centre).w; return n.w > 0 && T > 0 ? Math.round(n.w / T * 100) : null; }
 
   _kpi() {
     const M = this._M, src = (k) => M.src.find((n) => n.k === k);
@@ -1896,7 +1984,7 @@ class EnergyConstellationCard extends HTMLElement {
       const P = n.par, a = Math.min(n.al, P.al);
       ctx.beginPath(); ctx.moveTo(P.sx, P.sy); ctx.lineTo(n.sx, n.sy);
       if (n.live) {
-        ctx.setLineDash([3, 5]); ctx.lineDashOffset = -t * (16 + 34 * n.pw0);
+        ctx.setLineDash([3, 5]); ctx.lineDashOffset = (n.sk ? 1 : -1) * t * (16 + 34 * n.pw0);
         ctx.strokeStyle = ceRgba(n.hue, (0.7 + 0.25 * I) * a); ctx.lineWidth = (1 + 1.8 * n.pw0) * L;
       } else {
         ctx.setLineDash(I > 0.5 ? [3, 5] : [1.5, 4.5]); ctx.lineDashOffset = 0;
@@ -1915,7 +2003,7 @@ class EnergyConstellationCard extends HTMLElement {
         const sortant = (n.k === 'net' && r.exp) || (n.k === 'batt' && !r.rev);
         if (sortant) this._parts(C, n, w, n.hue, t, n.seed, n.al); else this._parts(n, C, w, n.hue, t, n.seed, n.al);
       });
-      M.all.forEach((n) => { if (n.dep >= 1 && n.live && n.w > 0 && n.al > 0.05) this._parts(n.par, n, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); });
+      M.all.forEach((n) => { if (n.dep >= 1 && n.live && n.w > 0 && n.al > 0.05) { if (n.sk) this._parts(n, n.par, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); else this._parts(n.par, n, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); } });
       ctx.globalCompositeOperation = 'source-over';
     }
 
@@ -2187,7 +2275,7 @@ class EnergyConstellationCard extends HTMLElement {
       this._drag = null;
       if (this._edit && pts.size === 1) {
         const [x, y] = loc(e), n = this._plusAt(x, y) ? null : this._toucher(x, y);
-        if (n && n.kind !== 'centre' && n.kind !== 'source' && !n.virt) this._drag = { n, on: false, x, y, x0: x, y0: y, cible: null };
+        if (n && n.kind !== 'centre' && !n.virt) this._drag = { n, on: false, x, y, x0: x, y0: y, cible: null };
       }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
     });
@@ -2207,7 +2295,7 @@ class EnergyConstellationCard extends HTMLElement {
         const [x, y] = loc(e), g = this._drag;
         if (!g.on && Math.hypot(x - g.x0, y - g.y0) > 7) { g.on = true; this._moved = true; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); }
         g.x = x; g.y = y;
-        if (g.on) { const c = this._toucher(x, y); g.cible = c && this._edCibleOk(g.n, c) ? c : null; }
+        if (g.on) { const c = this._toucher(x, y); g.cible = c && g.n.kind !== 'source' && this._edCibleOk(g.n, c) ? c : null; }
         return;
       }
       if (last) {
@@ -2224,7 +2312,8 @@ class EnergyConstellationCard extends HTMLElement {
       if (!pts.size) { last = null; cv.classList.remove('drag'); }
       const g = this._drag;
       this._drag = null;
-      if (g && g.on) { if (g.cible && e.type === 'pointerup') this._edDeplacer(g.n, g.cible); return; }
+      // glisser sur une autre orbe = ranger dessous ; dans le vide = placer l'orbe à cet endroit
+      if (g && g.on) { if (e.type === 'pointerup') { if (g.cible) this._edDeplacer(g.n, g.cible); else this._edPlacer(g.n, g.x - g.x0, g.y - g.y0); } return; }
       if (clic && this._edit) {
         const [x, y] = loc(e), p = this._plusAt(x, y);
         if (p) { this._edAjouter(p); return; }
@@ -2236,7 +2325,7 @@ class EnergyConstellationCard extends HTMLElement {
       if (clic) {
         const [x, y] = loc(e), n = this._toucher(x, y);
         if (!n) { if (this._dsel) this._fermer(); return; }
-        if (n.kind === 'centre' || n.kids.length) this._focus(n); else this._detail(n);
+        if (n.kind === 'centre' || (n.kids.length && n.kind !== 'source' && !n.sk)) this._focus(n); else this._detail(n);
       }
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -2459,6 +2548,7 @@ class EnergyConstellationCard extends HTMLElement {
       voir(d.children);
     });
     voir(this._draft.nodes);
+    Object.values(this._draft.sources || {}).forEach((s) => voir(s && s.children));
     return nb;
   }
 
@@ -2502,7 +2592,8 @@ class EnergyConstellationCard extends HTMLElement {
   }
 
   _edCibleOk(n, c) {
-    if (c === n || c.kind === 'source' || c.virt || c === n.par) return false;
+    // on reste du même côté : maison avec maison, enfants d'une source avec cette source
+    if (c === n || c.virt || c === n.par || ecRacine(c) !== ecRacine(n)) return false;
     for (let p = c; p; p = p.par) if (p === n) return false;
     return true;
   }
@@ -2514,14 +2605,28 @@ class EnergyConstellationCard extends HTMLElement {
     if (n.par && n.par.kind !== 'centre' && !n.list.length) delete n.par.d.children;
     if (c.kind === 'centre') this._draft.nodes.push(n.d);
     else { (c.d.children = c.d.children || []).push(n.d); delete n.d.color; }
+    delete n.d.offset;   // nouvelle branche : position automatique
     this._esel = n.d;
     this._edModif(true);
     this._toast(ecT('« {a} » déplacé sous « {b} »', { a: n.name, b: c.titre || c.name }));
   }
 
+  // orbe posée à la main : décalage (en unités du monde, x rapporté à l'étirement) ajouté à sa place automatique
+  _edPlacer(n, dx, dy) {
+    const s = this._s || 1, kx = this._M.kx || CE_KX;
+    if (Math.hypot(dx, dy) < 4) return;
+    const o = n.kind === 'source' ? (this._draft.sources[n.slot] = this._draft.sources[n.slot] || {}) : n.d;
+    const a = Array.isArray(o.offset) ? o.offset : [0, 0];
+    o.offset = [Math.round((Number(a[0]) || 0) + dx / s / kx), Math.round((Number(a[1]) || 0) + dy / s)];
+    this._user = true;   // la vue ne bouge pas : seule l'orbe change de place
+    this._esel = this._cle(n);
+    this._edModif(true);
+    this._toast(ecT('« {a} » placé à la main : « Position automatique » dans son panneau pour revenir.', { a: n.titre || n.name }));
+  }
+
   _edAjouter(p) {
     // un circuit commence en groupe (somme de ses appareils), un appareil en mesure à choisir
-    const d = p.kind === 'centre' ? { name: ecT('Nouveau circuit') } : { name: ecT('Nouvel appareil'), type: 'power' };
+    const d = p.kind === 'centre' ? { name: ecT('Nouveau circuit') } : { name: ecT(p.kind === 'source' && p.slot === 'solar' ? 'Nouveau champ PV' : 'Nouvel appareil'), type: 'power' };
     if (p.kind === 'centre') this._draft.nodes.push(d);
     else (p.d.children = p.d.children || []).push(d);
     this._esel = d;
@@ -2775,7 +2880,10 @@ class EnergyConstellationCard extends HTMLElement {
       plus(texte('note', 'Note', '', { multi: true }));
       if (!n.ghost) {
         const a = plus(ceEl('div', 'acts'));
+        a.append(btn('mdi:plus', n.slot === 'solar' ? 'Ajouter un champ PV dessous' : 'Ajouter un élément dessous', 'gold', () => this._edAjouter(n)));
+        if (Array.isArray(get().offset)) a.append(btn('mdi:auto-fix', 'Position automatique', '', () => { delete get().offset; this._edModif(true); }));
         a.append(btn('mdi:close-circle-outline', 'Retirer cette source', 'del', () => { delete D.sources[n.slot]; this._edModif(true); }));
+        const ai = plus(ceEl('p', 'aide')); ai.textContent = ecT('Les éléments ajoutés sous une source (champs PV, batteries…) sont des capteurs de puissance : l’énergie remonte d’eux vers la source.');
       }
     } else {
       const d = n.d;
@@ -2834,6 +2942,7 @@ class EnergyConstellationCard extends HTMLElement {
       const i = n.list.indexOf(d);
       if (i > 0) a.append(btn('mdi:arrow-up', 'Avant', '', () => this._edOrdre(n, -1)));
       if (i < n.list.length - 1) a.append(btn('mdi:arrow-down', 'Après', '', () => this._edOrdre(n, 1)));
+      if (Array.isArray(d.offset)) a.append(btn('mdi:auto-fix', 'Position automatique', '', () => { delete d.offset; this._edModif(true); }));
       const nb = this._feuilles(n).length - (n.kids.length ? 0 : 1);
       const del = btn('mdi:delete-outline', 'Supprimer', 'del', () => {
         if (!del.dataset.ok) { del.dataset.ok = '1'; del.lastChild.textContent = nb ? ecT('Confirmer (+ {a} en dessous)', { a: nb }) : ecT('Confirmer la suppression'); return; }
@@ -2980,7 +3089,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (n && n.al > 0.1) {
       c.setLineDash([5, 5]); c.lineDashOffset = -t * 12; c.strokeStyle = 'rgba(233,194,122,.95)'; c.lineWidth = 1.6;
       c.beginPath(); c.arc(n.sx, n.sy, n.sr + 7, 0, 6.283); c.stroke(); c.setLineDash([]);
-      if (n.kind !== 'source' && n.k !== 'txt') {
+      if (!n.ghost && n.k !== 'txt') {
         const ang = n.par ? Math.atan2(n.sy - n.par.sy, n.sx - n.par.sx) : -Math.PI / 4;
         const x = n.sx + Math.cos(ang) * (n.sr + 24), y = n.sy + Math.sin(ang) * (n.sr + 24);
         c.shadowColor = 'rgba(233,194,122,.8)'; c.shadowBlur = 12;
@@ -3001,7 +3110,7 @@ class EnergyConstellationCard extends HTMLElement {
         c.strokeStyle = 'rgba(79,224,200,.95)'; c.lineWidth = 2;
         c.beginPath(); c.arc(k.sx, k.sy, k.sr + 9, 0, 6.283); c.stroke();
         this._chip(ecT('Déplacer sous « {a} »', { a: k.titre || k.name }), g.x + 16, g.y - 18, '#4FE0C8', 'left', 1);
-      } else this._chip(g.n.name, g.x + 16, g.y - 18, '#E9C27A', 'left', 0.9);
+      } else this._chip(ecT('Placer « {a} » ici', { a: g.n.titre || g.n.name }), g.x + 16, g.y - 18, '#E9C27A', 'left', 0.9);
     }
     c.restore();
   }
@@ -3059,6 +3168,7 @@ class EnergyConstellationCard extends HTMLElement {
     const p = this._pct(n);
     d.querySelector('.big .d').textContent = n.virt ? ecT('Consommation que les appareils mesurés n’expliquent pas.') + (p !== null ? ' ' + p + ecT(' % de la consommation de la maison') : '')
       : n.kind === 'centre' ? ecT(!live ? (n.st && n.st.length ? 'consommation totale' : 'bilan des sources ou somme des circuits') : n.k === 'sum' ? 'somme des circuits mesurés' : 'consommation totale')
+      : p !== null && n.sk ? p + ecT(' % de « {a} »', { a: ecRacine(n).name })
       : p !== null && n.kind !== 'source' ? p + ecT(' % de la consommation de la maison') : (puissance && r.s !== 'live' && nrj !== false ? ecT(live ? 'rien en ce moment' : 'rien sur la période') : '');
     const al = d.querySelector('.big .al');
     al.hidden = !n.alr || !live;
@@ -3187,4 +3297,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.5.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.6.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

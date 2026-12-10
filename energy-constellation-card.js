@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.7.0-beta.2
+ * Documentation: README.md · Version: 1.7.0-beta.3
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -1737,6 +1737,8 @@ class EnergyConstellationCard extends HTMLElement {
     });
     const Mx = this._M;
     if (live) this._bilan(); else this._energie();
+    this._flux = live ? this._repartir() : null;
+    if (!live) Mx.src.forEach((s) => { s.wc = null; });
     // orbes « Autres » : ce que le parent mesure et que ses enfants n'expliquent pas
     Mx.all.forEach((n) => {
       if (!n.virt) return;
@@ -1904,6 +1906,26 @@ class EnergyConstellationCard extends HTMLElement {
     if (t > C.w) { C.w = t; C.live = true; C.res = { v: ecFW(t), s: 'live', w: t }; }
   }
 
+  // direct, batterie en charge : d'où vient la charge ? Le solaire sert d'abord la maison, son surplus va
+  // à la batterie, le réseau complète. n.wc = part de chaque source qui va vraiment à la maison.
+  _repartir() {
+    const M = this._M, C = M.centre, sv = (k) => M.src.find((s) => s.k === k), g = sv('net'), so = sv('prod'), b = sv('batt');
+    M.src.forEach((s) => { s.wc = null; });
+    if (!b || !b.live || b.res.rev || !(b.w > 20)) return null;
+    const c = b.w, exp = !!(g && g.live && g.res.exp);
+    const S = so && so.live ? so.w : 0, G = g && g.live && !exp ? g.w : 0, H = C.w || 0;
+    let sb = exp ? Math.min(c, S) : Math.min(c, Math.max(0, S - H));
+    const gb = Math.min(G, c - sb);
+    if (sb + gb < c - 20) sb = Math.min(S, c - gb);       // mesure de la maison imprécise : on complète par le solaire
+    b.wc = 0;
+    if (g && !exp) g.wc = Math.max(0, G - gb);
+    if (so) so.wc = Math.max(0, S - sb);
+    const l = [];
+    if (so && sb > 20) l.push({ a: so, w: sb });
+    if (g && gb > 20) l.push({ a: g, w: gb });
+    return l.length ? { b, l } : null;
+  }
+
   // alerte active : au-dessus du seuil depuis au moins alert_for minutes (direct seulement)
   _alarme(n) {
     if (!n.alr || ecMode !== 'live' || !this._alT) return false;
@@ -2013,6 +2035,7 @@ class EnergyConstellationCard extends HTMLElement {
       n.sx = this._tx + n.wx * s * p; n.sy = this._ty + n.wy * s * p;
       const cible = n.w > 0 ? cePW(n.w) : (n.live ? 0.12 : 0);
       n.pw0 += (cible - n.pw0) * 0.06;
+      if (n.kind === 'source') { const c2 = n.wc != null ? cePW(n.wc) : n.pw0; n.pc = n.pc == null ? c2 : n.pc + (c2 - n.pc) * 0.06; }
       let R = n.kind === 'centre' ? 48 : n.kind === 'source' ? 23 : n.dep === 1 ? 19 + 18 * n.pw0 : n.kids.length ? 12 + 12 * n.pw0 : (n.live ? 6.5 + 7 * n.pw0 : 5);
       R *= zs * (n.kind === 'centre' ? 1 : AP.orbScale);
       if (n === this._fn) R += (60 - R) * this._fk;
@@ -2040,12 +2063,17 @@ class EnergyConstellationCard extends HTMLElement {
       const a = Math.min(n.al, C.al);
       if (a < 0.01) return;
       const kb = 0.5 + 0.5 * L;
-      if (sobre && n.live && (n.w > 0 || n.kind === 'source')) { ctx.strokeStyle = ceRgba(n.hue, 0.85 * a); ctx.lineWidth = (1.4 + 4 * n.pw0) * L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
-      else if (n.live && (n.w > 0 || n.kind === 'source')) this._beam(n.sx, n.sy, C.sx, C.sy, (0.7 + 1.4 * n.pw0) * kb, (1.6 + 10 * Math.max(n.pw0, 0.1)) * kb, n.hue, a);
+      // source qui charge la batterie : le faisceau vers la maison ne porte que la part qui y va (n.wc)
+      const pw = n.pc != null ? n.pc : n.pw0, actif = n.live && (n.w > 0 || n.kind === 'source') && !(n.wc != null && n.wc < 20);
+      if (sobre && actif) { ctx.strokeStyle = ceRgba(n.hue, 0.85 * a); ctx.lineWidth = (1.4 + 4 * pw) * L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
+      else if (actif) this._beam(n.sx, n.sy, C.sx, C.sy, (0.7 + 1.4 * pw) * kb, (1.6 + 10 * Math.max(pw, 0.1)) * kb, n.hue, a);
       else { ctx.strokeStyle = `rgba(${ecTh.link},${((0.13 + 0.32 * I) * a).toFixed(3)})`; ctx.lineWidth = L; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(C.sx, C.sy); ctx.stroke(); }
     };
     M.src.forEach(faisceau);
     C.kids.forEach(faisceau);
+    // charge de la batterie : arc direct depuis le solaire et/ou le réseau, sans passer par la maison
+    const F = this._flux;
+    if (F) F.l.forEach((l) => this._arcFlux(l.a, F.b, l.w, sobre, L));
     M.all.forEach((n) => {
       if (n.dep < 2 || n.al < 0.01) return;
       const P = n.par, a = Math.min(n.al, P.al);
@@ -2065,11 +2093,12 @@ class EnergyConstellationCard extends HTMLElement {
     if (!this._rm && T.fx.particles) {
       ctx.globalCompositeOperation = 'lighter';
       M.src.forEach((n) => {
-        if (!n.live || n.al < 0.05) return;
-        const r = n.res, w = n.w || 200;
+        if (!n.live || n.al < 0.05 || (n.wc != null && n.wc < 20)) return;
+        const r = n.res, w = n.wc != null ? n.wc : n.w || 200;
         const sortant = (n.k === 'net' && r.exp) || (n.k === 'batt' && !r.rev);
         if (sortant) this._parts(C, n, w, n.hue, t, n.seed, n.al); else this._parts(n, C, w, n.hue, t, n.seed, n.al);
       });
+      if (F) F.l.forEach((l) => this._arcParts(l.a, F.b, l.w, t));
       M.all.forEach((n) => { if (n.dep >= 1 && n.live && n.w > 0 && n.al > 0.05) { if (n.sk) this._parts(n, n.par, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); else this._parts(n.par, n, n.w, n.hue, t, n.seed, Math.min(n.al, n.par.al)); } });
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -2111,6 +2140,49 @@ class EnergyConstellationCard extends HTMLElement {
       const f = (t * v + i / nb + seed) % 1, x = A.sx + (B.sx - A.sx) * f, y = A.sy + (B.sy - A.sy) * f, al = Math.sin(f * Math.PI) * a;
       c.fillStyle = ceRgba(hue, 0.22 * al); c.beginPath(); c.arc(x, y, rad * 3.2, 0, 6.283); c.fill();
       c.fillStyle = ceRgba(li, 0.95 * al); c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill();
+    }
+  }
+
+  // arc source → batterie, bombé vers l'extérieur (à l'écart de la maison)
+  _arcQ(A, B) {
+    const C = this._M.centre, mx = (A.sx + B.sx) / 2, my = (A.sy + B.sy) / 2;
+    let dx = mx - C.sx, dy = my - C.sy, d = Math.hypot(dx, dy);
+    if (d < 20) { const ux = B.sx - A.sx, uy = B.sy - A.sy, u = Math.hypot(ux, uy) || 1; dx = -uy / u; dy = ux / u; d = 1; }
+    const k = 0.28 * Math.hypot(B.sx - A.sx, B.sy - A.sy);
+    return { x: mx + dx / d * k, y: my + dy / d * k };
+  }
+
+  _arcFlux(A, B, w, sobre, L) {
+    const c = this._ctx, a = Math.min(A.al, B.al);
+    if (a < 0.01) return;
+    const Q = this._arcQ(A, B), pw = cePW(w), g = c.createLinearGradient(A.sx, A.sy, B.sx, B.sy);
+    const trace = () => { c.beginPath(); c.moveTo(A.sx, A.sy); c.quadraticCurveTo(Q.x, Q.y, B.sx, B.sy); c.stroke(); };
+    c.save(); c.setLineDash([]); c.lineCap = 'round';
+    if (sobre) {
+      g.addColorStop(0, ceRgba(A.hue, 0.85 * a)); g.addColorStop(1, ceRgba(B.hue, 0.85 * a));
+      c.strokeStyle = g; c.lineWidth = (1.2 + 3 * pw) * L; trace();
+    } else {
+      c.globalCompositeOperation = 'lighter';
+      g.addColorStop(0, ceRgba(A.hue, 0.16 * a)); g.addColorStop(1, ceRgba(B.hue, 0.16 * a));
+      c.strokeStyle = g; c.lineWidth = (5 + 12 * pw) * (0.5 + 0.5 * L); trace();
+      const g2 = c.createLinearGradient(A.sx, A.sy, B.sx, B.sy);
+      g2.addColorStop(0, ceRgba(ceMix(A.hue, '#ffffff', 0.35), 0.75 * a)); g2.addColorStop(1, ceRgba(ceMix(B.hue, '#ffffff', 0.35), 0.75 * a));
+      c.strokeStyle = g2; c.lineWidth = (0.9 + 1.6 * pw) * L; trace();
+    }
+    c.restore();
+  }
+
+  _arcParts(A, B, w, t) {
+    const c = this._ctx, a = Math.min(A.al, B.al);
+    if (a < 0.05) return;
+    const Q = this._arcQ(A, B), pw = cePW(w), L = Math.hypot(B.sx - A.sx, B.sy - A.sy) * 1.1;
+    if (L < 4) return;
+    const nb = ceClamp(Math.round(2 + Math.sqrt(w) / 7), 2, 10), v = (55 + 160 * pw) / L, rad = 1.3 + 1.7 * pw;
+    for (let i = 0; i < nb; i++) {
+      const f = (t * v + i / nb + A.seed) % 1, e = 1 - f, x = e * e * A.sx + 2 * e * f * Q.x + f * f * B.sx, y = e * e * A.sy + 2 * e * f * Q.y + f * f * B.sy;
+      const hue = ceMix(A.hue, B.hue, f), al = Math.sin(f * Math.PI) * a;
+      c.fillStyle = ceRgba(hue, 0.22 * al); c.beginPath(); c.arc(x, y, rad * 3.2, 0, 6.283); c.fill();
+      c.fillStyle = ceRgba(ceMix(hue, '#ffffff', 0.6), 0.95 * al); c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill();
     }
   }
 
@@ -3400,4 +3472,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

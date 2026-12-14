@@ -7,11 +7,13 @@ Each section is a short summary of what changed. It is also used as the text of 
 🇫🇷
 - **L'édition passe dans l'éditeur de carte de Home Assistant** : mode édition du tableau de bord → **Modifier** sur la carte. La constellation s'y ouvre en mode édition, avec les mêmes outils (régler, glisser, Apparence, YAML).
 - **C'est Home Assistant qui enregistre**, et uniquement cette carte : la carte ne réécrit plus le tableau de bord entier, donc plus de risque d'écraser une modification faite ailleurs en même temps.
+- **Plein écran** dans l'éditeur (bouton ⛶ de la barre d'édition), et sur une carte étroite le panneau de réglage s'ouvre en bas, l'orbe choisie et son **+** restant visibles au-dessus.
 - Le ✏️ crayon de la carte rappelle où modifier.
 
 🇬🇧
 - **Editing moves into the Home Assistant card editor**: dashboard edit mode → **Edit** on the card. The constellation opens there in edit mode, with the same tools (settings, drag, Appearance, YAML).
 - **Home Assistant does the saving**, and only for this card: the card no longer rewrites the whole dashboard, so a change made elsewhere at the same time can no longer be overwritten.
+- **Full screen** in the editor (⛶ button in the editing bar), and on a narrow card the settings panel opens at the bottom, keeping the selected orb and its **+** visible above.
 - The card's ✏️ pencil reminds you where to edit.
 
 ## 1.7.0 — Masquer les appareils éteints · Hide idle devices

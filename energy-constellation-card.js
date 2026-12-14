@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.8.0-beta.2
+ * Documentation: README.md · Version: 1.8.0-beta.3
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -191,6 +191,7 @@ const EC_EN = {
   'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Also applies to all its devices, except those with their own threshold (e.g. 2 W for sockets, 50 W for heaters).',
   'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'To edit the constellation: dashboard edit mode, then “Edit” on this card.',
   'Plein écran': 'Full screen', 'Quitter le plein écran': 'Exit full screen',
+  'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'More comfortable in full screen: “Full screen” button at the top.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
   'Capteurs de puissance (W), additionnés': 'Power sensors (W), added up',
@@ -331,6 +332,7 @@ const EC_I18N = {
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Gilt auch für alle seine Geräte, außer denen mit eigener Schwelle (z. B. 2 W für Steckdosen, 50 W für Heizkörper).',
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Zum Bearbeiten der Konstellation: Dashboard-Bearbeitungsmodus, dann „Bearbeiten“ auf dieser Karte.',
     'Plein écran': 'Vollbild', 'Quitter le plein écran': 'Vollbild beenden',
+    'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Im Vollbild bequemer: Schaltfläche „Vollbild“ oben.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
     'Capteurs de puissance (W), additionnés': 'Leistungssensoren (W), addiert',
@@ -469,6 +471,7 @@ const EC_I18N = {
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'También se aplica a todos sus aparatos, salvo los que tienen su propio umbral (p. ej. 2 W para enchufes, 50 W para radiadores).',
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Para editar la constelación: modo edición del panel y luego «Editar» en esta tarjeta.',
     'Plein écran': 'Pantalla completa', 'Quitter le plein écran': 'Salir de pantalla completa',
+    'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Más cómodo en pantalla completa: botón «Pantalla completa» arriba.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
     'Capteurs de puissance (W), additionnés': 'Sensores de potencia (W), sumados',
@@ -607,6 +610,7 @@ const EC_I18N = {
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Geldt ook voor al zijn apparaten, behalve die met een eigen drempel (bijv. 2 W voor stopcontacten, 50 W voor radiatoren).',
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Om de constellatie te bewerken: bewerkmodus van het dashboard, dan ‘Bewerken’ op deze kaart.',
     'Plein écran': 'Volledig scherm', 'Quitter le plein écran': 'Volledig scherm verlaten',
+    'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Prettiger op volledig scherm: knop ‘Volledig scherm’ bovenaan.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
     'Capteurs de puissance (W), additionnés': 'Vermogenssensoren (W), opgeteld',
@@ -745,6 +749,7 @@ const EC_I18N = {
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Vale anche per tutti i suoi apparecchi, tranne quelli con una propria soglia (es. 2 W per le prese, 50 W per i radiatori).',
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Per modificare la costellazione: modalità modifica della dashboard, poi «Modifica» su questa scheda.',
     'Plein écran': 'Schermo intero', 'Quitter le plein écran': 'Esci da schermo intero',
+    'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Più comodo a schermo intero: pulsante «Schermo intero» in alto.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
     'Capteurs de puissance (W), additionnés': 'Sensori di potenza (W), sommati',
@@ -1492,6 +1497,10 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .ebar .btn.ok{background:var(--gold);color:#2a2008;border-color:var(--gold);font-weight:600}
 .ebar .btn.ok:hover{background:#f3d79c}
 .ebar .btn[disabled]{opacity:.45;cursor:default}
+.ebar #epl.appel{animation:ecAppel 1.8s ease-in-out infinite}
+@keyframes ecAppel{0%,100%{box-shadow:0 0 0 0 rgba(233,194,122,.7)}60%{box-shadow:0 0 0 9px rgba(233,194,122,0)}}
+.wrap.etroit .ebar{left:12px;right:12px;transform:none;justify-content:flex-start;flex-wrap:wrap;gap:6px;padding:6px}
+.wrap.etroit .ebar .tip,.wrap.etroit .ebar .lb{display:none}
 .wrap.edit .kpi,.wrap.edit .hint{opacity:0;pointer-events:none}
 .toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:9;padding:9px 16px;border-radius:11px;font-size:12.5px;background:rgba(10,22,23,.92);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:opacity .3s}
 .toast.err2{border-color:#E2626B;color:#ffc9cc}
@@ -1626,7 +1635,7 @@ class EnergyConstellationCard extends HTMLElement {
         <div class="ebar" id="ebar" hidden>
           <span class="lb"><ha-icon icon="mdi:pencil"></ha-icon>${ecT('Mode édition')}</span>
           <span class="tip" id="etip"></span>
-          <button type="button" class="btn" id="epl" title="${ecT('Plein écran')}"><ha-icon icon="mdi:fullscreen"></ha-icon></button>
+          <button type="button" class="btn ok appel" id="epl" title="${ecT('Plein écran')}"><ha-icon icon="mdi:fullscreen"></ha-icon><span>${ecT('Plein écran')}</span></button>
           <button type="button" class="btn" id="eap"><ha-icon icon="mdi:palette-outline"></ha-icon>${ecT('Apparence')}</button>
           <button type="button" class="btn" id="eyaml" title="${ecT('Copier la config YAML')}"><ha-icon icon="mdi:code-braces"></ha-icon>YAML</button>
           <button type="button" class="btn" id="eann">${ecT('Annuler')}</button>
@@ -1678,7 +1687,12 @@ class EnergyConstellationCard extends HTMLElement {
     new ResizeObserver(() => this._taille()).observe($('wrap'));
     this._taille();
     if (this.isConnected && !this._raf) this._raf = requestAnimationFrame(this._tick);
-    if (this._hote) this._editer(true);
+    if (this._hote) {
+      this._editer(true);
+      // éditeur de HA souvent étroit : on invite au plein écran
+      if (this._W && this._W < 900 && !this.classList.contains('plein') && document.fullscreenElement !== this)
+        setTimeout(() => { const go = () => this._toast(ecT('Plus confortable en plein écran : bouton « Plein écran » en haut.')); if (this.$('toast').classList.contains('off')) go(); else setTimeout(go, 3000); }, 700);
+    }
   }
 
   _taille() {
@@ -3302,6 +3316,8 @@ class EnergyConstellationCard extends HTMLElement {
       const b = this.$('epl');
       b.title = ecT(on ? 'Quitter le plein écran' : 'Plein écran');
       b.querySelector('ha-icon').setAttribute('icon', on ? 'mdi:fullscreen-exit' : 'mdi:fullscreen');
+      b.querySelector('span').textContent = ecT(on ? 'Quitter le plein écran' : 'Plein écran');
+      b.classList.toggle('ok', !on); b.classList.remove('appel');
       this._user = false; this._ajuster(false); this._edCadrer(this._edNoeud(), false);
     };
     if (!this._fsL) { this._fsL = () => setTimeout(maj, 60); document.addEventListener('fullscreenchange', this._fsL); }
@@ -3591,4 +3607,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

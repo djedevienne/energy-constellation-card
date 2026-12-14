@@ -81,7 +81,7 @@ You now have a starter constellation with a single circuit. The rest happens in 
 
 ### Step 1 — Enter edit mode
 
-Put the dashboard in edit mode (**✏️ Edit**), then click **Edit** on the card. The Home Assistant editor opens with the constellation itself, inside a gold frame with an editing bar (the **⛶ full screen** button in the editing bar gives it the whole screen; on a small screen, the settings panel opens at the bottom).
+Put the dashboard in edit mode (**✏️ Edit**), then click **Edit** on the card. The Home Assistant editor opens with the constellation itself, inside a gold frame with an editing bar (the gold **Full screen** button at the top gives it the whole screen: use it whenever the dialog is small; on a small screen, the settings panel opens at the bottom).
 Nothing is kept until you click Home Assistant's **Save** button, and **Cancel** throws everything away. The ✏️ pencil at the top of the card just reminds you where to edit.
 
 ![Edit mode](images/edit.png)

@@ -81,7 +81,7 @@ Vous avez une constellation de départ avec un seul circuit. La suite se passe d
 
 ### Étape 1 — Passer en mode édition
 
-Passez le tableau de bord en mode édition (**✏️ Modifier**), puis cliquez sur **Modifier** sur la carte. L'éditeur de Home Assistant s'ouvre avec la constellation elle-même, entourée d'un cadre doré et d'une barre d'édition (le bouton **⛶ plein écran** de la barre d'édition lui donne tout l'écran ; sur un petit écran, le panneau de réglage s'ouvre en bas).
+Passez le tableau de bord en mode édition (**✏️ Modifier**), puis cliquez sur **Modifier** sur la carte. L'éditeur de Home Assistant s'ouvre avec la constellation elle-même, entourée d'un cadre doré et d'une barre d'édition (le bouton doré **Plein écran**, en haut, lui donne tout l’écran : à utiliser dès que la fenêtre est petite ; sur un petit écran, le panneau de réglage s'ouvre en bas).
 Rien n'est gardé avant le bouton **Enregistrer** de Home Assistant, et **Annuler** abandonne tout. Le ✏️ crayon en haut de la carte rappelle simplement où modifier.
 
 ![Mode édition](images/edit-fr.png)

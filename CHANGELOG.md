@@ -2,6 +2,18 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.8.0 — Éditeur de carte de Home Assistant · Home Assistant card editor
+
+🇫🇷
+- **L'édition passe dans l'éditeur de carte de Home Assistant** : mode édition du tableau de bord → **Modifier** sur la carte. La constellation s'y ouvre en mode édition, avec les mêmes outils (régler, glisser, Apparence, YAML).
+- **C'est Home Assistant qui enregistre**, et uniquement cette carte : la carte ne réécrit plus le tableau de bord entier, donc plus de risque d'écraser une modification faite ailleurs en même temps.
+- Le ✏️ crayon de la carte rappelle où modifier.
+
+🇬🇧
+- **Editing moves into the Home Assistant card editor**: dashboard edit mode → **Edit** on the card. The constellation opens there in edit mode, with the same tools (settings, drag, Appearance, YAML).
+- **Home Assistant does the saving**, and only for this card: the card no longer rewrites the whole dashboard, so a change made elsewhere at the same time can no longer be overwritten.
+- The card's ✏️ pencil reminds you where to edit.
+
 ## 1.7.0 — Masquer les appareils éteints · Hide idle devices
 
 🇫🇷

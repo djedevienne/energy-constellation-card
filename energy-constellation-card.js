@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.8.0-beta.4
+ * Documentation: README.md · Version: 1.8.0-beta.5
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -1690,7 +1690,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (this._hote) {
       this._editer(true);
       // éditeur de HA souvent étroit : on invite au plein écran
-      if (this._W && this._W < 900 && !this.classList.contains('plein') && document.fullscreenElement !== this)
+      if (this._W && this._W < 900 && !this.classList.contains('plein') && !this._estFs())
         setTimeout(() => { const go = () => this._toast(ecT('Plus confortable en plein écran : bouton « Plein écran » en haut.')); if (this.$('toast').classList.contains('off')) go(); else setTimeout(go, 3000); }, 700);
     }
   }
@@ -3309,10 +3309,13 @@ class EnergyConstellationCard extends HTMLElement {
   }
 
   // plein écran dans l'éditeur de HA : API Fullscreen si possible, sinon couche fixe (iPhone)
+  // dans un shadow DOM, document.fullscreenElement désigne l'hôte extérieur : on demande à l'élément lui-même
+  _estFs() { try { return this.matches(':fullscreen'); } catch (e) { return (this.getRootNode().fullscreenElement || null) === this; } }
+
   _pleinEcran() {
-    const fs = document.fullscreenElement, pl = this.classList.contains('plein');
+    const fs = this._estFs(), pl = this.classList.contains('plein');
     const maj = () => {
-      const on = document.fullscreenElement === this || this.classList.contains('plein');
+      const on = this._estFs() || this.classList.contains('plein');
       const b = this.$('epl');
       b.title = ecT(on ? 'Quitter le plein écran' : 'Plein écran');
       b.querySelector('ha-icon').setAttribute('icon', on ? 'mdi:fullscreen-exit' : 'mdi:fullscreen');
@@ -3321,7 +3324,7 @@ class EnergyConstellationCard extends HTMLElement {
       this._user = false; this._ajuster(false); this._edCadrer(this._edNoeud(), false);
     };
     if (!this._fsL) { this._fsL = () => setTimeout(maj, 60); document.addEventListener('fullscreenchange', this._fsL); }
-    if (fs === this) { document.exitFullscreen().catch(() => {}); return; }
+    if (fs) { document.exitFullscreen().catch(() => {}); return; }
     if (pl) { this.classList.remove('plein'); setTimeout(maj, 60); return; }
     const repli = () => { this.classList.add('plein'); setTimeout(maj, 60); };
     if (this.requestFullscreen) this.requestFullscreen().catch(repli); else repli();
@@ -3607,4 +3610,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.4 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.5 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

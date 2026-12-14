@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.7.0
+ * Documentation: README.md · Version: 1.8.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -189,6 +189,7 @@ const EC_EN = {
   'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'When hidden, they come back as soon as they draw power, in edit mode and when zoomed on their circuit.',
   'charge de la batterie déduite': 'battery charging deducted',
   'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Also applies to all its devices, except those with their own threshold (e.g. 2 W for sockets, 50 W for heaters).',
+  'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'To edit the constellation: dashboard edit mode, then “Edit” on this card.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
   'Capteurs de puissance (W), additionnés': 'Power sensors (W), added up',
@@ -327,6 +328,7 @@ const EC_I18N = {
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ausgeblendet erscheinen sie wieder, sobald sie Strom verbrauchen, im Bearbeitungsmodus und beim Zoom auf ihren Stromkreis.',
     'charge de la batterie déduite': 'Batterieladung abgezogen',
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Gilt auch für alle seine Geräte, außer denen mit eigener Schwelle (z. B. 2 W für Steckdosen, 50 W für Heizkörper).',
+    'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Zum Bearbeiten der Konstellation: Dashboard-Bearbeitungsmodus, dann „Bearbeiten“ auf dieser Karte.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
     'Capteurs de puissance (W), additionnés': 'Leistungssensoren (W), addiert',
@@ -463,6 +465,7 @@ const EC_I18N = {
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Ocultos, reaparecen en cuanto consumen, en modo edición y al hacer zoom en su circuito.',
     'charge de la batterie déduite': 'carga de la batería descontada',
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'También se aplica a todos sus aparatos, salvo los que tienen su propio umbral (p. ej. 2 W para enchufes, 50 W para radiadores).',
+    'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Para editar la constelación: modo edición del panel y luego «Editar» en esta tarjeta.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
     'Capteurs de puissance (W), additionnés': 'Sensores de potencia (W), sumados',
@@ -599,6 +602,7 @@ const EC_I18N = {
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Verborgen apparaten verschijnen weer zodra ze stroom verbruiken, in de bewerkmodus en bij inzoomen op hun groep.',
     'charge de la batterie déduite': 'batterijlading afgetrokken',
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Geldt ook voor al zijn apparaten, behalve die met een eigen drempel (bijv. 2 W voor stopcontacten, 50 W voor radiatoren).',
+    'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Om de constellatie te bewerken: bewerkmodus van het dashboard, dan ‘Bewerken’ op deze kaart.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
     'Capteurs de puissance (W), additionnés': 'Vermogenssensoren (W), opgeteld',
@@ -735,6 +739,7 @@ const EC_I18N = {
     'Masqués, ils réapparaissent dès qu’ils consomment, en édition et en zoom sur leur circuit.': 'Nascosti, ricompaiono appena consumano, in modalità modifica e con lo zoom sul loro circuito.',
     'charge de la batterie déduite': 'carica della batteria dedotta',
     'Vaut aussi pour tous ses appareils, sauf ceux qui ont leur propre seuil (ex. 2 W pour des prises, 50 W pour des radiateurs).': 'Vale anche per tutti i suoi apparecchi, tranne quelli con una propria soglia (es. 2 W per le prese, 50 W per i radiatori).',
+    'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Per modificare la costellazione: modalità modifica della dashboard, poi «Modifica» su questa scheda.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
     'Capteurs de puissance (W), additionnés': 'Sensori di potenza (W), sommati',
@@ -1531,6 +1536,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (this._M) { this._M = null; this._foc = null; this._dsel = null; if (this._hass) { this._build(); this._update(); } }
   }
   getCardSize() { return 12; }
+  static getConfigElement() { return document.createElement('energy-constellation-card-editor'); }
   static getStubConfig() {
     return { home: {}, sources: {}, nodes: [{ name: ecT('Circuit') + ' 1' }] };
   }
@@ -1579,7 +1585,8 @@ class EnergyConstellationCard extends HTMLElement {
     ceDisposer(M);   // provisoire : _taille() l'ajuste à la largeur une fois la carte mesurée
     this._M = M;
     this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, ...(n.es || [])].filter(Boolean)))];
-    if (cfg.height || cfg.hauteur) this.style.height = cfg.height || cfg.hauteur;
+    if (this._hote) this.style.height = 'min(72vh, 760px)';
+    else if (cfg.height || cfg.hauteur) this.style.height = cfg.height || cfg.hauteur;
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
     const tactile = matchMedia('(pointer: coarse)').matches;
     root.innerHTML = `<style>${CE_CSS}</style>
@@ -1621,12 +1628,12 @@ class EnergyConstellationCard extends HTMLElement {
     const $ = (id) => root.getElementById(id);
     this.$ = $;
     $('titre').textContent = cfg.title || ecT('Constellation énergie');
-    // édition : administrateurs seulement, sauf editable: false
+    // édition : dans l'éditeur de carte de HA (getConfigElement), c'est HA qui enregistre la carte.
+    // Sur le tableau de bord, le crayon (administrateurs, sauf editable: false) explique seulement où modifier.
     const admin = !!(this._hass && this._hass.user && this._hass.user.is_admin);
-    $('edg').hidden = !admin || cfg.editable === false;
-    $('edb').addEventListener('click', () => this._editer(!this._edit));
-    $('eann').addEventListener('click', () => this._editer(false));
-    $('eok').addEventListener('click', () => this._edEnregistrer());
+    $('edg').hidden = !!this._hote || !admin || cfg.editable === false;
+    $('eann').hidden = $('eok').hidden = true;
+    $('edb').addEventListener('click', () => this._toast(ecT('Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.')));
     $('eyaml').addEventListener('click', () => this._edYaml());
     $('eap').addEventListener('click', () => this._edApparence());
     $('per').querySelectorAll('button').forEach((b) => {
@@ -1656,6 +1663,7 @@ class EnergyConstellationCard extends HTMLElement {
     new ResizeObserver(() => this._taille()).observe($('wrap'));
     this._taille();
     if (this.isConnected && !this._raf) this._raf = requestAnimationFrame(this._tick);
+    if (this._hote) this._editer(true);
   }
 
   _taille() {
@@ -2704,7 +2712,7 @@ class EnergyConstellationCard extends HTMLElement {
 
   // ================= ÉDITION =================
   // On travaille sur une copie (this._draft) ; le modèle est reconstruit à chaque changement,
-  // et « Enregistrer » remplace la carte dans la config du tableau de bord (lovelace/config/save).
+  // et chaque changement part vers l'éditeur de carte de HA, qui enregistre la carte (bouton Enregistrer de HA).
   _editer(on) {
     if (on) {
       if (this._per !== 'live') { this._per = 'live'; this._perBtns(); }
@@ -2761,7 +2769,13 @@ class EnergyConstellationCard extends HTMLElement {
   _cle(n) { return n.kind === 'centre' ? 'home' : n.kind === 'source' ? 'src:' + n.slot : n.virt ? 'virt:' + n.path : n.d; }
   _edNoeud() { const k = this._esel; return k ? this._M.all.find((n) => this._cle(n) === k) || null : null; }
   _plusAt(x, y) { const p = this._plusHit; return p && Math.hypot(x - p.x, y - p.y) <= p.r ? p.n : null; }
-  _edDirty(b) { this._dirty = b; this.$('eok').disabled = !b; }
+  // chaque changement du brouillon part vers l'éditeur de HA (config-changed), regroupé sur 150 ms
+  _edDirty(b) {
+    this._dirty = b;
+    if (!b || !this._hote || !this._draft) return;
+    clearTimeout(this._edT);
+    this._edT = setTimeout(() => { if (this._draft) this._hote._envoyer(ecNettoyer(this._draft)); }, 150);
+  }
 
   _toast(msg, err) {
     const t = this.$('toast');
@@ -3254,40 +3268,6 @@ class EnergyConstellationCard extends HTMLElement {
     P.classList.remove('off');
   }
 
-  async _edEnregistrer() {
-    const propre = ecNettoyer(this._draft);
-    try { ecValider(propre); } catch (e) { this._toast(e.message, true); return; }
-    const hass = this._hass, seg = location.pathname.split('/')[1] || 'lovelace';
-    const url_path = seg === 'lovelace' ? null : seg;
-    const ok = this.$('eok');
-    ok.disabled = true;
-    try {
-      const conf = await hass.callWS({ type: 'lovelace/config', url_path });
-      // on retrouve la carte d'origine dans la config du tableau de bord, par son contenu exact
-      const cible = this._cfgTxt;
-      let trouves = 0;
-      const visite = (o) => {
-        if (!o || typeof o !== 'object') return;
-        (Array.isArray(o) ? o.map((_, i) => i) : Object.keys(o)).forEach((k) => {
-          const x = o[k];
-          if (x && typeof x === 'object' && !Array.isArray(x) && JSON.stringify(x) === cible) { o[k] = propre; trouves++; } else visite(x);
-        });
-      };
-      visite(conf);
-      if (trouves !== 1) {
-        this._toast(ecT(trouves ? 'Plusieurs cartes identiques dans ce tableau de bord : copiez le YAML à la place.' : 'Carte introuvable (tableau de bord en mode YAML ?) : copiez le YAML et collez-le dans la carte.'), true);
-        ok.disabled = false; return;
-      }
-      await hass.callWS({ type: 'lovelace/config/save', url_path, config: conf });
-      this._config = propre; this._cfgTxt = JSON.stringify(propre);
-      this._editer(false);
-      this._toast(ecT('Constellation enregistrée'));
-    } catch (e) {
-      this._toast(ecT('Enregistrement impossible : ') + (e.message || e.code || e), true);
-      ok.disabled = false;
-    }
-  }
-
   _edYaml() {
     const txt = ecYaml(ecNettoyer(this._draft || this._config)) + '\n';
     const fini = () => this._toast(ecT('Config YAML copiée dans le presse-papiers'));
@@ -3522,9 +3502,50 @@ class EnergyConstellationCard extends HTMLElement {
   }
 }
 
+// Éditeur de carte de HA (⋮ → Modifier) : la constellation elle-même, en mode édition.
+// Chaque changement est envoyé à HA par config-changed ; c'est HA qui enregistre cette carte, et elle seule.
+class EnergyConstellationCardEditor extends HTMLElement {
+  setConfig(config) {
+    const t = JSON.stringify(config);
+    if (t === this._dernier) return;   // notre propre changement, renvoyé par HA
+    this._dernier = t; this._cfg = config;
+    this._monter();
+  }
+  set hass(hass) {
+    this._hass = hass;
+    if (this._carte) this._carte.hass = hass; else this._monter();
+  }
+  _monter() {
+    if (!this._cfg || !this._hass) return;
+    const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+    root.querySelectorAll('p.err').forEach((x) => x.remove());
+    try {
+      if (!this._carte) {
+        root.innerHTML = '<style>:host{display:block}energy-constellation-card{display:block;border-radius:var(--ha-card-border-radius,12px);overflow:hidden}p.err{color:var(--error-color,#db4437);margin:8px 0}</style>';
+        const c = document.createElement('energy-constellation-card');
+        c._hote = this;
+        c.setConfig(this._cfg);
+        root.append(c);
+        this._carte = c;
+        c.hass = this._hass;
+      } else this._carte.setConfig(this._cfg);   // config changée ailleurs (éditeur de code) : on repart d'elle
+    } catch (e) {
+      const p = document.createElement('p'); p.className = 'err';
+      p.textContent = e.message || String(e);
+      root.append(p);
+    }
+  }
+  _envoyer(cfg) {
+    const out = Object.assign({ type: (this._cfg && this._cfg.type) || 'custom:energy-constellation-card' }, cfg);
+    this._dernier = JSON.stringify(out); this._cfg = out;
+    this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: out }, bubbles: true, composed: true }));
+  }
+}
+
 if (!customElements.get('energy-constellation-card')) customElements.define('energy-constellation-card', EnergyConstellationCard);
+if (!customElements.get('energy-constellation-card-editor')) customElements.define('energy-constellation-card-editor', EnergyConstellationCardEditor);
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.7.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

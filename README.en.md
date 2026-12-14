@@ -68,7 +68,7 @@ The constellation needs room: give it **a whole view**.
 2. Pick the **Panel (single card)** view type, give it a name and an icon (`mdi:creation` suits it well), save.
 3. In this view, **+ Add card** → search for **Energy Constellation** → **Save**.
 
-You now have a starter constellation with a single circuit. Leave the dashboard edit mode (**Done**) — the rest happens in the card itself.
+You now have a starter constellation with a single circuit. The rest happens in the card editor.
 
 > In a *Sections* view, give the card the full width and a height, for example `height: 80vh`.
 > On a wall tablet in kiosk mode, use `height: 100vh` (or `calc(100vh - 76px)` if something sits above the card).
@@ -81,8 +81,8 @@ You now have a starter constellation with a single circuit. Leave the dashboard 
 
 ### Step 1 — Enter edit mode
 
-Click the **✏️ pencil** at the top of the card. A gold frame and an editing bar appear.
-Everything you do now happens on a copy: nothing changes until you click **Save**, and **Cancel** throws everything away.
+Put the dashboard in edit mode (**✏️ Edit**), then click **Edit** on the card. The Home Assistant editor opens with the constellation itself, inside a gold frame with an editing bar (enlarge the dialog for more room).
+Nothing is kept until you click Home Assistant's **Save** button, and **Cancel** throws everything away. The ✏️ pencil at the top of the card just reminds you where to edit.
 
 ![Edit mode](images/edit.png)
 
@@ -291,9 +291,9 @@ The 10 themes — left to right, top to bottom: Cosmos, Minimal, Nebula, Norther
 
 ### Step 8 — Save
 
-Click **Save**. The card rewrites itself in your dashboard and leaves edit mode.
+Click **Save** at the bottom of the Home Assistant editor. Home Assistant saves the card, and only the card: the rest of the dashboard is left untouched.
 
-> **YAML button**: copies the full configuration to your clipboard. Use it to keep a backup, to share your layout, or with dashboards in YAML mode (the editor cannot save those: paste the YAML into the card yourself).
+> **YAML button**: copies the full configuration to your clipboard. Use it to keep a backup, to share your layout, or with dashboards in YAML mode (paste the YAML into the card yourself). Home Assistant's **code editor** is still available too.
 
 ## 5. Using the constellation
 
@@ -318,7 +318,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `title` | Energy constellation | Title at the top left |
 | `height` | full view height | Any CSS height: `80vh`, `900px`, `calc(100vh - 76px)` |
 | `language` | Home Assistant language | `en`, `fr`, `de`, `es`, `nl` or `it` |
-| `editable` | `true` | `false` hides the pencil |
+| `editable` | `true` | `false` hides the pencil (the “where to edit” reminder) |
 | `period` | `live` | Starting view: `live` (power), `day`, `month`, `year` (energy) |
 | `period_selector` | `true` | `false` hides the Live · Day · Month · Year buttons |
 | `price` | Energy dashboard average price | Price per kWh: a number (€/kWh) or an entity (€/kWh or c€/kWh) |
@@ -391,8 +391,7 @@ Two complete examples: [`examples/minimal.yaml`](examples/minimal.yaml) and [`ex
 | Problem | Solution |
 |---|---|
 | *Custom element doesn't exist: energy-constellation-card* | The resource is missing or the browser has the old list. Check **Settings → Dashboards → Resources**, then **Ctrl + F5**. On the companion app: **Settings → Companion app → Debugging → Reset frontend cache**. |
-| No pencil | Only administrators can edit, and `editable: false` hides it. |
-| *Card not found* when saving | The dashboard is in YAML mode, or contains two identical constellations. Use the **YAML** button and paste the result into the card. |
+| How do I edit? | Dashboard edit mode, then **Edit** on the card (administrators). |
 | Export shows as import, charging as discharging | Tick **Invert the sign** on the source (or `invert: true`). |
 | A device is always "on" | Its standby consumption is above 5 W: raise **On above** (`threshold`), on the device or on its whole circuit. |
 | The search does not show my sensor | It only lists sensors that match the type: in W/kW for *Power*, `switch.`/`light.`/`fan.` for *Switch*, `climate.` for *Climate*, °C for *Temperature*, % for *Percentage*. |

@@ -68,7 +68,7 @@ La constellation a besoin de place : donnez-lui **une vue entière**.
 2. Choisissez le type de vue **Panneau (une seule carte)**, donnez-lui un nom et une icône (`mdi:creation` lui va bien), enregistrez.
 3. Dans cette vue, **+ Ajouter une carte** → cherchez **Energy Constellation** → **Enregistrer**.
 
-Vous avez une constellation de départ avec un seul circuit. Quittez le mode édition du tableau de bord (**Terminé**) : la suite se passe dans la carte elle-même.
+Vous avez une constellation de départ avec un seul circuit. La suite se passe dans l'éditeur de la carte.
 
 > Dans une vue *Sections*, donnez à la carte toute la largeur et une hauteur, par exemple `height: 80vh`.
 > Sur une tablette murale en mode kiosque, utilisez `height: 100vh` (ou `calc(100vh - 76px)` si quelque chose est au-dessus de la carte).
@@ -81,8 +81,8 @@ Vous avez une constellation de départ avec un seul circuit. Quittez le mode éd
 
 ### Étape 1 — Passer en mode édition
 
-Cliquez sur le **✏️ crayon** en haut de la carte. Un cadre doré et une barre d'édition apparaissent.
-Tout ce que vous faites maintenant porte sur une copie : rien ne change avant **Enregistrer**, et **Annuler** abandonne tout.
+Passez le tableau de bord en mode édition (**✏️ Modifier**), puis cliquez sur **Modifier** sur la carte. L'éditeur de Home Assistant s'ouvre avec la constellation elle-même, entourée d'un cadre doré et d'une barre d'édition (agrandissez la fenêtre pour avoir plus de place).
+Rien n'est gardé avant le bouton **Enregistrer** de Home Assistant, et **Annuler** abandonne tout. Le ✏️ crayon en haut de la carte rappelle simplement où modifier.
 
 ![Mode édition](images/edit-fr.png)
 
@@ -291,9 +291,9 @@ Les 10 thèmes — de gauche à droite et de haut en bas : Cosmos, Sobre, Nébul
 
 ### Étape 8 — Enregistrer
 
-Cliquez sur **Enregistrer**. La carte se réécrit dans votre tableau de bord et quitte le mode édition.
+Cliquez sur **Enregistrer** en bas de l'éditeur de Home Assistant. C'est Home Assistant qui enregistre la carte, et elle seule : le reste du tableau de bord n'est pas touché.
 
-> **Bouton YAML** : copie toute la configuration dans le presse-papiers. Pour garder une sauvegarde, partager votre disposition, ou pour les tableaux de bord en mode YAML (l'éditeur ne peut pas les enregistrer : collez vous-même le YAML dans la carte).
+> **Bouton YAML** : copie toute la configuration dans le presse-papiers. Pour garder une sauvegarde, partager votre disposition, ou pour les tableaux de bord en mode YAML (collez vous-même le YAML dans la carte). L'**éditeur de code** de Home Assistant reste aussi disponible.
 
 ## 5. Utiliser la constellation
 
@@ -318,7 +318,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `title` | Constellation énergie | Titre en haut à gauche |
 | `height` | hauteur de la vue | Toute hauteur CSS : `80vh`, `900px`, `calc(100vh - 76px)` |
 | `language` | langue de Home Assistant | `fr`, `en`, `de`, `es`, `nl` ou `it` |
-| `editable` | `true` | `false` masque le crayon |
+| `editable` | `true` | `false` masque le crayon (le rappel « où modifier ») |
 | `period` | `live` | Vue au démarrage : `live` (puissance), `day`, `month`, `year` (énergie) |
 | `period_selector` | `true` | `false` masque les boutons Direct · Jour · Mois · Année |
 | `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre (€/kWh) ou une entité (€/kWh ou c€/kWh) |
@@ -391,8 +391,7 @@ Deux exemples complets : [`examples/minimal.yaml`](examples/minimal.yaml) et [`e
 | Problème | Solution |
 |---|---|
 | *Custom element doesn't exist: energy-constellation-card* | La ressource manque ou le navigateur a l'ancienne liste. Vérifiez **Paramètres → Tableaux de bord → Ressources**, puis **Ctrl + F5**. Dans l'application compagnon : **Paramètres → Application compagnon → Débogage → Réinitialiser le cache du frontend**. |
-| Pas de crayon | Seuls les administrateurs peuvent modifier, et `editable: false` le masque. |
-| *Carte introuvable* à l'enregistrement | Le tableau de bord est en mode YAML, ou contient deux constellations identiques. Utilisez le bouton **YAML** et collez le résultat dans la carte. |
+| Comment modifier ? | Mode édition du tableau de bord, puis **Modifier** sur la carte (administrateurs). |
 | L'export s'affiche en import, la charge en décharge | Cochez **Inverser le signe** sur la source (ou `invert: true`). |
 | Un appareil est toujours « en marche » | Sa veille dépasse 5 W : augmentez **En marche au-delà de** (`threshold`), sur l'appareil ou sur tout son circuit. |
 | La recherche ne montre pas mon capteur | Elle ne liste que les capteurs qui correspondent au type : en W/kW pour *Mesure*, `switch.`/`light.`/`fan.` pour *Interrupteur*, `climate.` pour *Climatisation*, °C pour *Température*, % pour *Pourcentage*. |

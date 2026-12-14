@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.8.0-beta.3
+ * Documentation: README.md · Version: 1.8.0-beta.4
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -1335,7 +1335,7 @@ const CE_CSS = `
 .wrap.etroit .det.off{transform:translateY(30px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.wrap{position:relative;height:100%;overflow:hidden;color:var(--ink);font-family:${CE_SANS};font-size:13px;user-select:none;-webkit-user-select:none;
+.wrap{position:relative;height:100%;overflow:hidden;isolation:isolate;color:var(--ink);font-family:${CE_SANS};font-size:13px;user-select:none;-webkit-user-select:none;
   background:radial-gradient(ellipse 75% 65% at 50% 40%,#23443f 0%,#15302f 34%,#0c1819 66%,#060a0b 100%)}
 .wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
 /* thème sobre : fond uni du thème Home Assistant, sans vignette */
@@ -3607,4 +3607,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.0-beta.4 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

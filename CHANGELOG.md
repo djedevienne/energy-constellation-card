@@ -9,12 +9,14 @@ Each section is a short summary of what changed. It is also used as the text of 
 - **C'est Home Assistant qui enregistre**, et uniquement cette carte : la carte ne réécrit plus le tableau de bord entier, donc plus de risque d'écraser une modification faite ailleurs en même temps.
 - **Plein écran** dans l'éditeur (bouton doré « Plein écran » en haut, mis en avant quand la place manque), et sur une carte étroite le panneau de réglage s'ouvre en bas, l'orbe choisie et son **+** restant visibles au-dessus.
 - Le ✏️ crayon de la carte rappelle où modifier.
+- Correctif : le haut de la carte ne passe plus par-dessus l'en-tête de Home Assistant quand la page défile.
 
 🇬🇧
 - **Editing moves into the Home Assistant card editor**: dashboard edit mode → **Edit** on the card. The constellation opens there in edit mode, with the same tools (settings, drag, Appearance, YAML).
 - **Home Assistant does the saving**, and only for this card: the card no longer rewrites the whole dashboard, so a change made elsewhere at the same time can no longer be overwritten.
 - **Full screen** in the editor (gold “Full screen” button at the top, highlighted when space is short), and on a narrow card the settings panel opens at the bottom, keeping the selected orb and its **+** visible above.
 - The card's ✏️ pencil reminds you where to edit.
+- Fix: the top of the card no longer draws over the Home Assistant header when the page scrolls.
 
 ## 1.7.0 — Masquer les appareils éteints · Hide idle devices
 

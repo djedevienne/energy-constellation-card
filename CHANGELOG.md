@@ -2,6 +2,18 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.8.1 — Correctifs de l'éditeur · Editor fixes
+
+🇫🇷
+- **Plein écran** quand le navigateur le refuse : la constellation remplit toute la fenêtre de Home Assistant au lieu d'en déborder ; **Apparence**, le YAML et le panneau de réglage restent visibles.
+- Le bouton YAML devient **« Copier le YAML »**.
+- La barre d'édition s'adapte à la largeur de la carte (l'astuce se masque si la place manque).
+
+🇬🇧
+- **Full screen** when the browser refuses it: the constellation fills the whole Home Assistant dialog instead of overflowing it; **Appearance**, YAML and the settings panel stay visible.
+- The YAML button becomes **"Copy YAML"**.
+- The editing bar adapts to the card width (the tip hides when space is short).
+
 ## 1.8.0 — Éditeur de carte de Home Assistant · Home Assistant card editor
 
 🇫🇷

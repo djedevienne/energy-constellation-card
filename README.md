@@ -293,7 +293,7 @@ Les 10 thèmes — de gauche à droite et de haut en bas : Cosmos, Sobre, Nébul
 
 Cliquez sur **Enregistrer** en bas de l'éditeur de Home Assistant. C'est Home Assistant qui enregistre la carte, et elle seule : le reste du tableau de bord n'est pas touché.
 
-> **Bouton YAML** : copie toute la configuration dans le presse-papiers. Pour garder une sauvegarde, partager votre disposition, ou pour les tableaux de bord en mode YAML (collez vous-même le YAML dans la carte). L'**éditeur de code** de Home Assistant reste aussi disponible.
+> **Bouton « Copier le YAML »** : copie toute la configuration dans le presse-papiers. Pour garder une sauvegarde, partager votre disposition, ou pour les tableaux de bord en mode YAML (collez vous-même le YAML dans la carte). L'**éditeur de code** de Home Assistant reste aussi disponible.
 
 ## 5. Utiliser la constellation
 

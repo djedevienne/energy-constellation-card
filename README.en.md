@@ -293,7 +293,7 @@ The 10 themes — left to right, top to bottom: Cosmos, Minimal, Nebula, Norther
 
 Click **Save** at the bottom of the Home Assistant editor. Home Assistant saves the card, and only the card: the rest of the dashboard is left untouched.
 
-> **YAML button**: copies the full configuration to your clipboard. Use it to keep a backup, to share your layout, or with dashboards in YAML mode (paste the YAML into the card yourself). Home Assistant's **code editor** is still available too.
+> **"Copy YAML" button**: copies the full configuration to your clipboard. Use it to keep a backup, to share your layout, or with dashboards in YAML mode (paste the YAML into the card yourself). Home Assistant's **code editor** is still available too.
 
 ## 5. Using the constellation
 

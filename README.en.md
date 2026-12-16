@@ -278,6 +278,7 @@ appearance:
   lines: 1.6
   idle: 0.85
   hide_idle: true    # hide idle devices
+  home_color: sources # home in the colours of its sources (gradient); default: theme colour
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
   orb: icon          # orb content: none, icon, power, name, percent
   orb_scale: 1.5     # orb size (0.6 to 2.5)
@@ -324,7 +325,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `price` | Energy dashboard average price | Price per kWh: a number (€/kWh) or an entity (€/kWh or c€/kWh) |
 | `since` | — | Date `YYYY-MM-DDTHH:mm`: the Day / Month / Year views count nothing before it |
 | `unmeasured` | `false` | `true` adds the "Other" orbs (unmeasured share) |
-| `appearance` | see below | `stretch`, `lines`, `idle`, `hide_idle`, `theme` — easiest to set from the editor (**✏️ → Appearance**) |
+| `appearance` | see below | `stretch`, `lines`, `idle`, `hide_idle`, `theme`, `home_color` — easiest to set from the editor (**✏️ → Appearance**) |
 | `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
 | `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (see below) |
@@ -342,6 +343,8 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `imbalance` | Balance thresholds in %, default `{ warn: 10, alert: 25 }` |
 | `energy` | kWh meter: import (grid), production (solar), discharge (battery) — otherwise taken from the Energy dashboard |
 | `energy_return` / `energy_charge` | kWh meter of the export (grid) / of the charge (battery) |
+| `color` | Source colour (import for the grid, discharge for the battery), e.g. `"#7DB0FF"` |
+| `color_export` / `color_charge` | Colour when exporting (grid, purple by default) / charging (battery): the orb and its beam change colour with the direction |
 | `alert`, `alert_for` | Grid: alert above `alert` W, after `alert_for` minutes |
 | `children` | Items under the source (PV arrays, batteries…): same keys as nodes, power sensors |
 | `offset` | Position chosen with the mouse: `[dx, dy]`, shift from the automatic place |

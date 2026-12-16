@@ -278,6 +278,7 @@ appearance:
   lines: 1.6
   idle: 0.85
   hide_idle: true    # masquer les appareils éteints
+  home_color: sources # maison aux couleurs de ses sources (dégradé) ; par défaut : couleur du thème
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
   orb: icon          # contenu des orbes : none, icon, power, name, percent
   orb_scale: 1.5     # taille des orbes (0.6 à 2.5)
@@ -324,7 +325,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre (€/kWh) ou une entité (€/kWh ou c€/kWh) |
 | `since` | — | Date `AAAA-MM-JJTHH:mm` : les vues Jour / Mois / Année ne comptent rien avant |
 | `unmeasured` | `false` | `true` ajoute les orbes « Autres » (part non mesurée) |
-| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `hide_idle`, `theme` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
+| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `hide_idle`, `theme`, `home_color` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
 | `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
 | `home` | — | Le centre : `name`, `entity` (puissance totale, facultatif), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (voir ci-dessous) |
@@ -342,6 +343,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `imbalance` | Seuils d'équilibrage en %, défaut `{ warn: 10, alert: 25 }` |
 | `energy` | Compteur kWh : import (réseau), production (solaire), décharge (batterie) — sinon repris du tableau Énergie |
 | `energy_return` / `energy_charge` | Compteur kWh de l'export (réseau) / de la charge (batterie) |
+| `color` | Couleur de la source (import pour le réseau, décharge pour la batterie), ex. `"#7DB0FF"` |
+| `color_export` / `color_charge` | Couleur à l'export (réseau, violet par défaut) / en charge (batterie) : l'orbe et son faisceau changent de couleur selon le sens |
 | `alert`, `alert_for` | Réseau : alerte au-delà de `alert` W, après `alert_for` minutes |
 | `children` | Éléments sous la source (champs PV, batteries…) : mêmes clés que les nœuds, capteurs de puissance |
 | `offset` | Position choisie à la souris : `[dx, dy]`, décalage par rapport à la place automatique |

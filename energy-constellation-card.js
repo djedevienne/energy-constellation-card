@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.8.1
+ * Documentation: README.md · Version: 1.9.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -38,6 +38,7 @@
  */
 let CE_PALETTE = ['#F3D36B', '#4FD6E6', '#FF7C9E', '#A88BFF', '#7FE0B0', '#FFB04A', '#5EA8FF', '#FF9F6B'];
 let CE_CENTRE = '#E9C27A', CE_LINKY = '#7DB0FF', CE_SOLAIRE = '#FFB04A', CE_BATT = '#5EE6B5';
+const CE_EXPORT = '#B48CFF';   // réseau à l'export par défaut (violet, comme le tableau Énergie de HA)
 const CE_SANS = 'Roboto, "Segoe UI", system-ui, sans-serif', CE_MONO = '"JetBrains Mono", ui-monospace, Consolas, monospace';
 const CE_NS = 'http://www.w3.org/2000/svg';
 
@@ -192,6 +193,7 @@ const EC_EN = {
   'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'To edit the constellation: dashboard edit mode, then “Edit” on this card.',
   'Plein écran': 'Full screen', 'Quitter le plein écran': 'Exit full screen',
   'Copier le YAML': 'Copy YAML',
+  'Couleur à l’import': 'Import colour', 'Couleur à l’export': 'Export colour', 'Couleur en décharge': 'Discharging colour', 'Couleur en charge': 'Charging colour', 'Couleur': 'Colour', 'Couleur par défaut': 'Default colour', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'The orb, its beam and its particles change colour with the current direction.', 'Couleur de la maison': 'Home colour', 'Selon les sources d’énergie (dégradé)': 'From the energy sources (gradient)', 'Couleur du thème': 'Theme colour', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'The home takes the colours of what powers it: solar, battery, grid.',
   'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'More comfortable in full screen: “Full screen” button at the top.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
@@ -334,6 +336,7 @@ const EC_I18N = {
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Zum Bearbeiten der Konstellation: Dashboard-Bearbeitungsmodus, dann „Bearbeiten“ auf dieser Karte.',
     'Plein écran': 'Vollbild', 'Quitter le plein écran': 'Vollbild beenden',
     'Copier le YAML': 'YAML kopieren',
+    'Couleur à l’import': 'Farbe bei Bezug', 'Couleur à l’export': 'Farbe bei Einspeisung', 'Couleur en décharge': 'Farbe beim Entladen', 'Couleur en charge': 'Farbe beim Laden', 'Couleur': 'Farbe', 'Couleur par défaut': 'Standardfarbe', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'Kugel, Strahl und Partikel wechseln die Farbe je nach aktueller Richtung.', 'Couleur de la maison': 'Farbe des Hauses', 'Selon les sources d’énergie (dégradé)': 'Nach den Energiequellen (Verlauf)', 'Couleur du thème': 'Farbe des Themas', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Das Haus nimmt die Farben dessen an, was es versorgt: Solar, Batterie, Netz.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Im Vollbild bequemer: Schaltfläche „Vollbild“ oben.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
@@ -474,6 +477,7 @@ const EC_I18N = {
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Para editar la constelación: modo edición del panel y luego «Editar» en esta tarjeta.',
     'Plein écran': 'Pantalla completa', 'Quitter le plein écran': 'Salir de pantalla completa',
     'Copier le YAML': 'Copiar YAML',
+    'Couleur à l’import': 'Color al importar', 'Couleur à l’export': 'Color al exportar', 'Couleur en décharge': 'Color en descarga', 'Couleur en charge': 'Color en carga', 'Couleur': 'Color', 'Couleur par défaut': 'Color por defecto', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'El orbe, su haz y sus partículas cambian de color según el sentido del momento.', 'Couleur de la maison': 'Color de la casa', 'Selon les sources d’énergie (dégradé)': 'Según las fuentes de energía (degradado)', 'Couleur du thème': 'Color del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa toma los colores de lo que la alimenta: solar, batería, red.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Más cómodo en pantalla completa: botón «Pantalla completa» arriba.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
@@ -614,6 +618,7 @@ const EC_I18N = {
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Om de constellatie te bewerken: bewerkmodus van het dashboard, dan ‘Bewerken’ op deze kaart.',
     'Plein écran': 'Volledig scherm', 'Quitter le plein écran': 'Volledig scherm verlaten',
     'Copier le YAML': 'YAML kopiëren',
+    'Couleur à l’import': 'Kleur bij afname', 'Couleur à l’export': 'Kleur bij teruglevering', 'Couleur en décharge': 'Kleur bij ontladen', 'Couleur en charge': 'Kleur bij laden', 'Couleur': 'Kleur', 'Couleur par défaut': 'Standaardkleur', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'De bol, zijn straal en zijn deeltjes veranderen van kleur met de huidige richting.', 'Couleur de la maison': 'Kleur van het huis', 'Selon les sources d’énergie (dégradé)': 'Volgens de energiebronnen (verloop)', 'Couleur du thème': 'Kleur van het thema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Het huis krijgt de kleuren van wat het voedt: zon, batterij, net.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Prettiger op volledig scherm: knop ‘Volledig scherm’ bovenaan.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
@@ -754,6 +759,7 @@ const EC_I18N = {
     'Pour modifier la constellation : mode édition du tableau de bord, puis « Modifier » sur cette carte.': 'Per modificare la costellazione: modalità modifica della dashboard, poi «Modifica» su questa scheda.',
     'Plein écran': 'Schermo intero', 'Quitter le plein écran': 'Esci da schermo intero',
     'Copier le YAML': 'Copia YAML',
+    'Couleur à l’import': 'Colore in prelievo', 'Couleur à l’export': 'Colore in immissione', 'Couleur en décharge': 'Colore in scarica', 'Couleur en charge': 'Colore in carica', 'Couleur': 'Colore', 'Couleur par défaut': 'Colore predefinito', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'La sfera, il suo fascio e le sue particelle cambiano colore secondo il verso del momento.', 'Couleur de la maison': 'Colore della casa', 'Selon les sources d’énergie (dégradé)': 'Secondo le fonti di energia (sfumatura)', 'Couleur du thème': 'Colore del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa prende i colori di ciò che la alimenta: solare, batteria, rete.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Più comodo a schermo intero: pulsante «Schermo intero» in alto.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
@@ -1154,8 +1160,11 @@ function ceModele(cfg, hass, edit) {
   centre.kids = (cfg.nodes || []).map((d, i) => build(d, centre, 1, /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : CE_PALETTE[i % CE_PALETTE.length], cfg.nodes));
   if (h.entity) { centre.e = h.entity; centre.k = 'w'; centre.p = plat(h.entity); } else { centre.k = 'sum'; centre.es = mesures(centre); centre.vs = estimees(centre); centre.p = 'calc'; }
   const src = [], S = cfg.sources || {};
-  const mk = (slot, nom, ico, k, hue, deg) => {
-    const d = S[slot], base = { pw0: 0, par: null, dep: 0, hue, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
+  const mk = (slot, nom, ico, k, hue0, deg) => {
+    // color : couleur de la source (import, production, décharge) ; color_export / color_charge : l'autre sens
+    const hx = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null), d = S[slot];
+    const hue = (d && hx(d.color)) || hue0, hue2 = (d && hx(slot === 'grid' ? d.color_export : slot === 'battery' ? d.color_charge : null)) || (slot === 'grid' ? CE_EXPORT : hue);
+    const base = { pw0: 0, par: null, dep: 0, hue, hue0: hue, hue2, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
     if (d && d.entity) {
       const s = Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined });
       // enfants d'une source (champs PV, batteries…) : petites orbes au-delà de la source, l'énergie remonte vers elle
@@ -1275,7 +1284,8 @@ function ecApparence(cfg) {
     stretch: a.stretch === undefined || a.stretch === 'auto' ? 'auto' : num(a.stretch, CE_KX, 0.9, 2.8),
     lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), hideIdle: a.hide_idle === true, theme: EC_THEMES[a.theme] ? a.theme : 'cosmos',
     orb: EC_ORB.includes(a.orb) ? a.orb : 'none', orbScale: num(a.orb_scale, 1, 0.6, 2.5),
-    labels: ['all', 'name', 'none'].includes(a.labels) ? a.labels : 'all'
+    labels: ['all', 'name', 'none'].includes(a.labels) ? a.labels : 'all',
+    homeColor: a.home_color === 'sources' ? 'sources' : 'theme'
   };
 }
 
@@ -1798,6 +1808,7 @@ class EnergyConstellationCard extends HTMLElement {
     if (live) this._bilan(); else this._energie();
     this._flux = live ? this._repartir() : null;
     if (!live) Mx.src.forEach((s) => { s.wc = null; });
+    this._teintes();
     // orbes « Autres » : ce que le parent mesure et que ses enfants n'expliquent pas
     Mx.all.forEach((n) => {
       if (!n.virt) return;
@@ -1985,6 +1996,38 @@ class EnergyConstellationCard extends HTMLElement {
     if (so && sb > 20) l.push({ a: so, w: sb });
     if (g && gb > 20) l.push({ a: g, w: gb });
     return l.length ? { b, l } : null;
+  }
+
+  // couleurs du moment : réseau à l'export / batterie en charge (hue2), et maison aux couleurs de ce qui l'alimente
+  _teintes() {
+    const M = this._M, C = M.centre, sv = (k) => M.src.find((s) => s.k === k), g = sv('net'), so = sv('prod'), b = sv('batt');
+    M.src.forEach((s) => { if (s.hue0) s.hue = s.hue0; });
+    if (g && g.live && g.res.exp) g.hue = g.hue2;
+    if (b && b.live && !b.res.rev) b.hue = b.hue2;
+    C.mixT = null;
+    if (!this._ap || this._ap.homeColor === 'theme') return;
+    const H = C.w || 0;
+    const G = g && g.live && !g.res.exp ? (g.wc != null ? g.wc : g.w) : 0;
+    const B = b && b.live && b.res.rev ? b.w : 0;
+    const Sx = so && so.live ? so.w : 0;
+    const Sh = H > 0 ? Math.min(Sx, Math.max(0, H - G - B)) : Sx;
+    const parts = [[so, Sh, 0], [g, G, 1], [b, B, 2]].filter(([n, w]) => n && w > 0);
+    const tot = parts.reduce((a, p) => a + p[1], 0);
+    if (tot > 0) C.mixT = parts.map(([n, w, o]) => ({ c: n.hue, f: w / tot, o }));
+  }
+
+  // couleurs de la maison, lissées d'une image à l'autre : { hue (moyenne), segs [{c, f}] }
+  _mixCentre() {
+    const T = this._M.centre.mixT, D = this._mixD || (this._mixD = new Map());
+    if (!T) { D.clear(); return null; }
+    const cible = new Map(T.map((s) => [s.c, s]));
+    cible.forEach((s, c) => { if (!D.has(c)) D.set(c, { c, f: D.size ? 0 : s.f, o: s.o }); });
+    D.forEach((d, c) => { const s = cible.get(c); d.f += ((s ? s.f : 0) - d.f) * (this._rm ? 1 : 0.06); if (s) d.o = s.o; if (!s && d.f < 0.004) D.delete(c); });
+    const segs = [...D.values()].filter((d) => d.f > 0.004).sort((a, z) => a.o - z.o), tot = segs.reduce((a, d) => a + d.f, 0);
+    if (!tot) return null;
+    const rgb = [0, 0, 0];
+    segs.forEach((d) => { d.n = d.f / tot; ceRgb(d.c).forEach((v, i) => { rgb[i] += v * d.n; }); });
+    return { hue: '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''), segs: segs.map((d) => ({ c: d.c, f: d.n })) };
   }
 
   // alerte active : au-dessus du seuil depuis au moins alert_for minutes (direct seulement)
@@ -2287,7 +2330,9 @@ class EnergyConstellationCard extends HTMLElement {
     if (a < 0.01 || R < 0.5) return;
     const vivant = n.live || n.kind === 'centre';
     const down = n.res && n.res.s === 'down';
-    const hue = down ? '#C9535B' : vivant ? n.hue : ceMix(n.hue, '#56636B', 0.72);
+    // maison : aux couleurs de ses sources du moment (dégradé si plusieurs)
+    const mix = n.kind === 'centre' && !down ? this._mixCentre() : null;
+    const hue = down ? '#C9535B' : mix ? mix.hue : vivant ? n.hue : ceMix(n.hue, '#56636B', 0.72);
     const pw = n.kind === 'centre' ? Math.max(0.35, n.pw0) : n.pw0, light = ceMix(hue, '#ffffff', 0.6);
     const foc = n === this._fn && this._fk > 0.05;
     c.save();
@@ -2321,10 +2366,27 @@ class EnergyConstellationCard extends HTMLElement {
       c.setLineDash([]);
     }
     // sphère
-    const g = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R * 1.05);
-    g.addColorStop(0, ceRgba(ceMix(hue, '#ffffff', 0.78), a)); g.addColorStop(0.42, ceRgba(hue, a));
-    g.addColorStop(0.85, ceRgba(ceMix(hue, '#000000', 0.5), a)); g.addColorStop(1, ceRgba(ceMix(hue, '#000000', 0.75), a));
-    c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
+    if (mix && mix.segs.length > 1) {
+      // bandes verticales, dans l'ordre des orbes au-dessus : solaire à gauche, réseau au centre, batterie à droite ; puis le modelé
+      const lg = c.createLinearGradient(x - R, y, x + R, y);
+      let acc = 0;
+      mix.segs.forEach((s, i) => {
+        if (i === 0) lg.addColorStop(0, ceRgba(s.c, a));
+        lg.addColorStop(ceClamp(acc + s.f / 2, 0, 1), ceRgba(s.c, a));
+        acc += s.f;
+        if (i === mix.segs.length - 1) lg.addColorStop(1, ceRgba(s.c, a));
+      });
+      c.fillStyle = lg; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
+      const sh = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R * 1.05);
+      sh.addColorStop(0, `rgba(255,255,255,${(0.6 * a).toFixed(3)})`); sh.addColorStop(0.42, 'rgba(255,255,255,0)');
+      sh.addColorStop(0.85, `rgba(0,0,0,${(0.45 * a).toFixed(3)})`); sh.addColorStop(1, `rgba(0,0,0,${(0.72 * a).toFixed(3)})`);
+      c.fillStyle = sh; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
+    } else {
+      const g = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R * 1.05);
+      g.addColorStop(0, ceRgba(ceMix(hue, '#ffffff', 0.78), a)); g.addColorStop(0.42, ceRgba(hue, a));
+      g.addColorStop(0.85, ceRgba(ceMix(hue, '#000000', 0.5), a)); g.addColorStop(1, ceRgba(ceMix(hue, '#000000', 0.75), a));
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
+    }
     c.strokeStyle = `rgba(255,255,255,${(0.2 * a).toFixed(3)})`; c.lineWidth = 1; c.stroke();
     if (R > 6) {
       const sg = c.createRadialGradient(x - R * 0.32, y - R * 0.42, 0, x - R * 0.32, y - R * 0.42, R * 0.42);
@@ -3122,6 +3184,27 @@ class EnergyConstellationCard extends HTMLElement {
       plus(texte('name', 'Nom', n.name));
       plus(ico());
       orbe();
+      // couleurs : une par sens pour le réseau (import / export) et la batterie (décharge / charge)
+      const hx = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
+      const defs = { grid: CE_LINKY, solar: CE_SOLAIRE, battery: CE_BATT };
+      const coul = (key, lib, def, aide) => {
+        const w = ceEl('div', 'ico-in'), c = ceEl('input'); c.type = 'color'; c.value = hx(get()[key]) || def;
+        c.addEventListener('input', () => { get()[key] = c.value; clearTimeout(tm); tm = setTimeout(() => this._edModif(false), 120); });
+        w.append(c);
+        if (hx(get()[key])) {
+          const r = ceEl('button', 'btn'); r.type = 'button'; r.title = ecT('Couleur par défaut'); r.innerHTML = '<ha-icon icon="mdi:restore"></ha-icon>';
+          r.addEventListener('click', () => { delete get()[key]; this._edModif(true); });
+          w.append(r);
+        }
+        plus(champ(lib, w, aide));
+      };
+      if (n.slot === 'grid') {
+        coul('color', 'Couleur à l’import', defs.grid);
+        coul('color_export', 'Couleur à l’export', CE_EXPORT, 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.');
+      } else if (n.slot === 'battery') {
+        coul('color', 'Couleur en décharge', defs.battery);
+        coul('color_charge', 'Couleur en charge', hx(get().color) || defs.battery, 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.');
+      } else coul('color', 'Couleur', defs.solar);
       if (n.slot !== 'solar') {
         const l = ceEl('label', 'chk'), c = ceEl('input'); c.type = 'checkbox'; c.checked = !!get().invert;
         c.addEventListener('change', () => { if (c.checked) get().invert = true; else delete get().invert; this._edModif(false); });
@@ -3303,6 +3386,11 @@ class EnergyConstellationCard extends HTMLElement {
     th.addEventListener('change', () => { if (th.value === 'cosmos') delete ap().theme; else ap().theme = th.value; appliquer(false); this._rebatir(); });
     const perso = (D.nodes || []).filter((x) => x.color).length;
     champ('Thème', th, perso ? ecT('{a} circuit(s) gardent leur propre couleur.', { a: perso }) : 'Les circuits prennent les couleurs du thème.');
+    const hc = ceEl('select');
+    [['theme', 'Couleur du thème'], ['sources', 'Selon les sources d’énergie (dégradé)']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); hc.append(o); });
+    hc.value = A0.homeColor;
+    hc.addEventListener('change', () => { if (hc.value === 'sources') ap().home_color = 'sources'; else delete ap().home_color; appliquer(false); this._update(); });
+    champ('Couleur de la maison', hc, 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.');
     if (perso) {
       const bc = ceEl('button', 'btn'); bc.type = 'button'; bc.innerHTML = '<ha-icon icon="mdi:palette-swatch-outline"></ha-icon>'; bc.append(ecT('Couleurs du thème pour tous les circuits'));
       bc.addEventListener('click', () => { (D.nodes || []).forEach((x) => delete x.color); this._edDirty(true); this._rebatir(); this._edApparence(); });
@@ -3617,4 +3705,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.8.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.9.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

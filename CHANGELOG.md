@@ -4,13 +4,15 @@ Each section is a short summary of what changed. It is also used as the text of 
 
 ## 1.9.0 — Couleurs des sources · Source colours
 
+🙏 Merci à @tmerigout pour l'idée des couleurs import / export · Thanks to @tmerigout for the import / export colour idea!
+
 🇫🇷
-- **Réseau : une couleur à l'import, une autre à l'export** (violet par défaut) — l'orbe, son faisceau et ses particules changent de couleur selon le sens. Merci à **tmerigout** pour la suggestion !
+- **Réseau : une couleur à l'import, une autre à l'export** (violet par défaut) — l'orbe, son faisceau et ses particules changent de couleur selon le sens.
 - **Batterie : une couleur en décharge, une autre en charge**, et **couleur du solaire** au choix. Réglage dans le panneau de chaque source (bouton pour revenir à la couleur par défaut).
 - **Maison aux couleurs de ses sources** (option, Apparence → *Couleur de la maison*) : bandes verticales solaire · réseau · batterie, dans l'ordre des orbes, proportionnelles à ce que chacune fournit, avec des transitions douces. Par défaut, la maison garde la couleur du thème.
 
 🇬🇧
-- **Grid: one colour when importing, another when exporting** (purple by default) — the orb, its beam and its particles change colour with the direction. Thanks to **tmerigout** for the suggestion!
+- **Grid: one colour when importing, another when exporting** (purple by default) — the orb, its beam and its particles change colour with the direction.
 - **Battery: one colour when discharging, another when charging**, and a **solar colour** of your choice. Set in each source's panel (with a button to go back to the default colour).
 - **Home in the colours of its sources** (option, Appearance → *Home colour*): vertical bands solar · grid · battery, in the order of the orbs, proportional to what each one supplies, with smooth transitions. By default, the home keeps the theme colour.
 

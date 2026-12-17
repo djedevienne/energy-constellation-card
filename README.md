@@ -280,7 +280,7 @@ appearance:
   hide_idle: true    # masquer les appareils éteints
   home_color: sources # maison aux couleurs de ses sources (dégradé) ; par défaut : couleur du thème
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
-  orb: icon          # contenu des orbes : none, icon, power, name, percent
+  orb: icon          # contenu des orbes : none, icon, power, name, percent, info
   orb_scale: 1.5     # taille des orbes (0.6 à 2.5)
   labels: name       # étiquettes : all, name, none
 period: live         # vue au démarrage (Apparence → Vue au démarrage) : live, day, month, year
@@ -362,7 +362,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `color` | Premier niveau seulement : couleur de la branche, ex. `'#FF7C9E'` |
 | `threshold` | W au-delà desquels l'appareil est « en marche » (5 par défaut). Sur un circuit, vaut pour tous ses appareils qui n'ont pas le leur (ex. 2 W sur les prises, 50 W sur les radiateurs) |
 | `max` | Puissance nominale en W, affichée à côté de la valeur |
-| `orb` | Contenu de cette orbe : `none`, `icon`, `image`, `power`, `name`, `percent` (remplace le réglage général) — aussi pour `home` et les sources |
+| `orb` | Contenu de cette orbe : `none`, `icon`, `image`, `power`, `name`, `percent`, `info` (remplace le réglage général) — aussi pour `home` et les sources |
+| `info` | Info supplémentaire : n'importe quelle entité, de n'importe quelle unité (température d'une pièce, % de batterie de la voiture…), affichée à côté de la valeur — ou dans l'orbe avec `orb: info` ; aussi pour `home` et les sources |
 | `image` | Avec `orb: image` : adresse d'un SVG ou PNG, ex. `/local/logos/four.svg` |
 | `phase` | Triphasé : `L1`, `L2`, `L3`, `tri` ou `unknown` (inconnue : comptée sur aucune phase) ; hérité par les enfants |
 | `watts` | Types `switch` / `climate` : puissance estimée en W quand il est allumé — comptée comme une mesure |

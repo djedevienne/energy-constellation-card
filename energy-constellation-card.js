@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.9.0
+ * Documentation: README.md · Version: 1.10.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -194,6 +194,7 @@ const EC_EN = {
   'Plein écran': 'Full screen', 'Quitter le plein écran': 'Exit full screen',
   'Copier le YAML': 'Copy YAML',
   'Couleur à l’import': 'Import colour', 'Couleur à l’export': 'Export colour', 'Couleur en décharge': 'Discharging colour', 'Couleur en charge': 'Charging colour', 'Couleur': 'Colour', 'Couleur par défaut': 'Default colour', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'The orb, its beam and its particles change colour with the current direction.', 'Couleur de la maison': 'Home colour', 'Selon les sources d’énergie (dégradé)': 'From the energy sources (gradient)', 'Couleur du thème': 'Theme colour', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'The home takes the colours of what powers it: solar, battery, grid.',
+  'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Any sensor, in any unit (temperature, car battery %…): shown next to the value, or inside the orb with “Orb content”.',
   'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'More comfortable in full screen: “Full screen” button at the top.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
@@ -337,6 +338,7 @@ const EC_I18N = {
     'Plein écran': 'Vollbild', 'Quitter le plein écran': 'Vollbild beenden',
     'Copier le YAML': 'YAML kopieren',
     'Couleur à l’import': 'Farbe bei Bezug', 'Couleur à l’export': 'Farbe bei Einspeisung', 'Couleur en décharge': 'Farbe beim Entladen', 'Couleur en charge': 'Farbe beim Laden', 'Couleur': 'Farbe', 'Couleur par défaut': 'Standardfarbe', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'Kugel, Strahl und Partikel wechseln die Farbe je nach aktueller Richtung.', 'Couleur de la maison': 'Farbe des Hauses', 'Selon les sources d’énergie (dégradé)': 'Nach den Energiequellen (Verlauf)', 'Couleur du thème': 'Farbe des Themas', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Das Haus nimmt die Farben dessen an, was es versorgt: Solar, Batterie, Netz.',
+    'Info supplémentaire': 'Zusatzinfo', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Beliebiger Sensor, beliebige Einheit (Temperatur, Akkustand des Autos …): neben dem Wert angezeigt oder in der Kugel über „Inhalt der Kugel“.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Im Vollbild bequemer: Schaltfläche „Vollbild“ oben.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
@@ -478,6 +480,7 @@ const EC_I18N = {
     'Plein écran': 'Pantalla completa', 'Quitter le plein écran': 'Salir de pantalla completa',
     'Copier le YAML': 'Copiar YAML',
     'Couleur à l’import': 'Color al importar', 'Couleur à l’export': 'Color al exportar', 'Couleur en décharge': 'Color en descarga', 'Couleur en charge': 'Color en carga', 'Couleur': 'Color', 'Couleur par défaut': 'Color por defecto', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'El orbe, su haz y sus partículas cambian de color según el sentido del momento.', 'Couleur de la maison': 'Color de la casa', 'Selon les sources d’énergie (dégradé)': 'Según las fuentes de energía (degradado)', 'Couleur du thème': 'Color del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa toma los colores de lo que la alimenta: solar, batería, red.',
+    'Info supplémentaire': 'Información adicional', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Opcional. Cualquier sensor, de cualquier unidad (temperatura, % de batería del coche…): se muestra junto al valor, o dentro del orbe con «Contenido del orbe».',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Más cómodo en pantalla completa: botón «Pantalla completa» arriba.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
@@ -619,6 +622,7 @@ const EC_I18N = {
     'Plein écran': 'Volledig scherm', 'Quitter le plein écran': 'Volledig scherm verlaten',
     'Copier le YAML': 'YAML kopiëren',
     'Couleur à l’import': 'Kleur bij afname', 'Couleur à l’export': 'Kleur bij teruglevering', 'Couleur en décharge': 'Kleur bij ontladen', 'Couleur en charge': 'Kleur bij laden', 'Couleur': 'Kleur', 'Couleur par défaut': 'Standaardkleur', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'De bol, zijn straal en zijn deeltjes veranderen van kleur met de huidige richting.', 'Couleur de la maison': 'Kleur van het huis', 'Selon les sources d’énergie (dégradé)': 'Volgens de energiebronnen (verloop)', 'Couleur du thème': 'Kleur van het thema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Het huis krijgt de kleuren van wat het voedt: zon, batterij, net.',
+    'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optioneel. Elke sensor, in elke eenheid (temperatuur, accu-% van de auto…): naast de waarde getoond, of in de bol via ‘Inhoud van de bol’.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Prettiger op volledig scherm: knop ‘Volledig scherm’ bovenaan.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
@@ -760,6 +764,7 @@ const EC_I18N = {
     'Plein écran': 'Schermo intero', 'Quitter le plein écran': 'Esci da schermo intero',
     'Copier le YAML': 'Copia YAML',
     'Couleur à l’import': 'Colore in prelievo', 'Couleur à l’export': 'Colore in immissione', 'Couleur en décharge': 'Colore in scarica', 'Couleur en charge': 'Colore in carica', 'Couleur': 'Colore', 'Couleur par défaut': 'Colore predefinito', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'La sfera, il suo fascio e le sue particelle cambiano colore secondo il verso del momento.', 'Couleur de la maison': 'Colore della casa', 'Selon les sources d’énergie (dégradé)': 'Secondo le fonti di energia (sfumatura)', 'Couleur du thème': 'Colore del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa prende i colori di ciò che la alimenta: solare, batteria, rete.',
+    'Info supplémentaire': 'Info aggiuntiva', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Facoltativo. Qualsiasi sensore, di qualsiasi unità (temperatura, % batteria dell’auto…): mostrato accanto al valore, o nella sfera con «Contenuto della sfera».',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Più comodo a schermo intero: pulsante «Schermo intero» in alto.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
@@ -1143,7 +1148,7 @@ function ceModele(cfg, hass, edit) {
   const build = (d, par, dep, hue, list) => {
     let k = EC_TYPES[d.type || 'power'] || 'w';
     if (k === 'w' && d.max) k = 'rad';
-    const n = { name: String(d.name), e: d.entity, k, note: d.note, on: Number(d.threshold) > 0 ? Number(d.threshold) : par && par.on, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
+    const n = { name: String(d.name), e: d.entity, inf: d.info, k, note: d.note, on: Number(d.threshold) > 0 ? Number(d.threshold) : par && par.on, max: d.max, lw: d.power, label: d.label, v: d.value, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, pw0: 0, par, dep, hue, d, list };
     n.path = (par && par.path ? par.path + '/' : '') + n.name; n.en = d.energy; n.alr = ecAlerte(d);
     if (Number(d.watts) > 0) n.watts = Number(d.watts);
     n.phOwn = tri ? ecPhaseNorm(d.phase) : undefined; n.phi = n.phOwn === 'unk' ? undefined : n.phOwn !== undefined ? n.phOwn : par && par.phi;
@@ -1156,7 +1161,7 @@ function ceModele(cfg, hass, edit) {
     return n;
   };
   const h = cfg.home || {};
-  const centre = { name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, orb: EC_ORB.includes(h.orb) ? h.orb : undefined, img: h.image, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h, path: '', en: h.energy, alr: ecAlerte(h) };
+  const centre = { inf: h.info, name: h.name || ecT('Maison'), titre: h.name || ecT('Maison'), icon: h.icon || 'mdi:home-lightning-bolt', note: h.note, orb: EC_ORB.includes(h.orb) ? h.orb : undefined, img: h.image, pw0: 0, par: null, dep: 0, hue: CE_CENTRE, kind: 'centre', d: h, path: '', en: h.energy, alr: ecAlerte(h) };
   centre.kids = (cfg.nodes || []).map((d, i) => build(d, centre, 1, /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : CE_PALETTE[i % CE_PALETTE.length], cfg.nodes));
   if (h.entity) { centre.e = h.entity; centre.k = 'w'; centre.p = plat(h.entity); } else { centre.k = 'sum'; centre.es = mesures(centre); centre.vs = estimees(centre); centre.p = 'calc'; }
   const src = [], S = cfg.sources || {};
@@ -1166,7 +1171,7 @@ function ceModele(cfg, hass, edit) {
     const hue = (d && hx(d.color)) || hue0, hue2 = (d && hx(slot === 'grid' ? d.color_export : slot === 'battery' ? d.color_charge : null)) || (slot === 'grid' ? CE_EXPORT : hue);
     const base = { pw0: 0, par: null, dep: 0, hue, hue0: hue, hue2, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
     if (d && d.entity) {
-      const s = Object.assign(base, { name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined });
+      const s = Object.assign(base, { inf: d.info, name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined });
       // enfants d'une source (champs PV, batteries…) : petites orbes au-delà de la source, l'énergie remonte vers elle
       if (Array.isArray(d.children)) s.kids = d.children.map((c) => { const k = build(c, s, 2, hue, d.children); k.kind = k.kids.length ? 'hub' : 'leaf'; return k; });
       src.push(s);
@@ -1248,7 +1253,7 @@ function ecTheme(id) {
 }
 
 // ---- contenu des orbes : icônes MDI (chemin SVG lu sur un ha-icon caché) et images (SVG/PNG) mises en cache ----
-const EC_ORB = ['none', 'icon', 'image', 'power', 'name', 'percent'];
+const EC_ORB = ['none', 'icon', 'image', 'power', 'name', 'percent', 'info'];
 const EC_ICO_CACHE = new Map(), EC_IMG_CACHE = new Map();
 function ecIcone(nom) {
   if (!nom) return null;
@@ -1622,7 +1627,7 @@ class EnergyConstellationCard extends HTMLElement {
     const M = ceModele(cfg, this._hass);
     ceDisposer(M);   // provisoire : _taille() l'ajuste à la largeur une fois la carte mesurée
     this._M = M;
-    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, ...(n.es || [])].filter(Boolean)))];
+    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, n.inf, ...(n.es || [])].filter(Boolean)))];
     if (this._hote) this.style.height = 'min(72vh, 760px)';
     else if (cfg.height || cfg.hauteur) this.style.height = cfg.height || cfg.hauteur;
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
@@ -2460,6 +2465,7 @@ class EnergyConstellationCard extends HTMLElement {
     } else {
       let t = mode === 'power' ? (n.w > 0 ? EC.fW(n.w) : (n.res && n.res.s === 'down' ? '—' : '0 W'))
         : mode === 'percent' ? (n.kind === 'centre' ? '100 %' : (this._pct(n) !== null ? this._pct(n) + ' %' : ''))
+        : mode === 'info' ? (this._info(n) || '')
         : (n.titre || n.name);
       if (mode === 'power' && n.k === 'batt') t = String((n.res && n.res.v) || '').split(' · ')[0];
       if (!t) { c.restore(); return; }
@@ -2478,6 +2484,23 @@ class EnergyConstellationCard extends HTMLElement {
   _txt(s, x, y, font, col, align) {
     const c = this._ctx; c.font = font; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle';
     c.fillText(s, x, y);
+  }
+
+  // info supplémentaire (info:) : n'importe quelle entité, mise en forme par HA (unité, langue)
+  _info(n) {
+    const s = n.inf && this._hass && this._hass.states[n.inf];
+    if (!s || s.state === 'unavailable' || s.state === 'unknown') return null;
+    try { if (this._hass.formatEntityState) return this._hass.formatEntityState(s); } catch (e) { /* ancien HA */ }
+    const v = Number(s.state), u = s.attributes.unit_of_measurement;
+    return (Number.isFinite(v) && s.state.trim() !== '' ? ecVirg(String(Math.round(v * 10) / 10)) : s.state) + (u ? ' ' + u : '');
+  }
+
+  // pastilles alignées sur une ligne, dans l'ordre de lecture, côté droit ou gauche de l'orbe
+  _rangee(items, x, y, side, a) {
+    const c = this._ctx; c.font = `600 11px ${CE_MONO}`;
+    const L = items.map((it) => c.measureText(it[0]).width + 12), tot = L.reduce((s, w) => s + w, 0) + 5 * (items.length - 1);
+    let xx = side < 0 ? x - tot : x;
+    items.forEach((it, i) => { this._chip(it[0], xx, y, it[1], 'left', a * (it[2] || 1)); xx += L[i] + 5; });
   }
 
   _chip(s, x, y, col, align, a) {
@@ -2510,7 +2533,11 @@ class EnergyConstellationCard extends HTMLElement {
       const al = cs > 0.35 ? 'left' : cs < -0.35 ? 'right' : 'center';
       const y = sn > 0.35 ? py + 6 : sn < -0.35 ? py - 32 : py - 12;
       this._txt(n.titre || ecT('Maison'), px, y, `600 17px ${CE_SANS}`, `rgba(${ecTh.ink},${(0.96 * a).toFixed(3)})`, al);
-      if (labC === 'all' || this._hov === n) this._chip(this._court(n), px, y + 22, CE_CENTRE, al, a);
+      if (labC === 'all' || this._hov === n) {
+        const inf = this._info(n);
+        this._chip(this._court(n), px, y + 22, CE_CENTRE, al, a);
+        if (inf) this._chip(inf, px, y + 44, '#CFE7E1', al, a * 0.85);
+      }
       return;
     }
     const side = n.sx < C.sx - 6 ? -1 : 1, al = side < 0 ? 'right' : 'left';
@@ -2522,9 +2549,16 @@ class EnergyConstellationCard extends HTMLElement {
     const chips = lab === 'all' || hov;
     if (n.kind === 'leaf') {
       // appareil éteint : nom seul, en discret (sinon il passe inaperçu, ex. le four)
-      if (!(hov || zoom || n.live || n.res.s === 'down' || this._alarme(n))) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
+      const inf = chips ? this._info(n) : null;
+      if (!(hov || zoom || n.live || n.res.s === 'down' || this._alarme(n))) {
+        // appareil éteint : nom discret, et son info (ex. température du radiateur) en retrait
+        if (!inf) { this._txt(n.name, x, n.sy, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al); return; }
+        this._txt(n.name, x, n.sy - 9, `500 10.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((0.38 + 0.32 * ((this._ap && this._ap.idle) || 0)) * a).toFixed(3)})`, al);
+        this._rangee([[inf, '#CFE7E1', 0.7]], x, n.sy + 9, side, a);
+        return;
+      }
       this._txt(n.name, x, n.sy - 9, `500 11.5px ${CE_SANS}`, `rgba(${ecTh.ink},${((n.live || hov ? 0.9 : 0.6) * a).toFixed(3)})`, al);
-      if (chips) this._chip(this._court(n), x, n.sy + 9, this._couleur(n), al, a);
+      if (chips) this._rangee([[this._court(n), this._couleur(n)]].concat(inf ? [[inf, '#CFE7E1', 0.85]] : []), x, n.sy + 9, side, a);
       return;
     }
     const grand = n.dep === 1 || n.kind === 'source';
@@ -2532,11 +2566,9 @@ class EnergyConstellationCard extends HTMLElement {
     this._txt(n.name, x, n.sy - 10, `600 ${fs}px ${CE_SANS}`, `rgba(${ecTh.ink},${((n.live || grand ? 0.96 : 0.6) * a).toFixed(3)})`, al);
     // puissance puis part de la maison, dans cet ordre de lecture des deux côtés
     const p = n.kind === 'hub' ? this._pct(n) : null, pt = p !== null ? p + ' %' : null;
-    let xv = x;
-    if (pt && side < 0) { this._ctx.font = `600 11px ${CE_MONO}`; xv = x - this._ctx.measureText(pt).width - 12 - 5; }
     if (!chips) return;
-    const b = this._chip(this._court(n), xv, n.sy + 10, this._couleur(n), al, a);
-    if (pt) this._chip(pt, side > 0 ? b[1] + 5 : x, n.sy + 10, '#CFE7E1', al, a * 0.85);
+    const inf = this._info(n);
+    this._rangee([[this._court(n), this._couleur(n)]].concat(pt ? [[pt, '#CFE7E1', 0.85]] : [], inf ? [[inf, '#CFE7E1', 0.85]] : []), x, n.sy + 10, side, a);
     const P = n.res && n.res.ph;
     if (P && P.niveau !== 'down') { const nv = EC_PH_NIV[P.niveau]; this._chip('⚖ ' + (P.imb != null ? P.imb + ' % · ' : '') + ecT(nv[1]) + (P.est ? ' · ' + ecT('estimé') : ''), x, n.sy + 31, nv[0], al, a); }
   }
@@ -2858,7 +2890,7 @@ class EnergyConstellationCard extends HTMLElement {
     this._etirer(M);
     M.all.forEach((n) => { const o = old.get(this._cle(n)); if (o) n.pw0 = o.pw0; });
     this._M = M;
-    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, ...(n.es || [])].filter(Boolean)))];
+    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, n.inf, ...(n.es || [])].filter(Boolean)))];
     this.$('kpi').innerHTML = ''; this._kpi();
     this._t0 = performance.now() - 6000;
     this._update();
@@ -3082,10 +3114,11 @@ class EnergyConstellationCard extends HTMLElement {
     // contenu de l'orbe (orb:) et image (image:) : réglables pour chaque orbe
     const orbe = () => {
       const s = ceEl('select');
-      [['', 'Par défaut (réglage Apparence)'], ['none', 'Rien'], ['icon', 'Icône'], ['image', 'Image (SVG, PNG)'], ['power', 'Puissance'], ['name', 'Nom'], ['percent', 'Pourcentage de la maison']]
+      [['', 'Par défaut (réglage Apparence)'], ['none', 'Rien'], ['icon', 'Icône'], ['image', 'Image (SVG, PNG)'], ['power', 'Puissance'], ['name', 'Nom'], ['percent', 'Pourcentage de la maison'], ['info', 'Info supplémentaire']]
         .forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); s.append(o); });
       s.value = get().orb || '';
       s.addEventListener('change', () => { if (s.value) get().orb = s.value; else delete get().orb; this._edModif(true); });
+      plus(champ('Info supplémentaire', this._edEntite(get, 'info', null, () => this._edModif(true)), 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».'));
       plus(champ('Contenu de l’orbe', s));
       if (get().orb === 'image') plus(texte('image', 'Adresse de l’image', '/local/mon-image.svg', { aide: 'Un SVG ou un PNG : placez-le dans /config/www/ et indiquez /local/nom-du-fichier.' }));
     };
@@ -3356,7 +3389,7 @@ class EnergyConstellationCard extends HTMLElement {
     const lw = champ('Largeur de l’ellipse', larg, 'Écartez les orbes pour remplir un écran large, ou resserrez-les sur une tablette.');
     lw.insertBefore(auto, larg);
     const so = ceEl('select');
-    [['none', 'Rien (sphère seule)'], ['icon', 'Icône'], ['power', 'Puissance'], ['name', 'Nom'], ['percent', 'Pourcentage de la maison']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); so.append(o); });
+    [['none', 'Rien (sphère seule)'], ['icon', 'Icône'], ['power', 'Puissance'], ['name', 'Nom'], ['percent', 'Pourcentage de la maison'], ['info', 'Info supplémentaire']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); so.append(o); });
     so.value = A0.orb;
     so.addEventListener('change', () => { if (so.value === 'none') delete ap().orb; else ap().orb = so.value; appliquer(false); });
     champ('Contenu des orbes', so, 'Pour toutes les orbes ; chaque orbe peut avoir le sien (cliquez dessus). Affiché seulement si l’orbe est assez grande.');
@@ -3705,4 +3738,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.9.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.10.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

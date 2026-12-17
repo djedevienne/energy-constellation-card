@@ -2,6 +2,18 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.10.0 — Info supplémentaire · Extra info
+
+🙏 Merci à @tmerigout pour l'idée · Thanks to @tmerigout for the idea!
+
+🇫🇷
+- **Info supplémentaire sur chaque orbe** : n'importe quel capteur, de n'importe quelle unité — la température d'une pièce sous son radiateur, le % de batterie de la voiture sur le chargeur… Affichée à côté de la valeur (même quand l'appareil est éteint), mise en forme par Home Assistant (unité, langue).
+- **Dans l'orbe** : nouveau contenu « Info supplémentaire » (`orb: info`). Aussi pour la maison et les sources.
+
+🇬🇧
+- **Extra info on every orb**: any sensor, in any unit — a room's temperature under its heater, the car's battery % on the charger… Shown next to the value (even when the device is idle), formatted by Home Assistant (unit, language).
+- **Inside the orb**: new "Extra info" content (`orb: info`). Also for the home and the sources.
+
 ## 1.9.0 — Couleurs des sources · Source colours
 
 🙏 Merci à @tmerigout pour l'idée des couleurs import / export · Thanks to @tmerigout for the import / export colour idea!

@@ -280,7 +280,7 @@ appearance:
   hide_idle: true    # hide idle devices
   home_color: sources # home in the colours of its sources (gradient); default: theme colour
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
-  orb: icon          # orb content: none, icon, power, name, percent
+  orb: icon          # orb content: none, icon, power, name, percent, info
   orb_scale: 1.5     # orb size (0.6 to 2.5)
   labels: name       # labels: all, name, none
 period: live         # starting view (Appearance → Starting view): live, day, month, year
@@ -362,7 +362,8 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `color` | First level only: colour of the branch, e.g. `'#FF7C9E'` |
 | `threshold` | W above which the device counts as "on" (default 5). On a circuit, applies to all its devices that don't have their own (e.g. 2 W for sockets, 50 W for heaters) |
 | `max` | Rated power in W, shown next to the value |
-| `orb` | This orb's content: `none`, `icon`, `image`, `power`, `name`, `percent` (overrides the general setting) — also for `home` and the sources |
+| `orb` | This orb's content: `none`, `icon`, `image`, `power`, `name`, `percent`, `info` (overrides the general setting) — also for `home` and the sources |
+| `info` | Extra info: any entity, in any unit (room temperature, car battery %…), shown next to the value — or inside the orb with `orb: info`; also for `home` and the sources |
 | `image` | With `orb: image`: address of an SVG or PNG, e.g. `/local/logos/oven.svg` |
 | `phase` | Three-phase: `L1`, `L2`, `L3`, `tri` or `unknown` (counted on no phase); inherited by children |
 | `watts` | `switch` / `climate` types: estimated power in W while it is on — counted like a measurement |

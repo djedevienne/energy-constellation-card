@@ -2,17 +2,19 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
-## 1.10.0 — Info supplémentaire · Extra info
+## 1.10.0 — Info supplémentaire et fond · Extra info and background
 
-🙏 Merci à @tmerigout pour l'idée · Thanks to @tmerigout for the idea!
+🙏 Merci à @tmerigout pour ces deux idées · Thanks to @tmerigout for both ideas!
 
 🇫🇷
 - **Info supplémentaire sur chaque orbe** : n'importe quel capteur, de n'importe quelle unité — la température d'une pièce sous son radiateur, le % de batterie de la voiture sur le chargeur… Affichée à côté de la valeur (même quand l'appareil est éteint), mise en forme par Home Assistant (unité, langue).
 - **Dans l'orbe** : nouveau contenu « Info supplémentaire » (`orb: info`). Aussi pour la maison et les sources.
+- **Fond personnalisable** (Apparence → *Fond*) : celui du thème, une couleur unie ou une image (`/local/…`), avec un curseur pour l'assombrir et garder la lisibilité.
 
 🇬🇧
 - **Extra info on every orb**: any sensor, in any unit — a room's temperature under its heater, the car's battery % on the charger… Shown next to the value (even when the device is idle), formatted by Home Assistant (unit, language).
 - **Inside the orb**: new "Extra info" content (`orb: info`). Also for the home and the sources.
+- **Custom background** (Appearance → *Background*): the theme's, a solid colour or an image (`/local/…`), with a slider to darken it and keep things readable.
 
 ## 1.9.0 — Couleurs des sources · Source colours
 

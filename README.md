@@ -279,6 +279,8 @@ appearance:
   idle: 0.85
   hide_idle: true    # masquer les appareils éteints
   home_color: sources # maison aux couleurs de ses sources (dégradé) ; par défaut : couleur du thème
+  background_image: /local/fond.jpg   # fond personnalisé (ou background_color: "#101a1c")
+  background_dim: 0.35               # assombrir l'image (0 à 0.9)
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
   orb: icon          # contenu des orbes : none, icon, power, name, percent, info
   orb_scale: 1.5     # taille des orbes (0.6 à 2.5)
@@ -325,7 +327,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `price` | prix moyen du tableau Énergie | Prix du kWh : un nombre (€/kWh) ou une entité (€/kWh ou c€/kWh) |
 | `since` | — | Date `AAAA-MM-JJTHH:mm` : les vues Jour / Mois / Année ne comptent rien avant |
 | `unmeasured` | `false` | `true` ajoute les orbes « Autres » (part non mesurée) |
-| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `hide_idle`, `theme`, `home_color` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
+| `appearance` | voir ci-dessous | `stretch`, `lines`, `idle`, `hide_idle`, `theme`, `home_color`, `background_color`, `background_image`, `background_dim` — le plus simple : depuis l'éditeur (**✏️ → Apparence**) |
 | `link`, `link_icon`, `link_title` | — | Ajoute un bouton vers une autre vue, ex. `link: /lovelace/energie` |
 | `home` | — | Le centre : `name`, `entity` (puissance totale, facultatif), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (voir ci-dessous) |

@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.10.0-beta.1
+ * Documentation: README.md · Version: 1.10.0-beta.2
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -195,6 +195,7 @@ const EC_EN = {
   'Copier le YAML': 'Copy YAML',
   'Couleur à l’import': 'Import colour', 'Couleur à l’export': 'Export colour', 'Couleur en décharge': 'Discharging colour', 'Couleur en charge': 'Charging colour', 'Couleur': 'Colour', 'Couleur par défaut': 'Default colour', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'The orb, its beam and its particles change colour with the current direction.', 'Couleur de la maison': 'Home colour', 'Selon les sources d’énergie (dégradé)': 'From the energy sources (gradient)', 'Couleur du thème': 'Theme colour', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'The home takes the colours of what powers it: solar, battery, grid.',
   'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Any sensor, in any unit (temperature, car battery %…): shown next to the value, or inside the orb with “Orb content”.',
+  'Fond du thème': 'Theme background', 'Couleur unie': 'Solid colour', 'Image': 'Image', 'Fond': 'Background', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'An image placed in /config/www/: enter /local/file-name.jpg (or an https address).', 'Assombrir l’image': 'Darken the image', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'The darker the image, the more the orbs and texts stand out.',
   'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'More comfortable in full screen: “Full screen” button at the top.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
@@ -339,6 +340,7 @@ const EC_I18N = {
     'Copier le YAML': 'YAML kopieren',
     'Couleur à l’import': 'Farbe bei Bezug', 'Couleur à l’export': 'Farbe bei Einspeisung', 'Couleur en décharge': 'Farbe beim Entladen', 'Couleur en charge': 'Farbe beim Laden', 'Couleur': 'Farbe', 'Couleur par défaut': 'Standardfarbe', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'Kugel, Strahl und Partikel wechseln die Farbe je nach aktueller Richtung.', 'Couleur de la maison': 'Farbe des Hauses', 'Selon les sources d’énergie (dégradé)': 'Nach den Energiequellen (Verlauf)', 'Couleur du thème': 'Farbe des Themas', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Das Haus nimmt die Farben dessen an, was es versorgt: Solar, Batterie, Netz.',
     'Info supplémentaire': 'Zusatzinfo', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Beliebiger Sensor, beliebige Einheit (Temperatur, Akkustand des Autos …): neben dem Wert angezeigt oder in der Kugel über „Inhalt der Kugel“.',
+    'Fond du thème': 'Hintergrund des Themas', 'Couleur unie': 'Einfarbig', 'Image': 'Bild', 'Fond': 'Hintergrund', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Ein Bild in /config/www/: /local/dateiname.jpg angeben (oder eine https-Adresse).', 'Assombrir l’image': 'Bild abdunkeln', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Je dunkler das Bild, desto besser heben sich Kugeln und Texte ab.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Im Vollbild bequemer: Schaltfläche „Vollbild“ oben.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
@@ -481,6 +483,7 @@ const EC_I18N = {
     'Copier le YAML': 'Copiar YAML',
     'Couleur à l’import': 'Color al importar', 'Couleur à l’export': 'Color al exportar', 'Couleur en décharge': 'Color en descarga', 'Couleur en charge': 'Color en carga', 'Couleur': 'Color', 'Couleur par défaut': 'Color por defecto', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'El orbe, su haz y sus partículas cambian de color según el sentido del momento.', 'Couleur de la maison': 'Color de la casa', 'Selon les sources d’énergie (dégradé)': 'Según las fuentes de energía (degradado)', 'Couleur du thème': 'Color del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa toma los colores de lo que la alimenta: solar, batería, red.',
     'Info supplémentaire': 'Información adicional', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Opcional. Cualquier sensor, de cualquier unidad (temperatura, % de batería del coche…): se muestra junto al valor, o dentro del orbe con «Contenido del orbe».',
+    'Fond du thème': 'Fondo del tema', 'Couleur unie': 'Color liso', 'Image': 'Imagen', 'Fond': 'Fondo', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Una imagen en /config/www/: indica /local/nombre-del-archivo.jpg (o una dirección https).', 'Assombrir l’image': 'Oscurecer la imagen', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Cuanto más oscura la imagen, más resaltan los orbes y los textos.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Más cómodo en pantalla completa: botón «Pantalla completa» arriba.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
@@ -623,6 +626,7 @@ const EC_I18N = {
     'Copier le YAML': 'YAML kopiëren',
     'Couleur à l’import': 'Kleur bij afname', 'Couleur à l’export': 'Kleur bij teruglevering', 'Couleur en décharge': 'Kleur bij ontladen', 'Couleur en charge': 'Kleur bij laden', 'Couleur': 'Kleur', 'Couleur par défaut': 'Standaardkleur', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'De bol, zijn straal en zijn deeltjes veranderen van kleur met de huidige richting.', 'Couleur de la maison': 'Kleur van het huis', 'Selon les sources d’énergie (dégradé)': 'Volgens de energiebronnen (verloop)', 'Couleur du thème': 'Kleur van het thema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Het huis krijgt de kleuren van wat het voedt: zon, batterij, net.',
     'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optioneel. Elke sensor, in elke eenheid (temperatuur, accu-% van de auto…): naast de waarde getoond, of in de bol via ‘Inhoud van de bol’.',
+    'Fond du thème': 'Achtergrond van het thema', 'Couleur unie': 'Effen kleur', 'Image': 'Afbeelding', 'Fond': 'Achtergrond', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Een afbeelding in /config/www/: vul /local/bestandsnaam.jpg in (of een https-adres).', 'Assombrir l’image': 'Afbeelding verdonkeren', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Hoe donkerder de afbeelding, hoe beter bollen en teksten opvallen.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Prettiger op volledig scherm: knop ‘Volledig scherm’ bovenaan.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
@@ -765,6 +769,7 @@ const EC_I18N = {
     'Copier le YAML': 'Copia YAML',
     'Couleur à l’import': 'Colore in prelievo', 'Couleur à l’export': 'Colore in immissione', 'Couleur en décharge': 'Colore in scarica', 'Couleur en charge': 'Colore in carica', 'Couleur': 'Colore', 'Couleur par défaut': 'Colore predefinito', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'La sfera, il suo fascio e le sue particelle cambiano colore secondo il verso del momento.', 'Couleur de la maison': 'Colore della casa', 'Selon les sources d’énergie (dégradé)': 'Secondo le fonti di energia (sfumatura)', 'Couleur du thème': 'Colore del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa prende i colori di ciò che la alimenta: solare, batteria, rete.',
     'Info supplémentaire': 'Info aggiuntiva', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Facoltativo. Qualsiasi sensore, di qualsiasi unità (temperatura, % batteria dell’auto…): mostrato accanto al valore, o nella sfera con «Contenuto della sfera».',
+    'Fond du thème': 'Sfondo del tema', 'Couleur unie': 'Colore unico', 'Image': 'Immagine', 'Fond': 'Sfondo', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Un’immagine in /config/www/: indica /local/nome-del-file.jpg (o un indirizzo https).', 'Assombrir l’image': 'Scurisci l’immagine', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Più l’immagine è scura, più sfere e testi risaltano.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Più comodo a schermo intero: pulsante «Schermo intero» in alto.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
@@ -1290,7 +1295,11 @@ function ecApparence(cfg) {
     lines: num(a.lines, 1, 0.5, 3), idle: num(a.idle, 0, 0, 1), hideIdle: a.hide_idle === true, theme: EC_THEMES[a.theme] ? a.theme : 'cosmos',
     orb: EC_ORB.includes(a.orb) ? a.orb : 'none', orbScale: num(a.orb_scale, 1, 0.6, 2.5),
     labels: ['all', 'name', 'none'].includes(a.labels) ? a.labels : 'all',
-    homeColor: a.home_color === 'sources' ? 'sources' : 'theme'
+    homeColor: a.home_color === 'sources' ? 'sources' : 'theme',
+    // fond personnalisé : couleur unie ou image (background_dim : 0 à 0.9, assombrissement de l'image)
+    bgColor: /^#[0-9a-f]{6}$/i.test(a.background_color || '') ? a.background_color : null,
+    bgImage: typeof a.background_image === 'string' && a.background_image.trim() ? a.background_image.trim() : null,
+    bgDim: num(a.background_dim, 0.35, 0, 0.9)
   };
 }
 
@@ -1751,8 +1760,12 @@ class EnergyConstellationCard extends HTMLElement {
 
   // thème : fond, vignette, mode clair, accents ; « Sobre » reprend la couleur du texte du thème Home Assistant
   _appliquerTheme() {
-    const T = ecTheme((this._ap || ecApparence({})).theme), w = this.$('wrap');
-    w.style.background = T.bg;
+    const A = this._ap || ecApparence({}), T = ecTheme(A.theme), w = this.$('wrap');
+    const base = A.bgColor || T.bg;
+    if (A.bgImage) {
+      const vo = `rgba(0,0,0,${A.bgDim.toFixed(2)})`;
+      w.style.background = `linear-gradient(${vo},${vo}), url(${JSON.stringify(A.bgImage)}) center / cover no-repeat, ${base}`;
+    } else w.style.background = base;
     w.classList.toggle('novig', !T.vig);
     w.classList.toggle('light', !!T.clair);
     w.style.setProperty('--gold', T.gold); w.style.setProperty('--teal', T.teal);
@@ -3424,6 +3437,29 @@ class EnergyConstellationCard extends HTMLElement {
     hc.value = A0.homeColor;
     hc.addEventListener('change', () => { if (hc.value === 'sources') ap().home_color = 'sources'; else delete ap().home_color; appliquer(false); this._update(); });
     champ('Couleur de la maison', hc, 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.');
+    // fond : celui du thème, une couleur unie ou une image (assombrie pour garder la lisibilité)
+    const fm = this._fondMode || (A0.bgImage ? 'image' : A0.bgColor ? 'color' : 'theme');
+    const fs = ceEl('select');
+    [['theme', 'Fond du thème'], ['color', 'Couleur unie'], ['image', 'Image']].forEach(([v, l]) => { const o = ceEl('option'); o.value = v; o.textContent = ecT(l); fs.append(o); });
+    fs.value = fm;
+    fs.addEventListener('change', () => {
+      this._fondMode = fs.value;
+      if (fs.value !== 'color') delete ap().background_color; else ap().background_color = A0.bgColor || '#101a1c';
+      if (fs.value !== 'image') { delete ap().background_image; delete ap().background_dim; }
+      appliquer(false); this._edApparence();
+    });
+    const fc = champ('Fond', fs, fm === 'image' ? 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).' : '');
+    if (fm === 'color') {
+      const c = ceEl('input'); c.type = 'color'; c.value = A0.bgColor || '#101a1c';
+      c.addEventListener('input', () => { ap().background_color = c.value; appliquer(false); });
+      fc.insertBefore(c, fc.querySelector('.aide'));
+    } else if (fm === 'image') {
+      const u = ceEl('input'); u.type = 'text'; u.placeholder = '/local/fond.jpg'; u.value = A0.bgImage || ''; u.spellcheck = false;
+      u.addEventListener('change', () => { const v = u.value.trim(); if (v) ap().background_image = v; else delete ap().background_image; appliquer(false); });
+      fc.insertBefore(u, fc.querySelector('.aide'));
+      champ('Assombrir l’image', curseur(0, 0.9, 0.05, A0.bgDim, (v) => Math.round(v * 100) + ' %', (v) => { ap().background_dim = v; appliquer(false); }),
+        'Plus l’image est assombrie, plus les orbes et les textes ressortent.');
+    }
     if (perso) {
       const bc = ceEl('button', 'btn'); bc.type = 'button'; bc.innerHTML = '<ha-icon icon="mdi:palette-swatch-outline"></ha-icon>'; bc.append(ecT('Couleurs du thème pour tous les circuits'));
       bc.addEventListener('click', () => { (D.nodes || []).forEach((x) => delete x.color); this._edDirty(true); this._rebatir(); this._edApparence(); });
@@ -3431,7 +3467,7 @@ class EnergyConstellationCard extends HTMLElement {
     }
     const acts = ceEl('div', 'acts'), rz = ceEl('button', 'btn');
     rz.type = 'button'; rz.innerHTML = '<ha-icon icon="mdi:restore"></ha-icon>'; rz.append(ecT('Valeurs par défaut'));
-    rz.addEventListener('click', () => { delete D.appearance; appliquer(true); this._edApparence(); });
+    rz.addEventListener('click', () => { delete D.appearance; this._fondMode = null; appliquer(true); this._edApparence(); });
     acts.append(rz); P.append(acts);
     P.classList.remove('off');
   }
@@ -3738,4 +3774,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.10.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.10.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

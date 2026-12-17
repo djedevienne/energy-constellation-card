@@ -279,6 +279,8 @@ appearance:
   idle: 0.85
   hide_idle: true    # hide idle devices
   home_color: sources # home in the colours of its sources (gradient); default: theme colour
+  background_image: /local/bg.jpg    # custom background (or background_color: "#101a1c")
+  background_dim: 0.35               # darken the image (0 to 0.9)
   theme: nebula      # cosmos, minimal, nebula, aurora, ember, ocean, neon, artdeco, blueprint, arctic
   orb: icon          # orb content: none, icon, power, name, percent, info
   orb_scale: 1.5     # orb size (0.6 to 2.5)
@@ -325,7 +327,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `price` | Energy dashboard average price | Price per kWh: a number (€/kWh) or an entity (€/kWh or c€/kWh) |
 | `since` | — | Date `YYYY-MM-DDTHH:mm`: the Day / Month / Year views count nothing before it |
 | `unmeasured` | `false` | `true` adds the "Other" orbs (unmeasured share) |
-| `appearance` | see below | `stretch`, `lines`, `idle`, `hide_idle`, `theme`, `home_color` — easiest to set from the editor (**✏️ → Appearance**) |
+| `appearance` | see below | `stretch`, `lines`, `idle`, `hide_idle`, `theme`, `home_color`, `background_color`, `background_image`, `background_dim` — easiest to set from the editor (**✏️ → Appearance**) |
 | `link`, `link_icon`, `link_title` | — | Adds a button that opens another view, e.g. `link: /lovelace/energy` |
 | `home` | — | The centre: `name`, `entity` (total power, optional), `icon`, `note` |
 | `sources` | — | `grid`, `solar`, `battery` (see below) |

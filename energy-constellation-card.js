@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.10.0
+ * Documentation: README.md · Version: 1.11.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -196,6 +196,7 @@ const EC_EN = {
   'Couleur à l’import': 'Import colour', 'Couleur à l’export': 'Export colour', 'Couleur en décharge': 'Discharging colour', 'Couleur en charge': 'Charging colour', 'Couleur': 'Colour', 'Couleur par défaut': 'Default colour', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'The orb, its beam and its particles change colour with the current direction.', 'Couleur de la maison': 'Home colour', 'Selon les sources d’énergie (dégradé)': 'From the energy sources (gradient)', 'Couleur du thème': 'Theme colour', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'The home takes the colours of what powers it: solar, battery, grid.',
   'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Any sensor, in any unit (temperature, car battery %…): shown next to the value, or inside the orb with “Orb content”.',
   'Fond du thème': 'Theme background', 'Couleur unie': 'Solid colour', 'Image': 'Image', 'Fond': 'Background', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'An image placed in /config/www/: enter /local/file-name.jpg (or an https address).', 'Assombrir l’image': 'Darken the image', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'The darker the image, the more the orbs and texts stand out.',
+  'Panneaux solaires branchés sur la batterie': 'Solar panels connected to the battery', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'All-in-one batteries (e.g. Zendure SolarFlow with a PV input): solar charges the battery first, only the rest goes to the home.', 'Solaire vers la batterie (W)': 'Solar to battery (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Optional: the solar power going into the battery, if the integration provides it. Otherwise the card works it out.',
   'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'More comfortable in full screen: “Full screen” button at the top.',
   'Retirer ce capteur': 'Remove this sensor',
   'Ajouter un capteur': 'Add a sensor',
@@ -341,6 +342,7 @@ const EC_I18N = {
     'Couleur à l’import': 'Farbe bei Bezug', 'Couleur à l’export': 'Farbe bei Einspeisung', 'Couleur en décharge': 'Farbe beim Entladen', 'Couleur en charge': 'Farbe beim Laden', 'Couleur': 'Farbe', 'Couleur par défaut': 'Standardfarbe', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'Kugel, Strahl und Partikel wechseln die Farbe je nach aktueller Richtung.', 'Couleur de la maison': 'Farbe des Hauses', 'Selon les sources d’énergie (dégradé)': 'Nach den Energiequellen (Verlauf)', 'Couleur du thème': 'Farbe des Themas', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Das Haus nimmt die Farben dessen an, was es versorgt: Solar, Batterie, Netz.',
     'Info supplémentaire': 'Zusatzinfo', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Beliebiger Sensor, beliebige Einheit (Temperatur, Akkustand des Autos …): neben dem Wert angezeigt oder in der Kugel über „Inhalt der Kugel“.',
     'Fond du thème': 'Hintergrund des Themas', 'Couleur unie': 'Einfarbig', 'Image': 'Bild', 'Fond': 'Hintergrund', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Ein Bild in /config/www/: /local/dateiname.jpg angeben (oder eine https-Adresse).', 'Assombrir l’image': 'Bild abdunkeln', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Je dunkler das Bild, desto besser heben sich Kugeln und Texte ab.',
+    'Panneaux solaires branchés sur la batterie': 'Solarmodule an der Batterie angeschlossen', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'All-in-One-Batterien (z. B. Zendure SolarFlow mit PV-Eingang): Solar lädt zuerst die Batterie, nur der Rest geht ins Haus.', 'Solaire vers la batterie (W)': 'Solar zur Batterie (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Optional: die Solarleistung, die in die Batterie fließt, falls die Integration sie liefert. Sonst berechnet die Karte sie.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Im Vollbild bequemer: Schaltfläche „Vollbild“ oben.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
     'Ajouter un capteur': 'Sensor hinzufügen',
@@ -484,6 +486,7 @@ const EC_I18N = {
     'Couleur à l’import': 'Color al importar', 'Couleur à l’export': 'Color al exportar', 'Couleur en décharge': 'Color en descarga', 'Couleur en charge': 'Color en carga', 'Couleur': 'Color', 'Couleur par défaut': 'Color por defecto', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'El orbe, su haz y sus partículas cambian de color según el sentido del momento.', 'Couleur de la maison': 'Color de la casa', 'Selon les sources d’énergie (dégradé)': 'Según las fuentes de energía (degradado)', 'Couleur du thème': 'Color del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa toma los colores de lo que la alimenta: solar, batería, red.',
     'Info supplémentaire': 'Información adicional', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Opcional. Cualquier sensor, de cualquier unidad (temperatura, % de batería del coche…): se muestra junto al valor, o dentro del orbe con «Contenido del orbe».',
     'Fond du thème': 'Fondo del tema', 'Couleur unie': 'Color liso', 'Image': 'Imagen', 'Fond': 'Fondo', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Una imagen en /config/www/: indica /local/nombre-del-archivo.jpg (o una dirección https).', 'Assombrir l’image': 'Oscurecer la imagen', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Cuanto más oscura la imagen, más resaltan los orbes y los textos.',
+    'Panneaux solaires branchés sur la batterie': 'Paneles solares conectados a la batería', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'Baterías todo en uno (p. ej. Zendure SolarFlow con entrada FV): el solar carga primero la batería, solo el resto va a la casa.', 'Solaire vers la batterie (W)': 'Solar hacia la batería (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Opcional: la potencia solar que va a la batería, si la integración la ofrece. Si no, la tarjeta la calcula.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Más cómodo en pantalla completa: botón «Pantalla completa» arriba.',
     'Retirer ce capteur': 'Quitar este sensor',
     'Ajouter un capteur': 'Añadir un sensor',
@@ -627,6 +630,7 @@ const EC_I18N = {
     'Couleur à l’import': 'Kleur bij afname', 'Couleur à l’export': 'Kleur bij teruglevering', 'Couleur en décharge': 'Kleur bij ontladen', 'Couleur en charge': 'Kleur bij laden', 'Couleur': 'Kleur', 'Couleur par défaut': 'Standaardkleur', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'De bol, zijn straal en zijn deeltjes veranderen van kleur met de huidige richting.', 'Couleur de la maison': 'Kleur van het huis', 'Selon les sources d’énergie (dégradé)': 'Volgens de energiebronnen (verloop)', 'Couleur du thème': 'Kleur van het thema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'Het huis krijgt de kleuren van wat het voedt: zon, batterij, net.',
     'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optioneel. Elke sensor, in elke eenheid (temperatuur, accu-% van de auto…): naast de waarde getoond, of in de bol via ‘Inhoud van de bol’.',
     'Fond du thème': 'Achtergrond van het thema', 'Couleur unie': 'Effen kleur', 'Image': 'Afbeelding', 'Fond': 'Achtergrond', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Een afbeelding in /config/www/: vul /local/bestandsnaam.jpg in (of een https-adres).', 'Assombrir l’image': 'Afbeelding verdonkeren', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Hoe donkerder de afbeelding, hoe beter bollen en teksten opvallen.',
+    'Panneaux solaires branchés sur la batterie': 'Zonnepanelen op de batterij aangesloten', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'Alles-in-één-batterijen (bijv. Zendure SolarFlow met PV-ingang): zon laadt eerst de batterij, alleen de rest gaat naar het huis.', 'Solaire vers la batterie (W)': 'Zon naar batterij (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Optioneel: het zonnevermogen dat naar de batterij gaat, als de integratie het levert. Anders berekent de kaart het.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Prettiger op volledig scherm: knop ‘Volledig scherm’ bovenaan.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
     'Ajouter un capteur': 'Sensor toevoegen',
@@ -770,6 +774,7 @@ const EC_I18N = {
     'Couleur à l’import': 'Colore in prelievo', 'Couleur à l’export': 'Colore in immissione', 'Couleur en décharge': 'Colore in scarica', 'Couleur en charge': 'Colore in carica', 'Couleur': 'Colore', 'Couleur par défaut': 'Colore predefinito', 'L’orbe, son faisceau et ses particules changent de couleur selon le sens du moment.': 'La sfera, il suo fascio e le sue particelle cambiano colore secondo il verso del momento.', 'Couleur de la maison': 'Colore della casa', 'Selon les sources d’énergie (dégradé)': 'Secondo le fonti di energia (sfumatura)', 'Couleur du thème': 'Colore del tema', 'La maison prend les couleurs de ce qui l’alimente : solaire, batterie, réseau.': 'La casa prende i colori di ciò che la alimenta: solare, batteria, rete.',
     'Info supplémentaire': 'Info aggiuntiva', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Facoltativo. Qualsiasi sensore, di qualsiasi unità (temperatura, % batteria dell’auto…): mostrato accanto al valore, o nella sfera con «Contenuto della sfera».',
     'Fond du thème': 'Sfondo del tema', 'Couleur unie': 'Colore unico', 'Image': 'Immagine', 'Fond': 'Sfondo', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Un’immagine in /config/www/: indica /local/nome-del-file.jpg (o un indirizzo https).', 'Assombrir l’image': 'Scurisci l’immagine', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Più l’immagine è scura, più sfere e testi risaltano.',
+    'Panneaux solaires branchés sur la batterie': 'Pannelli solari collegati alla batteria', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'Batterie tutto-in-uno (es. Zendure SolarFlow con ingresso FV): il solare carica prima la batteria, solo il resto va alla casa.', 'Solaire vers la batterie (W)': 'Solare verso la batteria (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Facoltativo: la potenza solare che va nella batteria, se l’integrazione la fornisce. Altrimenti la scheda la calcola.',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Più comodo a schermo intero: pulsante «Schermo intero» in alto.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
     'Ajouter un capteur': 'Aggiungi un sensore',
@@ -1176,7 +1181,7 @@ function ceModele(cfg, hass, edit) {
     const hue = (d && hx(d.color)) || hue0, hue2 = (d && hx(slot === 'grid' ? d.color_export : slot === 'battery' ? d.color_charge : null)) || (slot === 'grid' ? CE_EXPORT : hue);
     const base = { pw0: 0, par: null, dep: 0, hue, hue0: hue, hue2, kind: 'source', kids: [], ang: deg * Math.PI / 180, slot, k };
     if (d && d.entity) {
-      const s = Object.assign(base, { inf: d.info, name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined });
+      const s = Object.assign(base, { inf: d.info, dc: slot === 'battery' && d.coupling === 'dc', s2b: slot === 'battery' && d.coupling === 'dc' ? d.solar_to_battery : undefined, name: d.name || ecT(nom), icon: d.icon || ico, e: d.entity, pw: d.power, inv: !!d.invert, ph: tri && Array.isArray(d.phases) ? d.phases.filter(Boolean) : undefined, phn: d.phase_names, phs: d.imbalance, note: d.note, orb: EC_ORB.includes(d.orb) ? d.orb : undefined, img: d.image, p: plat(d.entity), d, path: 'src:' + slot, en: d.energy, en2: d.energy_return || d.energy_charge, alr: slot === 'grid' ? ecAlerte(d) : undefined });
       // enfants d'une source (champs PV, batteries…) : petites orbes au-delà de la source, l'énergie remonte vers elle
       if (Array.isArray(d.children)) s.kids = d.children.map((c) => { const k = build(c, s, 2, hue, d.children); k.kind = k.kids.length ? 'hub' : 'leaf'; return k; });
       src.push(s);
@@ -1636,7 +1641,7 @@ class EnergyConstellationCard extends HTMLElement {
     const M = ceModele(cfg, this._hass);
     ceDisposer(M);   // provisoire : _taille() l'ajuste à la largeur une fois la carte mesurée
     this._M = M;
-    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, n.inf, ...(n.es || [])].filter(Boolean)))];
+    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, n.inf, n.s2b, ...(n.es || [])].filter(Boolean)))];
     if (this._hote) this.style.height = 'min(72vh, 760px)';
     else if (cfg.height || cfg.hauteur) this.style.height = cfg.height || cfg.hauteur;
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
@@ -1996,17 +2001,20 @@ class EnergyConstellationCard extends HTMLElement {
     if (t > C.w) { C.w = t; C.live = true; C.res = { v: ecFW(t), s: 'live', w: t }; }
   }
 
-  // direct, batterie en charge : d'où vient la charge ? Le solaire sert d'abord la maison, son surplus va
-  // à la batterie, le réseau complète. n.wc = part de chaque source qui va vraiment à la maison.
+  // direct, batterie en charge : d'où vient la charge ? Batterie sur prise (AC) : le solaire sert d'abord la maison,
+  // son surplus va à la batterie, le réseau complète. Batterie tout-en-un (coupling: dc, panneaux branchés dessus) :
+  // le solaire va d'abord à la batterie (ou la valeur de solar_to_battery), le reste à la maison.
+  // n.wc = part de chaque source qui va vraiment à la maison.
   _repartir() {
     const M = this._M, C = M.centre, sv = (k) => M.src.find((s) => s.k === k), g = sv('net'), so = sv('prod'), b = sv('batt');
     M.src.forEach((s) => { s.wc = null; });
     if (!b || !b.live || b.res.rev || !(b.w > 20)) return null;
     const c = b.w, exp = !!(g && g.live && g.res.exp);
     const S = so && so.live ? so.w : 0, G = g && g.live && !exp ? g.w : 0, H = C.w || 0;
-    let sb = exp ? Math.min(c, S) : Math.min(c, Math.max(0, S - H));
+    let sb = exp || b.dc ? Math.min(c, S) : Math.min(c, Math.max(0, S - H));
+    if (b.dc && b.s2b) { const m = ecLire(this._hass, b.s2b); if (!m.down) sb = ceClamp(m.v, 0, Math.min(c, S)); }
     const gb = Math.min(G, c - sb);
-    if (sb + gb < c - 20) sb = Math.min(S, c - gb);       // mesure de la maison imprécise : on complète par le solaire
+    if (!b.dc && sb + gb < c - 20) sb = Math.min(S, c - gb);       // mesure de la maison imprécise : on complète par le solaire
     b.wc = 0;
     if (g && !exp) g.wc = Math.max(0, G - gb);
     if (so) so.wc = Math.max(0, S - sb);
@@ -2027,7 +2035,7 @@ class EnergyConstellationCard extends HTMLElement {
     const H = C.w || 0;
     const G = g && g.live && !g.res.exp ? (g.wc != null ? g.wc : g.w) : 0;
     const B = b && b.live && b.res.rev ? b.w : 0;
-    const Sx = so && so.live ? so.w : 0;
+    const Sx = so && so.live ? (so.wc != null ? so.wc : so.w) : 0;
     const Sh = H > 0 ? Math.min(Sx, Math.max(0, H - G - B)) : Sx;
     const parts = [[so, Sh, 0], [g, G, 1], [b, B, 2]].filter(([n, w]) => n && w > 0);
     const tot = parts.reduce((a, p) => a + p[1], 0);
@@ -2903,7 +2911,7 @@ class EnergyConstellationCard extends HTMLElement {
     this._etirer(M);
     M.all.forEach((n) => { const o = old.get(this._cle(n)); if (o) n.pw0 = o.pw0; });
     this._M = M;
-    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, n.inf, ...(n.es || [])].filter(Boolean)))];
+    this._ents = [...new Set(M.all.flatMap((n) => [n.e, n.pw, n.lw, n.inf, n.s2b, ...(n.es || [])].filter(Boolean)))];
     this.$('kpi').innerHTML = ''; this._kpi();
     this._t0 = performance.now() - 6000;
     this._update();
@@ -3219,7 +3227,16 @@ class EnergyConstellationCard extends HTMLElement {
         ['L1', 'L2', 'L3'].forEach((nm, i) => plus(champ(ecT('Phase {a} (W ou A)', { a: nm }), this._edEntite(phObj, 'p' + i, 'phase', () => this._edModif(false)),
           i === 0 ? 'Triphasé seulement : un anneau à 3 arcs autour du réseau et un indicateur d’équilibrage des phases.' : '')));
       }
-      if (n.slot === 'battery') plus(champ('Puissance de la batterie (W)', this._edEntite(get, 'power', 'power', () => this._edModif(false)), 'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).'));
+      if (n.slot === 'battery') {
+        plus(champ('Puissance de la batterie (W)', this._edEntite(get, 'power', 'power', () => this._edModif(false)), 'Positif = décharge vers la maison, négatif = charge (sinon cocher « inverser »).'));
+        // batterie tout-en-un : les panneaux sont branchés sur la batterie (entrée PV en courant continu)
+        const ld = ceEl('label', 'chk'), cd = ceEl('input'); cd.type = 'checkbox'; cd.checked = get().coupling === 'dc';
+        cd.addEventListener('change', () => { if (cd.checked) get().coupling = 'dc'; else { delete get().coupling; delete get().solar_to_battery; } this._edModif(true); });
+        ld.append(cd, ecT('Panneaux solaires branchés sur la batterie'));
+        plus(ld);
+        const ad = plus(ceEl('p', 'aide')); ad.textContent = ecT('Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.');
+        if (get().coupling === 'dc') plus(champ('Solaire vers la batterie (W)', this._edEntite(get, 'solar_to_battery', 'power', () => this._edModif(false)), 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.'));
+      }
       const P0 = this._P || { grid: {}, solar: [], bdis: [], bchg: [] };
       if (n.slot === 'grid') {
         compteur('energy', 'Énergie importée (kWh)', P0.grid.imp);
@@ -3774,4 +3791,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.10.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.11.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

@@ -2,6 +2,20 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.11.0 — Batteries tout-en-un · All-in-one batteries
+
+🙏 Merci à @lbtairphotovideo-star pour la demande détaillée · Thanks to @lbtairphotovideo-star for the detailed request!
+
+🇫🇷
+- **Panneaux solaires branchés sur la batterie** (option de la batterie, `coupling: dc`) : pour les batteries tout-en-un type Zendure SolarFlow avec entrée PV. Le solaire charge d'abord la batterie (arc Solaire → Batterie), seul le reste va à la maison, et la charge n'est plus dessinée comme venant du réseau quand c'est le solaire qui la fournit.
+- **Solaire vers la batterie** (`solar_to_battery`, facultatif) : si l'intégration fournit cette puissance, la carte l'utilise telle quelle ; sinon elle la calcule.
+- La maison aux couleurs de ses sources tient compte du solaire parti dans la batterie.
+
+🇬🇧
+- **Solar panels connected to the battery** (battery option, `coupling: dc`): for all-in-one batteries such as a Zendure SolarFlow with a PV input. Solar charges the battery first (Solar → Battery arc), only the rest goes to the home, and charging is no longer drawn as coming from the grid when solar provides it.
+- **Solar to battery** (`solar_to_battery`, optional): if the integration provides this power, the card uses it as is; otherwise it works it out.
+- The home in the colours of its sources takes into account the solar that went into the battery.
+
 ## 1.10.0 — Info supplémentaire et fond · Extra info and background
 
 🙏 Merci à @tmerigout pour ces deux idées · Thanks to @tmerigout for both ideas!

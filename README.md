@@ -339,6 +339,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 |---|---|
 | `entity` | Capteur de puissance (réseau, solaire) ou charge en % (batterie) |
 | `power` | Batterie seulement : capteur de puissance de la batterie |
+| `coupling` | Batterie seulement : `dc` si les panneaux sont branchés sur la batterie (tout-en-un type Zendure SolarFlow avec entrée PV) — le solaire charge d'abord la batterie, seul le reste va à la maison |
+| `solar_to_battery` | Avec `coupling: dc`, facultatif : capteur de la puissance solaire envoyée dans la batterie (sinon calculée) |
 | `invert` | `true` inverse le signe (réseau et batterie) |
 | `phases` | Réseau triphasé : liste des capteurs de phase (W ou A) |
 | `phase_names` | Noms des phases (défaut L1, L2, L3) |

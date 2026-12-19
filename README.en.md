@@ -339,6 +339,8 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 |---|---|
 | `entity` | Power sensor (grid, solar) or state of charge in % (battery) |
 | `power` | Battery only: battery power sensor |
+| `coupling` | Battery only: `dc` when the panels are connected to the battery (all-in-one such as a Zendure SolarFlow with a PV input) — solar charges the battery first, only the rest goes to the home |
+| `solar_to_battery` | With `coupling: dc`, optional: sensor of the solar power going into the battery (otherwise worked out) |
 | `invert` | `true` flips the sign (grid and battery) |
 | `phases` | Three-phase grid: list of phase sensors (W or A) |
 | `phase_names` | Phase names (default L1, L2, L3) |

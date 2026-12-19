@@ -2,6 +2,22 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.12.0 — Réserve, bridage, prévision, gaz et eau · Reserve, throttling, forecast, gas and water
+
+🙏 Merci à @lbtairphotovideo-star pour ces idées · Thanks to @lbtairphotovideo-star for these ideas!
+
+🇫🇷
+- **Réserve de la batterie** (`reserve`, en %) : à ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».
+- **Solaire bridé** (`no_export: true`, « Injection interdite ») : batterie pleine et pas d'export, la pastille « bridé » apparaît sur le solaire — le bon moment pour lancer un appareil.
+- **Prévision solaire** : en vue Jour, « 3,2 kWh prévus » sur le solaire, si une prévision est configurée dans le tableau Énergie (Forecast.Solar, Solcast…).
+- **Gaz et eau** : s'ils sont dans le tableau Énergie, ils rejoignent la barre du bas en vues Jour, Mois et Année, avec leur coût.
+
+🇬🇧
+- **Battery reserve** (`reserve`, in %): at this level, the battery shows "reserve reached" instead of "idle".
+- **Throttled solar** (`no_export: true`, "Export not allowed"): battery full and no export, a "throttled" chip appears on the solar — a good time to start an appliance.
+- **Solar forecast**: in the Day view, "3.2 kWh forecast" on the solar, if a forecast is set up in the Energy dashboard (Forecast.Solar, Solcast…).
+- **Gas and water**: if they are in the Energy dashboard, they join the bottom bar in the Day, Month and Year views, with their cost.
+
 ## 1.11.0 — Batteries tout-en-un · All-in-one batteries
 
 🙏 Merci à @lbtairphotovideo-star pour la demande détaillée · Thanks to @lbtairphotovideo-star for the detailed request!

@@ -301,6 +301,7 @@ Cliquez sur **Enregistrer** en bas de l'éditeur de Home Assistant. C'est Home A
 ## 5. Utiliser la constellation
 
 - **Direct · Jour · Mois · Année** : passez de la puissance du moment à l'énergie et au coût de la période.
+  En vue **Jour**, le solaire affiche la production prévue si une prévision (Forecast.Solar, Solcast…) est configurée dans le tableau Énergie. Le **gaz** et l'**eau** du tableau Énergie s'ajoutent à la barre du bas (quantité et coût), en vues Jour, Mois et Année.
 - **Se déplacer** : faites glisser le fond. **Zoomer** : molette ou pincement, ou les boutons **− / +**. **⛶** recadre tout.
 - **Cliquer sur une orbe** qui a des enfants : la caméra s'y envole, ses circuits s'alignent en cartes et les appareils de la carte choisie se déploient en éventail. Cliquez sur une autre carte pour changer d'éventail, sur un appareil pour voir son détail.
 - **Panneau de détail** : puissance en direct, part de la consommation de la maison, les 6 dernières heures, nombre d'appareils en aval et combien sont en marche. **Historique** ouvre l'historique Home Assistant du capteur.
@@ -341,6 +342,8 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `power` | Batterie seulement : capteur de puissance de la batterie |
 | `coupling` | Batterie seulement : `dc` si les panneaux sont branchés sur la batterie (tout-en-un type Zendure SolarFlow avec entrée PV) — le solaire charge d'abord la batterie, seul le reste va à la maison |
 | `solar_to_battery` | Avec `coupling: dc`, facultatif : capteur de la puissance solaire envoyée dans la batterie (sinon calculée) |
+| `reserve` | Batterie : réserve minimale en %, la batterie affiche alors « réserve atteinte » au lieu de « au repos » |
+| `no_export` | Solaire : `true` si l'injection est interdite — batterie pleine et pas d'export, le solaire affiche « bridé » |
 | `invert` | `true` inverse le signe (réseau et batterie) |
 | `phases` | Réseau triphasé : liste des capteurs de phase (W ou A) |
 | `phase_names` | Noms des phases (défaut L1, L2, L3) |

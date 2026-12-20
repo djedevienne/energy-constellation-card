@@ -301,7 +301,7 @@ Click **Save** at the bottom of the Home Assistant editor. Home Assistant saves 
 ## 5. Using the constellation
 
 - **Live · Day · Month · Year**: switch from the power right now to the energy and cost of the period.
-  In the **Day** view, the solar shows the forecast production if a forecast (Forecast.Solar, Solcast…) is set up in the Energy dashboard. **Gas** and **water** from the Energy dashboard join the bottom bar (amount and cost), in the Day, Month and Year views. The **‹ ›** arrows step to the previous or next day (month, year), and the **calendar** in the Day view opens any past day.
+  In the **Day** view, the solar shows the forecast production if a forecast (Forecast.Solar, Solcast…) is set up in the Energy dashboard. **Gas** and **water** from the Energy dashboard join the bottom bar (amount and cost), in the Day, Month and Year views; click their tile to open their sheet (bars per hour, per-meter details, history). The **‹ ›** arrows step to the previous or next day (month, year), and the **calendar** in the Day view opens any past day.
 - **Pan**: drag the background. **Zoom**: mouse wheel or pinch, or the **− / +** buttons. **⛶** fits everything back on screen.
 - **Click an orb** with children: the camera flies to it, its circuits line up as cards and the devices of the selected card fan out. Click another card to switch fans, a device to see its details.
 - **Detail panel**: live power, share of the home consumption, the last 6 hours, number of devices downstream and how many are running. **History** opens the Home Assistant history of the sensor.

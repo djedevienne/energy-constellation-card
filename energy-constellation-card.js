@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.12.0-beta.2
+ * Documentation: README.md · Version: 1.12.0-beta.3
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -197,7 +197,7 @@ const EC_EN = {
   'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Any sensor, in any unit (temperature, car battery %…): shown next to the value, or inside the orb with “Orb content”.',
   'Fond du thème': 'Theme background', 'Couleur unie': 'Solid colour', 'Image': 'Image', 'Fond': 'Background', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'An image placed in /config/www/: enter /local/file-name.jpg (or an https address).', 'Assombrir l’image': 'Darken the image', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'The darker the image, the more the orbs and texts stand out.',
   'Panneaux solaires branchés sur la batterie': 'Solar panels connected to the battery', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'All-in-one batteries (e.g. Zendure SolarFlow with a PV input): solar charges the battery first, only the rest goes to the home.', 'Solaire vers la batterie (W)': 'Solar to battery (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Optional: the solar power going into the battery, if the integration provides it. Otherwise the card works it out.',
-  ' · réserve atteinte': ' · reserve reached', 'Réserve minimale (%)': 'Minimum reserve (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Optional. At this level, the battery shows “reserve reached” instead of “idle”.', 'Injection interdite (autoconsommation sans revente)': 'Export not allowed (self-consumption only)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Battery full and no export: solar is throttled to the consumption, the card shows it (“throttled”) — a good time to start an appliance.', 'bridé': 'throttled', 'prévus': 'forecast', 'Hier': 'Yesterday', 'Période précédente': 'Previous period', 'Période suivante': 'Next period', 'Choisir le jour': 'Pick a day',
+  ' · réserve atteinte': ' · reserve reached', 'Réserve minimale (%)': 'Minimum reserve (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Optional. At this level, the battery shows “reserve reached” instead of “idle”.', 'Injection interdite (autoconsommation sans revente)': 'Export not allowed (self-consumption only)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Battery full and no export: solar is throttled to the consumption, the card shows it (“throttled”) — a good time to start an appliance.', 'bridé': 'throttled', 'prévus': 'forecast', 'Hier': 'Yesterday', 'Période précédente': 'Previous period', 'Période suivante': 'Next period', 'Choisir le jour': 'Pick a day', 'Tableau Énergie': 'Energy dashboard', 'Consommation': 'Consumption', '{a}/{b} en moyenne': '{a}/{b} on average',
   'Gaz': 'Gas', 'Eau': 'Water',
   'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'More comfortable in full screen: “Full screen” button at the top.',
   'Retirer ce capteur': 'Remove this sensor',
@@ -345,7 +345,7 @@ const EC_I18N = {
     'Info supplémentaire': 'Zusatzinfo', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optional. Beliebiger Sensor, beliebige Einheit (Temperatur, Akkustand des Autos …): neben dem Wert angezeigt oder in der Kugel über „Inhalt der Kugel“.',
     'Fond du thème': 'Hintergrund des Themas', 'Couleur unie': 'Einfarbig', 'Image': 'Bild', 'Fond': 'Hintergrund', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Ein Bild in /config/www/: /local/dateiname.jpg angeben (oder eine https-Adresse).', 'Assombrir l’image': 'Bild abdunkeln', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Je dunkler das Bild, desto besser heben sich Kugeln und Texte ab.',
     'Panneaux solaires branchés sur la batterie': 'Solarmodule an der Batterie angeschlossen', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'All-in-One-Batterien (z. B. Zendure SolarFlow mit PV-Eingang): Solar lädt zuerst die Batterie, nur der Rest geht ins Haus.', 'Solaire vers la batterie (W)': 'Solar zur Batterie (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Optional: die Solarleistung, die in die Batterie fließt, falls die Integration sie liefert. Sonst berechnet die Karte sie.',
-    ' · réserve atteinte': ' · Reserve erreicht', 'Réserve minimale (%)': 'Mindestreserve (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Optional. Auf diesem Stand zeigt die Batterie „Reserve erreicht“ statt „Ruhe“.', 'Injection interdite (autoconsommation sans revente)': 'Einspeisung nicht erlaubt (nur Eigenverbrauch)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batterie voll und keine Einspeisung: Solar wird auf den Verbrauch gedrosselt, die Karte zeigt es („gedrosselt“) — ein guter Moment, ein Gerät zu starten.', 'bridé': 'gedrosselt', 'prévus': 'erwartet', 'Hier': 'Gestern', 'Période précédente': 'Vorheriger Zeitraum', 'Période suivante': 'Nächster Zeitraum', 'Choisir le jour': 'Tag wählen',
+    ' · réserve atteinte': ' · Reserve erreicht', 'Réserve minimale (%)': 'Mindestreserve (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Optional. Auf diesem Stand zeigt die Batterie „Reserve erreicht“ statt „Ruhe“.', 'Injection interdite (autoconsommation sans revente)': 'Einspeisung nicht erlaubt (nur Eigenverbrauch)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batterie voll und keine Einspeisung: Solar wird auf den Verbrauch gedrosselt, die Karte zeigt es („gedrosselt“) — ein guter Moment, ein Gerät zu starten.', 'bridé': 'gedrosselt', 'prévus': 'erwartet', 'Hier': 'Gestern', 'Période précédente': 'Vorheriger Zeitraum', 'Période suivante': 'Nächster Zeitraum', 'Choisir le jour': 'Tag wählen', 'Tableau Énergie': 'Energie-Dashboard', 'Consommation': 'Verbrauch', '{a}/{b} en moyenne': '{a}/{b} im Schnitt',
     'Gaz': 'Gas', 'Eau': 'Wasser',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Im Vollbild bequemer: Schaltfläche „Vollbild“ oben.',
     'Retirer ce capteur': 'Diesen Sensor entfernen',
@@ -491,7 +491,7 @@ const EC_I18N = {
     'Info supplémentaire': 'Información adicional', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Opcional. Cualquier sensor, de cualquier unidad (temperatura, % de batería del coche…): se muestra junto al valor, o dentro del orbe con «Contenido del orbe».',
     'Fond du thème': 'Fondo del tema', 'Couleur unie': 'Color liso', 'Image': 'Imagen', 'Fond': 'Fondo', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Una imagen en /config/www/: indica /local/nombre-del-archivo.jpg (o una dirección https).', 'Assombrir l’image': 'Oscurecer la imagen', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Cuanto más oscura la imagen, más resaltan los orbes y los textos.',
     'Panneaux solaires branchés sur la batterie': 'Paneles solares conectados a la batería', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'Baterías todo en uno (p. ej. Zendure SolarFlow con entrada FV): el solar carga primero la batería, solo el resto va a la casa.', 'Solaire vers la batterie (W)': 'Solar hacia la batería (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Opcional: la potencia solar que va a la batería, si la integración la ofrece. Si no, la tarjeta la calcula.',
-    ' · réserve atteinte': ' · reserva alcanzada', 'Réserve minimale (%)': 'Reserva mínima (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Opcional. A este nivel, la batería muestra «reserva alcanzada» en vez de «en reposo».', 'Injection interdite (autoconsommation sans revente)': 'Inyección prohibida (autoconsumo sin venta)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batería llena y sin exportación: el solar se limita al consumo, la tarjeta lo indica («limitado») — buen momento para poner un aparato.', 'bridé': 'limitado', 'prévus': 'previstos', 'Hier': 'Ayer', 'Période précédente': 'Periodo anterior', 'Période suivante': 'Periodo siguiente', 'Choisir le jour': 'Elegir el día',
+    ' · réserve atteinte': ' · reserva alcanzada', 'Réserve minimale (%)': 'Reserva mínima (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Opcional. A este nivel, la batería muestra «reserva alcanzada» en vez de «en reposo».', 'Injection interdite (autoconsommation sans revente)': 'Inyección prohibida (autoconsumo sin venta)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batería llena y sin exportación: el solar se limita al consumo, la tarjeta lo indica («limitado») — buen momento para poner un aparato.', 'bridé': 'limitado', 'prévus': 'previstos', 'Hier': 'Ayer', 'Période précédente': 'Periodo anterior', 'Période suivante': 'Periodo siguiente', 'Choisir le jour': 'Elegir el día', 'Tableau Énergie': 'Panel de energía', 'Consommation': 'Consumo', '{a}/{b} en moyenne': '{a}/{b} de media',
     'Gaz': 'Gas', 'Eau': 'Agua',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Más cómodo en pantalla completa: botón «Pantalla completa» arriba.',
     'Retirer ce capteur': 'Quitar este sensor',
@@ -637,7 +637,7 @@ const EC_I18N = {
     'Info supplémentaire': 'Extra info', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Optioneel. Elke sensor, in elke eenheid (temperatuur, accu-% van de auto…): naast de waarde getoond, of in de bol via ‘Inhoud van de bol’.',
     'Fond du thème': 'Achtergrond van het thema', 'Couleur unie': 'Effen kleur', 'Image': 'Afbeelding', 'Fond': 'Achtergrond', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Een afbeelding in /config/www/: vul /local/bestandsnaam.jpg in (of een https-adres).', 'Assombrir l’image': 'Afbeelding verdonkeren', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Hoe donkerder de afbeelding, hoe beter bollen en teksten opvallen.',
     'Panneaux solaires branchés sur la batterie': 'Zonnepanelen op de batterij aangesloten', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'Alles-in-één-batterijen (bijv. Zendure SolarFlow met PV-ingang): zon laadt eerst de batterij, alleen de rest gaat naar het huis.', 'Solaire vers la batterie (W)': 'Zon naar batterij (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Optioneel: het zonnevermogen dat naar de batterij gaat, als de integratie het levert. Anders berekent de kaart het.',
-    ' · réserve atteinte': ' · reserve bereikt', 'Réserve minimale (%)': 'Minimale reserve (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Optioneel. Op dit niveau toont de batterij ‘reserve bereikt’ in plaats van ‘in rust’.', 'Injection interdite (autoconsommation sans revente)': 'Teruglevering niet toegestaan (alleen eigen verbruik)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batterij vol en geen teruglevering: zon wordt begrensd tot het verbruik, de kaart toont het (‘begrensd’) — goed moment om een apparaat te starten.', 'bridé': 'begrensd', 'prévus': 'verwacht', 'Hier': 'Gisteren', 'Période précédente': 'Vorige periode', 'Période suivante': 'Volgende periode', 'Choisir le jour': 'Dag kiezen',
+    ' · réserve atteinte': ' · reserve bereikt', 'Réserve minimale (%)': 'Minimale reserve (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Optioneel. Op dit niveau toont de batterij ‘reserve bereikt’ in plaats van ‘in rust’.', 'Injection interdite (autoconsommation sans revente)': 'Teruglevering niet toegestaan (alleen eigen verbruik)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batterij vol en geen teruglevering: zon wordt begrensd tot het verbruik, de kaart toont het (‘begrensd’) — goed moment om een apparaat te starten.', 'bridé': 'begrensd', 'prévus': 'verwacht', 'Hier': 'Gisteren', 'Période précédente': 'Vorige periode', 'Période suivante': 'Volgende periode', 'Choisir le jour': 'Dag kiezen', 'Tableau Énergie': 'Energiedashboard', 'Consommation': 'Verbruik', '{a}/{b} en moyenne': '{a}/{b} gemiddeld',
     'Gaz': 'Gas', 'Eau': 'Water',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Prettiger op volledig scherm: knop ‘Volledig scherm’ bovenaan.',
     'Retirer ce capteur': 'Deze sensor verwijderen',
@@ -783,7 +783,7 @@ const EC_I18N = {
     'Info supplémentaire': 'Info aggiuntiva', 'Facultatif. N’importe quel capteur, de n’importe quelle unité (température, % de batterie de la voiture…) : affiché à côté de la valeur, ou dans l’orbe avec « Contenu de l’orbe ».': 'Facoltativo. Qualsiasi sensore, di qualsiasi unità (temperatura, % batteria dell’auto…): mostrato accanto al valore, o nella sfera con «Contenuto della sfera».',
     'Fond du thème': 'Sfondo del tema', 'Couleur unie': 'Colore unico', 'Image': 'Immagine', 'Fond': 'Sfondo', 'Une image placée dans /config/www/ : indiquez /local/nom-du-fichier.jpg (ou une adresse https).': 'Un’immagine in /config/www/: indica /local/nome-del-file.jpg (o un indirizzo https).', 'Assombrir l’image': 'Scurisci l’immagine', 'Plus l’image est assombrie, plus les orbes et les textes ressortent.': 'Più l’immagine è scura, più sfere e testi risaltano.',
     'Panneaux solaires branchés sur la batterie': 'Pannelli solari collegati alla batteria', 'Batteries tout-en-un (ex. Zendure SolarFlow avec entrée PV) : le solaire charge d’abord la batterie, seul le reste va à la maison.': 'Batterie tutto-in-uno (es. Zendure SolarFlow con ingresso FV): il solare carica prima la batteria, solo il resto va alla casa.', 'Solaire vers la batterie (W)': 'Solare verso la batteria (W)', 'Facultatif : la puissance solaire qui part dans la batterie, si l’intégration la fournit. Sinon, la carte la calcule.': 'Facoltativo: la potenza solare che va nella batteria, se l’integrazione la fornisce. Altrimenti la scheda la calcola.',
-    ' · réserve atteinte': ' · riserva raggiunta', 'Réserve minimale (%)': 'Riserva minima (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Facoltativo. A questo livello, la batteria mostra «riserva raggiunta» invece di «a riposo».', 'Injection interdite (autoconsommation sans revente)': 'Immissione vietata (solo autoconsumo)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batteria piena e nessuna immissione: il solare è limitato al consumo, la scheda lo indica («limitato») — buon momento per avviare un apparecchio.', 'bridé': 'limitato', 'prévus': 'previsti', 'Hier': 'Ieri', 'Période précédente': 'Periodo precedente', 'Période suivante': 'Periodo successivo', 'Choisir le jour': 'Scegli il giorno',
+    ' · réserve atteinte': ' · riserva raggiunta', 'Réserve minimale (%)': 'Riserva minima (%)', 'Facultatif. À ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».': 'Facoltativo. A questo livello, la batteria mostra «riserva raggiunta» invece di «a riposo».', 'Injection interdite (autoconsommation sans revente)': 'Immissione vietata (solo autoconsumo)', 'Batterie pleine et pas d’export : le solaire est bridé à la consommation, la carte l’indique (« bridé ») — bon moment pour lancer un appareil.': 'Batteria piena e nessuna immissione: il solare è limitato al consumo, la scheda lo indica («limitato») — buon momento per avviare un apparecchio.', 'bridé': 'limitato', 'prévus': 'previsti', 'Hier': 'Ieri', 'Période précédente': 'Periodo precedente', 'Période suivante': 'Periodo successivo', 'Choisir le jour': 'Scegli il giorno', 'Tableau Énergie': 'Dashboard energia', 'Consommation': 'Consumo', '{a}/{b} en moyenne': '{a}/{b} in media',
     'Gaz': 'Gas', 'Eau': 'Acqua',
     'Plus confortable en plein écran : bouton « Plein écran » en haut.': 'Più comodo a schermo intero: pulsante «Schermo intero» in alto.',
     'Retirer ce capteur': 'Rimuovi questo sensore',
@@ -1080,24 +1080,44 @@ function ecLibP(per, ref) {
   }
   return per === 'month' ? ref.toLocaleDateString(L, { month: 'long', year: 'numeric' }) : String(ref.getFullYear());
 }
+// gaz et eau : nom, icône, couleur ; unités de volume reconnues
+const EC_GE = { gaz: ['Gaz', 'mdi:fire', '#FF8A4C'], eau: ['Eau', 'mdi:water', '#4FC3F7'] };
+const EC_VOL = ['m³', 'L', 'mL', 'ft³', 'gal', 'CCF', 'MCF'];
+// unité de chaque compteur : les compteurs de même nature (volume ou énergie) sont lus dans l'unité du premier, pour s'additionner
+function ecUnitesGE(hass, L, k) {
+  const U = {};
+  const m = L.map((x) => {
+    const s = hass.states[x.id], u0 = (s && s.attributes.unit_of_measurement) || (k === 'gaz' ? 'm³' : 'L'), cl = EC_VOL.includes(u0) ? 'volume' : 'energy';
+    if (!U[cl]) U[cl] = u0;
+    return { id: x.id, cout: x.cout, u: U[cl], cl, nom: (s && s.attributes.friendly_name) || x.id };
+  });
+  return { m, U };
+}
+// quantité de gaz / d'eau : l'eau en m³ sous 1 m³ passe en litres
+function ecFGE(v, u, k) {
+  if (v == null) return '—';
+  if (k === 'eau' && u === 'm³' && v < 1) { v *= 1000; u = 'L'; }
+  return ecVirg(v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u;
+}
 // variation des statistiques sur la période (kWh pour l'énergie, monnaie pour un coût ; null si inconnue).
 // Additionnée heure par heure (vue Jour) ou jour par jour : un saut de compteur absurde (remise à zéro, valeur aberrante)
 // est ignoré au lieu de fausser tout le total ; la fin de l'heure en cours vient des statistiques courtes.
 const EC_SAUT = { hour: 30, day: 400 };
-async function ecVariations(hass, ids, per, since, libre, ref) {
+async function ecVariations(hass, ids, per, since, libre, ref, U) {
+  U = U || { energy: 'kWh' };
   const V = {};
   if (!ids.length) return V;
   const deb = ecDebut(per, since, ref), pas = per === 'day' ? 'hour' : 'day', cap = libre ? Infinity : EC_SAUT[pas];
   // période passée (ref) : jusqu'à sa fin, sans la fin d'heure en cours
   const h0 = ref ? ecFinP(per, ref) : new Date(); if (!ref) h0.setMinutes(0, 0, 0);
   let rows = {};
-  try { rows = await hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: h0.toISOString(), statistic_ids: ids, period: pas, types: ['change'], units: { energy: 'kWh' } }) || {}; } catch (e) { rows = {}; }
+  try { rows = await hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: h0.toISOString(), statistic_ids: ids, period: pas, types: ['change'], units: U }) || {}; } catch (e) { rows = {}; }
   await Promise.all(ids.map(async (id) => {
     let t = 0, ok = false;
     (rows[id] || []).forEach((q) => { if (q.change == null) return; ok = true; if (q.change >= 0 && q.change <= cap) t += q.change; });
     if (ref) { V[id] = ok ? t : null; return; }
     try {
-      const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: id, fixed_period: { start_time: (h0 > deb ? h0 : deb).toISOString(), end_time: new Date().toISOString() }, types: ['change'], units: { energy: 'kWh' } });
+      const r = await hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: id, fixed_period: { start_time: (h0 > deb ? h0 : deb).toISOString(), end_time: new Date().toISOString() }, types: ['change'], units: U });
       if (r && r.change != null) { ok = true; if (r.change >= 0 && (libre || r.change <= EC_SAUT.hour)) t += r.change; }
     } catch (e) { /* statistique absente */ }
     V[id] = ok ? t : null;
@@ -1480,6 +1500,11 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .badge.live{color:#4CC38A} .badge.idle{color:#8FA3A0} .badge.down{color:#E2626B}
 .stat small{display:block;color:var(--muted);font-size:11.5px;margin-top:5px}
 .btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.gem{display:grid;gap:8px;margin-top:14px}
+.gm{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.gm>div{flex:1;min-width:0;display:grid;gap:2px}
+.gm span{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm b{font-size:12.5px;color:var(--muted);font-weight:500}
 .btn:hover{background:rgba(255,255,255,.1)}
 .btn ha-icon{--mdc-icon-size:16px}
 .btn.gold{border-color:rgba(233,194,122,.55);color:var(--gold);background:rgba(233,194,122,.08);align-self:flex-start}
@@ -2006,10 +2031,13 @@ class EnergyConstellationCard extends HTMLElement {
       for (const k of ['gaz', 'eau']) {
         const L = P[k] || [];
         if (!L.length) continue;
-        const W = await ecVariations(hass, L.flatMap((x) => [x.id, x.cout].filter(Boolean)), per, cfg.since, true, ref);
-        const vs = L.map((x) => W[x.id]).filter((v) => v != null), cs = L.map((x) => x.cout && W[x.cout]).filter((v) => v != null);
-        const st = hass.states[L[0].id];
-        if (vs.length) ge[k] = { v: vs.reduce((a, b) => a + b, 0), u: (st && st.attributes.unit_of_measurement) || (k === 'gaz' ? 'kWh' : 'L'), c: cs.length ? cs.reduce((a, b) => a + b, 0) : null };
+        const { m, U } = ecUnitesGE(hass, L, k);
+        const W = await ecVariations(hass, m.flatMap((x) => [x.id, x.cout].filter(Boolean)), per, cfg.since, true, ref, U);
+        const ms = m.map((x) => ({ id: x.id, nom: x.nom, u: x.u, cl: x.cl, v: W[x.id], c: x.cout && W[x.cout] != null ? W[x.cout] : null }));
+        // total : compteurs de même nature que le premier (on n'additionne pas des m³ et des kWh)
+        const vs = ms.filter((x) => x.cl === ms[0].cl && x.v != null), cs = ms.filter((x) => x.c != null);
+        const c1 = vs.filter((x) => x.c != null);
+        if (vs.length) ge[k] = { v: vs.reduce((a, x) => a + x.v, 0), u: ms[0].u, U, c: cs.length ? cs.reduce((a, x) => a + x.c, 0) : null, c1: c1.length === vs.length ? c1.reduce((a, x) => a + x.c, 0) : null, m: ms };
       }
       this._E = { per, rk, t: Date.now(), V, ge, prix: ok(prix) ? prix : null, src, deb, cur: (hass.config && hass.config.currency) || 'EUR' };
     } finally { this._chg = false; }
@@ -2244,22 +2272,66 @@ class EnergyConstellationCard extends HTMLElement {
   _kpiGE() {
     const ge = ecMode !== 'live' && this._E && this._E.ge, box = this.$('kpi');
     this._kpx = this._kpx || {};
-    [['gaz', 'Gaz', 'mdi:fire', '#FF8A4C'], ['eau', 'Eau', 'mdi:water', '#4FC3F7']].forEach(([k, nom, ico, c]) => {
-      const x = ge && ge[k];
+    Object.keys(EC_GE).forEach((k) => {
+      const [nom, ico, c] = EC_GE[k], x = ge && ge[k];
       let d = this._kpx[k];
       if (!x) { if (d) d.hidden = true; return; }
       if (!d || !d.isConnected) {
-        d = ceEl('div'); d.style.setProperty('--c', c);
+        d = ceEl('div'); d.style.setProperty('--c', c); d.style.cursor = 'pointer';
         d.innerHTML = '<small></small><b><ha-icon></ha-icon><span></span><em></em></b>';
         d.querySelector('small').textContent = ecT(nom); d.querySelector('ha-icon').setAttribute('icon', ico);
+        d.addEventListener('click', () => this._detail(this._geN(k)));
         box.append(d); this._kpx[k] = d;
       }
       d.hidden = false;
-      let v = x.v, u = x.u;
-      if (u === 'm³' && v < 1 && k === 'eau') { v *= 1000; u = 'L'; }
-      d.querySelector('span').textContent = ecVirg(v >= 100 ? String(Math.round(v)) : v.toFixed(1)) + ' ' + u;
+      d.querySelector('span').textContent = ecFGE(x.v, x.u, k);
       d.querySelector('em').textContent = x.c != null ? ecFC(x.c, this._E.cur) : '';
     });
+  }
+
+  // fiche gaz / eau (objet stable par ressource, pour que la fiche ouverte suive les mises à jour)
+  _geN(k) { this._gen = this._gen || {}; return this._gen[k] || (this._gen[k] = { ge: k }); }
+
+  _detailGE(n, maj) {
+    this._mode();
+    const k = n.ge, x = ecMode !== 'live' && this._E && this._E.ge && this._E.ge[k];
+    if (!x) { if (this._dsel === n) this._fermer(); return; }
+    this._dsel = n;
+    const pk = 'ge:' + ecMode + ':' + (this._ref ? this._ref.getTime() : 0);
+    if (maj && this._dPer !== pk) maj = false;
+    this._dPer = pk;
+    const d = this.$('det'), [nom, ico, c] = EC_GE[k], cur = this._E.cur;
+    if (!maj) {
+      d.innerHTML = `<button class="x" type="button" title="${ecT('Fermer')}"><ha-icon icon="mdi:close"></ha-icon></button>
+        <div class="cat"><ha-icon></ha-icon><span>${ecT('Tableau Énergie')}</span></div><h2></h2>
+        <div class="big"><small></small><div class="v"></div><div class="cost"></div><svg class="spark" preserveAspectRatio="none"></svg><div class="d sp"></div></div>
+        <div class="gem"></div>`;
+      d.querySelector('.x').addEventListener('click', () => this._fermer());
+      const st = x.m.filter((m) => m.cl === x.m[0].cl).map((m) => m.id);
+      this._barresP(st, c, false, (v) => ecFGE(v, x.u, k), () => this._dsel === n, x.U);
+    }
+    d.style.setProperty('--c', c);
+    d.style.setProperty('--hr', ceRgb(c).join(','));
+    d.querySelector('.cat ha-icon').setAttribute('icon', ico);
+    d.querySelector('h2').textContent = ecT(nom);
+    d.querySelector('.big small').textContent = ecT('Consommation') + ' · ' + (ecLang === 'de' || this._ref ? ecLibP(ecMode, this._ref) : ecLibP(ecMode).toLowerCase());
+    d.querySelector('.big .v').textContent = ecFGE(x.v, x.u, k);
+    const co = d.querySelector('.big .cost');
+    co.hidden = x.c == null;
+    const pm = x.c1 != null && x.v > 0 ? x.c1 / x.v : null;
+    if (!co.hidden) co.textContent = ecFC(x.c, cur) + (pm != null ? ' · ' + ecT('{a}/{b} en moyenne', { a: ecFC(pm, cur, pm < 0.1 ? 4 : 2), b: x.u }) : '');
+    // un compteur par ligne : sa quantité, son coût et son historique
+    const gm = d.querySelector('.gem');
+    gm.innerHTML = '';
+    x.m.forEach((m) => {
+      const r = ceEl('div', 'gm');
+      r.innerHTML = `<div><span></span><b></b></div><button class="btn hist" type="button">${ecT('Historique')}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+      r.querySelector('span').textContent = m.nom;
+      r.querySelector('b').textContent = ecFGE(m.v, m.u, k) + (m.c != null ? ' · ' + ecFC(m.c, cur) : '');
+      r.querySelector('button').addEventListener('click', () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: m.id }, bubbles: true, composed: true })));
+      gm.append(r);
+    });
+    d.classList.remove('off');
   }
 
   // ---------- rendu canvas ----------
@@ -3721,11 +3793,13 @@ class EnergyConstellationCard extends HTMLElement {
 
   // ---------- panneau de détail ----------
   _detail(n, maj) {
+    if (n && n.ge) return this._detailGE(n, maj);
     this._dsel = n;
     this._mode();
     const live = ecMode === 'live';
-    if (maj && this._dPer !== ecMode) maj = false;   // changement de période : panneau refait (courbe comprise)
-    this._dPer = ecMode;
+    const pk = ecMode + ':' + (this._ref ? this._ref.getTime() : 0);
+    if (maj && this._dPer !== pk) maj = false;   // changement de période ou de date : panneau refait (courbe comprise)
+    this._dPer = pk;
     const d = this.$('det'), S = this._S, r = n.res || {};
     const dep1 = (() => { let p = n; while (p && p.dep > 1) p = p.par; return p; })();
     const cat = n.kind === 'source' ? ecT('Sources d’énergie') : n.kind === 'centre' ? ecT('Maison') : dep1.name;
@@ -3860,9 +3934,14 @@ class EnergyConstellationCard extends HTMLElement {
 
   // énergie de la période en barres : par heure (jour), par jour (mois), par mois (année)
   async _sparkE(n) {
-    const d = this.$('det'), svg = d.querySelector('.spark'), lab = d.querySelector('.sp'), per = ecMode;
     const ids = (x) => (x.st === undefined && this._resoudre(x), x.st && x.st.length ? x.st : x.kids.filter((k) => !k.virt).flatMap(ids));
     const st = n.virt ? [] : ids(n);
+    return this._barresP(st, n.kind === 'centre' ? CE_CENTRE : n.hue, true, (x) => ecFE(x), () => this._dsel === n);
+  }
+
+  // barres de la période pour des statistiques : nrj = énergie (en Wh, sauts de compteur écartés), sinon quantité brute (gaz, eau) dans les unités U
+  async _barresP(st, col, nrj, fmt, encore, U) {
+    const d = this.$('det'), svg = d.querySelector('.spark'), lab = d.querySelector('.sp'), per = ecMode;
     svg.innerHTML = ''; lab.textContent = '';
     if (!st.length || !this._hass.callWS) { svg.style.display = 'none'; return; }
     svg.style.display = '';
@@ -3870,29 +3949,29 @@ class EnergyConstellationCard extends HTMLElement {
     const NB = per === 'day' ? 24 : per === 'month' ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() : 12;
     // l'année est lue jour par jour (et regroupée par mois) pour écarter les sauts de compteur
     const pas = per === 'day' ? 'hour' : 'day';
-    const cle = per + ':' + deb.getTime() + ':' + finP.getTime() + ':' + st.join(',');
+    const cle = (nrj ? '' : 'q:' + JSON.stringify(U) + ':') + per + ':' + deb.getTime() + ':' + finP.getTime() + ':' + st.join(',');
     let h = this._hist.get(cle);
     try {
       if (!h || Date.now() - h.t > 300000) {
-        const res = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: finP.toISOString(), statistic_ids: st, period: pas, types: ['change'], units: { energy: 'kWh' } });
+        const res = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: finP.toISOString(), statistic_ids: st, period: pas, types: ['change'], units: U || { energy: 'kWh' } });
         const vals = new Array(NB).fill(0);
         let ok = false;
         st.forEach((i) => (res[i] || []).forEach((q) => {
           const t = new Date(typeof q.start === 'number' ? q.start : Date.parse(q.start));
           const j = per === 'day' ? t.getHours() : per === 'month' ? t.getDate() - 1 : t.getMonth();
-          if (j >= 0 && j < NB && q.change != null) { ok = true; if (q.change >= 0 && q.change <= EC_SAUT[pas]) vals[j] += q.change * 1000; }
+          if (j >= 0 && j < NB && q.change != null) { ok = true; if (q.change >= 0 && (!nrj || q.change <= EC_SAUT[pas])) vals[j] += q.change * (nrj ? 1000 : 1); }
         }));
         h = { t: Date.now(), vals: ok ? vals : null };
         this._hist.set(cle, h);
       }
     } catch (e) { h = { t: Date.now(), vals: null }; }
-    if (this._dsel !== n || ecMode !== per) return;
+    if (!encore() || ecMode !== per) return;
     if (!h.vals) { svg.style.display = 'none'; return; }
-    const vals = h.vals, mx = Math.max(...vals, 1), col = n.kind === 'centre' ? CE_CENTRE : n.hue, cur = ref ? NB : per === 'day' ? now.getHours() : per === 'month' ? now.getDate() - 1 : now.getMonth();
+    const vals = h.vals, mx = Math.max(...vals, nrj ? 1 : 1e-9), cur = ref ? NB : per === 'day' ? now.getHours() : per === 'month' ? now.getDate() - 1 : now.getMonth();
     const bw = 288 / NB;
     svg.setAttribute('viewBox', `0 0 288 48`);
     svg.innerHTML = vals.map((x, i) => { const hh = x > 0 ? Math.max(1.5, x / mx * 44) : 1; return `<rect x="${(i * bw + bw * 0.12).toFixed(2)}" y="${48 - hh}" width="${(bw * 0.76).toFixed(2)}" height="${hh}" rx="1.5" fill="${col}" opacity="${i === cur ? 1 : i > cur ? 0.15 : 0.55}"/>`; }).join('');
-    lab.textContent = ecT({ day: 'Par heure · max ', month: 'Par jour · max ', year: 'Par mois · max ' }[per]) + ecFE(mx);
+    lab.textContent = ecT({ day: 'Par heure · max ', month: 'Par jour · max ', year: 'Par mois · max ' }[per]) + fmt(mx);
   }
 }
 
@@ -3942,4 +4021,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.12.0-beta.2 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.12.0-beta.3 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

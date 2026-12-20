@@ -10,14 +10,14 @@ Each section is a short summary of what changed. It is also used as the text of 
 - **Réserve de la batterie** (`reserve`, en %) : à ce niveau, la batterie affiche « réserve atteinte » au lieu de « au repos ».
 - **Solaire bridé** (`no_export: true`, « Injection interdite ») : batterie pleine et pas d'export, la pastille « bridé » apparaît sur le solaire — le bon moment pour lancer un appareil.
 - **Prévision solaire** : en vue Jour, « 3,2 kWh prévus » sur le solaire, si une prévision est configurée dans le tableau Énergie (Forecast.Solar, Solcast…).
-- **Gaz et eau** : s'ils sont dans le tableau Énergie, ils rejoignent la barre du bas en vues Jour, Mois et Année, avec leur coût.
+- **Gaz et eau** : s'ils sont dans le tableau Énergie, ils rejoignent la barre du bas en vues Jour, Mois et Année, avec leur coût. Un clic sur leur tuile ouvre leur fiche : quantité et coût de la période, prix moyen, barres par heure (ou par jour), et une ligne par compteur avec son bouton Historique.
 - **Choisir le jour** : en vues Jour, Mois et Année, les flèches ‹ › remontent dans le temps (hier, le mois dernier…) et le calendrier de la vue Jour ouvre n’importe quel jour passé. « Direct » revient au présent.
 
 🇬🇧
 - **Battery reserve** (`reserve`, in %): at this level, the battery shows "reserve reached" instead of "idle".
 - **Throttled solar** (`no_export: true`, "Export not allowed"): battery full and no export, a "throttled" chip appears on the solar — a good time to start an appliance.
 - **Solar forecast**: in the Day view, "3.2 kWh forecast" on the solar, if a forecast is set up in the Energy dashboard (Forecast.Solar, Solcast…).
-- **Gas and water**: if they are in the Energy dashboard, they join the bottom bar in the Day, Month and Year views, with their cost.
+- **Gas and water**: if they are in the Energy dashboard, they join the bottom bar in the Day, Month and Year views, with their cost. Click their tile to open their sheet: amount and cost of the period, average price, bars per hour (or per day), and one row per meter with its History button.
 - **Pick the day**: in the Day, Month and Year views, the ‹ › arrows go back in time (yesterday, last month…) and the calendar in the Day view opens any past day. "Live" brings you back to now.
 
 ## 1.11.0 — Batteries tout-en-un · All-in-one batteries

@@ -301,7 +301,7 @@ Cliquez sur **Enregistrer** en bas de l'éditeur de Home Assistant. C'est Home A
 ## 5. Utiliser la constellation
 
 - **Direct · Jour · Mois · Année** : passez de la puissance du moment à l'énergie et au coût de la période.
-  En vue **Jour**, le solaire affiche la production prévue si une prévision (Forecast.Solar, Solcast…) est configurée dans le tableau Énergie. Le **gaz** et l'**eau** du tableau Énergie s'ajoutent à la barre du bas (quantité et coût), en vues Jour, Mois et Année.
+  En vue **Jour**, le solaire affiche la production prévue si une prévision (Forecast.Solar, Solcast…) est configurée dans le tableau Énergie. Le **gaz** et l'**eau** du tableau Énergie s'ajoutent à la barre du bas (quantité et coût), en vues Jour, Mois et Année. Les flèches **‹ ›** passent au jour (mois, année) précédent ou suivant, et le **calendrier** de la vue Jour ouvre n’importe quel jour passé.
 - **Se déplacer** : faites glisser le fond. **Zoomer** : molette ou pincement, ou les boutons **− / +**. **⛶** recadre tout.
 - **Cliquer sur une orbe** qui a des enfants : la caméra s'y envole, ses circuits s'alignent en cartes et les appareils de la carte choisie se déploient en éventail. Cliquez sur une autre carte pour changer d'éventail, sur un appareil pour voir son détail.
 - **Panneau de détail** : puissance en direct, part de la consommation de la maison, les 6 dernières heures, nombre d'appareils en aval et combien sont en marche. **Historique** ouvre l'historique Home Assistant du capteur.

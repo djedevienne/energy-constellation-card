@@ -381,7 +381,7 @@ Everything the editor does is plain YAML. You can also write it by hand (**✏�
 | `label` | `percent` type: word shown before the value |
 | `value` | `text` type: the text |
 | `note` | Free text, shown in the detail panel |
-| `control` | Switch in the detail panel to turn the device on / off: an entity (`switch.…`, `light.…`, `input_boolean.…`, `fan.…`, `climate.…`); for `switch` / `climate` types, `control: true` uses their own entity. Off by default |
+| `control` | Switch in the detail panel to turn the device on / off: an entity (`switch.…`, `light.…`, `input_boolean.…`, `fan.…`, `climate.…`); `control: true` uses the entity of `switch` / `climate` types, or the switch of the smart plug that carries the power sensor (same device). Off by default |
 | `confirm` | With `control`: `true` asks for a second tap to confirm (e.g. freezer) |
 | `children` | The nodes below |
 | `offset` | Position chosen with the mouse: `[dx, dy]`, shift from the automatic place (children follow) |

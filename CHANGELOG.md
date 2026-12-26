@@ -12,7 +12,7 @@ Each section is a short summary of what changed. It is also used as the text of 
 - **Prévision solaire** : en vue Jour, « 3,2 kWh prévus » sur le solaire, si une prévision est configurée dans le tableau Énergie (Forecast.Solar, Solcast…).
 - **Gaz et eau** : s'ils sont dans le tableau Énergie, ils rejoignent la barre du bas en vues Jour, Mois et Année, avec leur coût. Un clic sur leur tuile ouvre leur fiche : quantité et coût de la période, prix moyen, barres par heure (ou par jour), et une ligne par compteur avec son bouton Historique.
 - **Choisir le jour** : en vues Jour, Mois et Année, les flèches ‹ › remontent dans le temps (hier, le mois dernier…) et le calendrier de la vue Jour ouvre n’importe quel jour passé. « Direct » revient au présent.
-- **Allumer / éteindre depuis la fiche** (`control`, facultatif) : un interrupteur dans la fiche de l’appareil, pour une entité `switch`, `light`, `input_boolean`… (`control: true` pour un nœud interrupteur). Avec `confirm: true`, il faut toucher deux fois — pour ne pas couper un congélateur par erreur. Désactivé par défaut. Idée de Laurent, merci !
+- **Allumer / éteindre depuis la fiche** (`control`, facultatif) : un interrupteur dans la fiche de l’appareil, pour une entité `switch`, `light`, `input_boolean`… (`control: true` pour un nœud interrupteur, ou pour une prise connectée : son interrupteur est retrouvé tout seul, l’éditeur propose alors une simple case). Avec `confirm: true`, il faut toucher deux fois — pour ne pas couper un congélateur par erreur. Désactivé par défaut. Idée de Laurent, merci !
 
 🇬🇧
 - **Battery reserve** (`reserve`, in %): at this level, the battery shows "reserve reached" instead of "idle".
@@ -20,7 +20,7 @@ Each section is a short summary of what changed. It is also used as the text of 
 - **Solar forecast**: in the Day view, "3.2 kWh forecast" on the solar, if a forecast is set up in the Energy dashboard (Forecast.Solar, Solcast…).
 - **Gas and water**: if they are in the Energy dashboard, they join the bottom bar in the Day, Month and Year views, with their cost. Click their tile to open their sheet: amount and cost of the period, average price, bars per hour (or per day), and one row per meter with its History button.
 - **Pick the day**: in the Day, Month and Year views, the ‹ › arrows go back in time (yesterday, last month…) and the calendar in the Day view opens any past day. "Live" brings you back to now.
-- **Turn on / off from the detail panel** (`control`, optional): a switch in the device panel, for a `switch`, `light`, `input_boolean`… entity (`control: true` for a switch node). With `confirm: true` it takes two taps — so you never cut a freezer by mistake. Off by default. Idea from Laurent, thanks!
+- **Turn on / off from the detail panel** (`control`, optional): a switch in the device panel, for a `switch`, `light`, `input_boolean`… entity (`control: true` for a switch node, or for a smart plug: its switch is found automatically and the editor just shows a checkbox). With `confirm: true` it takes two taps — so you never cut a freezer by mistake. Off by default. Idea from Laurent, thanks!
 
 ## 1.11.0 — Batteries tout-en-un · All-in-one batteries
 

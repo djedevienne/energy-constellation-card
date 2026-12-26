@@ -381,7 +381,7 @@ Tout ce que fait l'éditeur est du YAML ordinaire. Vous pouvez aussi l'écrire �
 | `label` | Type `percent` : mot affiché avant la valeur |
 | `value` | Type `text` : le texte |
 | `note` | Texte libre, affiché dans le panneau de détail |
-| `control` | Interrupteur dans la fiche pour allumer / éteindre l’appareil : une entité (`switch.…`, `light.…`, `input_boolean.…`, `fan.…`, `climate.…`) ; pour les types `switch` / `climate`, `control: true` reprend leur entité. Désactivé par défaut |
+| `control` | Interrupteur dans la fiche pour allumer / éteindre l’appareil : une entité (`switch.…`, `light.…`, `input_boolean.…`, `fan.…`, `climate.…`) ; `control: true` reprend l’entité des types `switch` / `climate`, ou l’interrupteur de la prise connectée qui porte le capteur de puissance (même appareil). Désactivé par défaut |
 | `confirm` | Avec `control` : `true` demande une deuxième touche pour confirmer (ex. congélateur) |
 | `children` | Les nœuds en dessous |
 | `offset` | Position choisie à la souris : `[dx, dy]`, décalage par rapport à la place automatique (les enfants suivent) |

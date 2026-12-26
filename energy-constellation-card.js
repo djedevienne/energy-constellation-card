@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.12.0-beta.4
+ * Documentation: README.md · Version: 1.12.0-beta.5
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -1509,13 +1509,13 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .det .ctl{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);transition:background .2s,border-color .2s}
 .det .ctl ha-icon{--mdc-icon-size:22px;color:var(--muted)}
 .det .ctl span{flex:1;min-width:0;text-align:left;font-size:14px;font-weight:600;color:var(--ink)}
-.det .ctl.on{border-color:rgba(255,193,7,.55);background:rgba(255,193,7,.09)}
-.det .ctl.on ha-icon{color:#FFC107}
+.det .ctl.on{border-color:rgba(var(--hr),.5);background:rgba(var(--hr),.1)}
+.det .ctl.on ha-icon{color:var(--c)}
 .det .ctl.att{border-color:rgba(255,143,143,.7);background:rgba(255,120,120,.1)}
 .det .ctl.att span{color:#ffb4b4;font-weight:500;font-size:13px}
 .tg{position:relative;width:46px;height:26px;border-radius:13px;border:0;background:rgba(255,255,255,.18);cursor:pointer;padding:0;flex:none;transition:background .2s}
 .tg i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.ctl.on .tg{background:#FFC107}
+.ctl.on .tg{background:var(--c)}
 .ctl.on .tg i{left:23px}
 .tg:disabled{opacity:.35;cursor:default}
 .btn:hover{background:rgba(255,255,255,.1)}
@@ -4093,4 +4093,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.12.0-beta.4 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.12.0-beta.5 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

@@ -210,7 +210,7 @@ En haut de la carte, les boutons **Direct · Jour · Mois · Année** font passe
 
 - chaque orbe grossit selon ce qu'elle a consommé depuis minuit, le 1er du mois ou le 1er janvier ;
 - les étiquettes montrent *« 12,4 kWh · 2,61 € »* et la part de la maison ;
-- le panneau de détail ajoute le prix moyen du kWh et des barres **par heure**, **par jour** ou **par mois**.
+- le panneau de détail ajoute le prix moyen du kWh et des barres **par heure**, **par jour** ou **par mois** ; pour le réseau et la batterie, l’export et la charge passent sous le zéro, dans leur couleur.
 
 **Rien à configurer dans la plupart des cas.** La carte trouve toute seule le compteur d'énergie (kWh) de chaque capteur de puissance : d'abord dans le **tableau Énergie de Home Assistant**, sinon parmi les capteurs du **même appareil** (une prise Shelly ou Tuya a les deux). Le réseau, le solaire et la batterie sont repris du tableau Énergie. Un circuit sans compteur additionne les compteurs de ses appareils, et la maison vaut le bilan *réseau − export + solaire ± batterie*.
 
@@ -304,7 +304,7 @@ Cliquez sur **Enregistrer** en bas de l'éditeur de Home Assistant. C'est Home A
   En vue **Jour**, le solaire affiche la production prévue si une prévision (Forecast.Solar, Solcast…) est configurée dans le tableau Énergie. Le **gaz** et l'**eau** du tableau Énergie s'ajoutent à la barre du bas (quantité et coût), en vues Jour, Mois et Année ; un clic sur leur tuile ouvre leur fiche (barres par heure, détail par compteur, historique). Les flèches **‹ ›** passent au jour (mois, année) précédent ou suivant, et le **calendrier** de la vue Jour ouvre n’importe quel jour passé.
 - **Se déplacer** : faites glisser le fond. **Zoomer** : molette ou pincement, ou les boutons **− / +**. **⛶** recadre tout.
 - **Cliquer sur une orbe** qui a des enfants : la caméra s'y envole, ses circuits s'alignent en cartes et les appareils de la carte choisie se déploient en éventail. Cliquez sur une autre carte pour changer d'éventail, sur un appareil pour voir son détail.
-- **Panneau de détail** : puissance en direct, part de la consommation de la maison, les 6 dernières heures, nombre d'appareils en aval et combien sont en marche. **Historique** ouvre l'historique Home Assistant du capteur.
+- **Panneau de détail** : puissance en direct, part de la consommation de la maison, les 6 dernières heures (pour le réseau, l’export passe sous le zéro), nombre d'appareils en aval et combien sont en marche. **Historique** ouvre l'historique Home Assistant du capteur.
 - **Revenir** : le fil d'Ariane en haut à gauche, ou la touche **Échap**.
 - La barre du bas montre toujours la maison, le réseau, le solaire et la batterie d'un coup d'œil.
 

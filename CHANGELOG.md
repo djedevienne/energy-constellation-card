@@ -2,6 +2,11 @@
 
 Each section is a short summary of what changed. It is also used as the text of the GitHub release.
 
+## 1.13.0 — L'export sous le zéro · Export below zero
+
+- 🇫🇷 Dans la fiche du **réseau**, l'export passe **sous le zéro**, dans sa couleur : en direct (6 dernières heures) comme en vues Jour, Mois et Année, où chaque créneau montre l'import au-dessus et l'export en dessous. La fiche de la **batterie** fait de même : décharge au-dessus, charge en dessous. Sans export, rien ne change.
+- 🇬🇧 In the **grid** detail panel, export now goes **below zero**, in its own colour: live (last 6 hours) as well as in the Day, Month and Year views, where each slot shows import above and export below. The **battery** panel does the same: discharge above, charge below. Without export, nothing changes.
+
 ## 1.12.0 — Réserve, bridage, prévision, gaz et eau, choix du jour, commande · Reserve, throttling, forecast, gas and water, day picker, control
 
 🙏 Merci à @lbtairphotovideo-star pour ces idées · Thanks to @lbtairphotovideo-star for these ideas!

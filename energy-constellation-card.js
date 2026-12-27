@@ -4,7 +4,7 @@
  * feeding it with light beams, your circuits as glowing orbs and every device orbiting around them.
  * Click an orb to zoom in: its circuits become glass cards, their devices fan out, details on the right.
  * Built-in visual editor (pencil button, admins only). No dependencies. MIT licence.
- * Documentation: README.md · Version: 1.12.0
+ * Documentation: README.md · Version: 1.13.0-beta.1
  *
  * Minimal configuration:
  *   type: custom:energy-constellation-card
@@ -4006,22 +4006,48 @@ class EnergyConstellationCard extends HTMLElement {
     } catch (e) { h = { t: Date.now(), vals: null }; }
     if (this._dsel !== n) return;
     if (!h.vals) { svg.style.display = 'none'; return; }
-    const vals = h.vals.map((x) => Math.abs(x)), mx = Math.max(...vals, 1), NB = vals.length, col = n.kind === 'centre' ? CE_CENTRE : n.hue;
+    const NB = h.vals.length, col = n.kind === 'centre' ? CE_CENTRE : n.hue, op = (i) => i === NB - 1 ? 1 : (0.25 + 0.5 * i / NB).toFixed(2);
+    // réseau : l'export passe sous le zéro, dans sa couleur
+    if (n.k === 'net') {
+      const sv = h.vals.map((x) => n.inv ? -x : x);
+      if (sv.some((x) => x < -5)) {
+        const m = this._barres2(svg, sv.map((x) => Math.max(0, x)), sv.map((x) => Math.max(0, -x)), NB * 6, 6, 4, 0.5, n.hue0 || col, n.hue2 || CE_EXPORT, op);
+        lab.textContent = ecT('6 dernières heures · max ') + (m.p > 5 ? ecT('import') + ' ' + this._S.fW(m.p) + ' · ' : '') + ecT('export') + ' ' + this._S.fW(m.n);
+        return;
+      }
+    }
+    const vals = h.vals.map((x) => Math.abs(x)), mx = Math.max(...vals, 1);
     svg.setAttribute('viewBox', `0 0 ${NB * 6} 48`);
-    svg.innerHTML = vals.map((x, i) => { const hh = Math.max(1.5, x / mx * 44); return `<rect x="${i * 6 + 0.5}" y="${48 - hh}" width="4" height="${hh}" rx="1.5" fill="${col}" opacity="${i === NB - 1 ? 1 : (0.25 + 0.5 * i / NB).toFixed(2)}"/>`; }).join('');
+    svg.innerHTML = vals.map((x, i) => { const hh = Math.max(1.5, x / mx * 44); return `<rect x="${i * 6 + 0.5}" y="${48 - hh}" width="4" height="${hh}" rx="1.5" fill="${col}" opacity="${op(i)}"/>`; }).join('');
     const unite = n.k === 'batt' ? (x) => Math.round(x) + ' %' : n.k === 'temp' ? (x) => x.toFixed(1).replace('.', ',') + ' °C' : (x) => this._S.fW(x);
     lab.textContent = ecT('6 dernières heures · max ') + unite(mx);
+  }
+
+  // barres de part et d'autre d'un zéro : pos au-dessus (col), neg en dessous (col2), les deux dans le même créneau ; le zéro se place selon les deux maxima
+  _barres2(svg, pos, neg, W, pas, larg, x0, col, col2, op) {
+    const p = Math.max(...pos, 0), m = Math.max(...neg, 0), t = (p + m) || 1;
+    const z = 2 + 44 * p / t;   // hauteur du zéro (viewBox de 48)
+    const r = (i, h, y, c) => `<rect x="${(x0 + i * pas).toFixed(2)}" y="${y.toFixed(2)}" width="${larg.toFixed(2)}" height="${h.toFixed(2)}" rx="1.5" fill="${c}" opacity="${op(i)}"/>`;
+    svg.setAttribute('viewBox', `0 0 ${W} 48`);
+    svg.innerHTML = `<rect x="0" y="${(z - 0.25).toFixed(2)}" width="${W}" height="0.5" fill="currentColor" opacity="0.3"/>` + pos.map((x, i) => {
+      const hp = x > 1e-9 ? Math.max(1.5, x / p * (z - 2)) : 0, hn = neg[i] > 1e-9 ? Math.max(1.5, neg[i] / m * (46 - z)) : 0;
+      return (hp ? r(i, hp, z - hp, col) : '') + (hn ? r(i, hn, z, col2) : '');
+    }).join('');
+    return { p, n: m };
   }
 
   // énergie de la période en barres : par heure (jour), par jour (mois), par mois (année)
   async _sparkE(n) {
     const ids = (x) => (x.st === undefined && this._resoudre(x), x.st && x.st.length ? x.st : x.kids.filter((k) => !k.virt).flatMap(ids));
     const st = n.virt ? [] : ids(n);
-    return this._barresP(st, n.kind === 'centre' ? CE_CENTRE : n.hue, true, (x) => ecFE(x), () => this._dsel === n);
+    // réseau / batterie : l'export (la charge) passe sous le zéro, dans sa couleur
+    const bi = n.kind === 'source' && (n.k === 'net' || n.k === 'batt') && n.st2 && n.st2.length;
+    return this._barresP(st, bi ? n.hue0 : n.kind === 'centre' ? CE_CENTRE : n.hue, true, (x) => ecFE(x), () => this._dsel === n, undefined,
+      bi ? { st: n.st2, col: n.hue2, l1: ecT(n.k === 'net' ? 'import' : 'décharge'), l2: ecT(n.k === 'net' ? 'export' : 'charge') } : null);
   }
 
   // barres de la période pour des statistiques : nrj = énergie (en Wh, sauts de compteur écartés), sinon quantité brute (gaz, eau) dans les unités U
-  async _barresP(st, col, nrj, fmt, encore, U) {
+  async _barresP(st, col, nrj, fmt, encore, U, neg) {
     const d = this.$('det'), svg = d.querySelector('.spark'), lab = d.querySelector('.sp'), per = ecMode;
     svg.innerHTML = ''; lab.textContent = '';
     if (!st.length || !this._hass.callWS) { svg.style.display = 'none'; return; }
@@ -4030,29 +4056,37 @@ class EnergyConstellationCard extends HTMLElement {
     const NB = per === 'day' ? 24 : per === 'month' ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() : 12;
     // l'année est lue jour par jour (et regroupée par mois) pour écarter les sauts de compteur
     const pas = per === 'day' ? 'hour' : 'day';
-    const cle = (nrj ? '' : 'q:' + JSON.stringify(U) + ':') + per + ':' + deb.getTime() + ':' + finP.getTime() + ':' + st.join(',');
+    const st2 = neg ? neg.st.filter((i) => !st.includes(i)) : [];
+    const cle = (nrj ? '' : 'q:' + JSON.stringify(U) + ':') + per + ':' + deb.getTime() + ':' + finP.getTime() + ':' + st.join(',') + (st2.length ? '|' + st2.join(',') : '');
     let h = this._hist.get(cle);
     try {
       if (!h || Date.now() - h.t > 300000) {
-        const res = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: finP.toISOString(), statistic_ids: st, period: pas, types: ['change'], units: U || { energy: 'kWh' } });
-        const vals = new Array(NB).fill(0);
+        const res = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: deb.toISOString(), end_time: finP.toISOString(), statistic_ids: st.concat(st2), period: pas, types: ['change'], units: U || { energy: 'kWh' } });
+        const vals = new Array(NB).fill(0), vals2 = new Array(NB).fill(0);
         let ok = false;
-        st.forEach((i) => (res[i] || []).forEach((q) => {
+        st.concat(st2).forEach((i) => (res[i] || []).forEach((q) => {
           const t = new Date(typeof q.start === 'number' ? q.start : Date.parse(q.start));
           const j = per === 'day' ? t.getHours() : per === 'month' ? t.getDate() - 1 : t.getMonth();
-          if (j >= 0 && j < NB && q.change != null) { ok = true; if (q.change >= 0 && (!nrj || q.change <= EC_SAUT[pas])) vals[j] += q.change * (nrj ? 1000 : 1); }
+          if (j >= 0 && j < NB && q.change != null) { ok = true; if (q.change >= 0 && (!nrj || q.change <= EC_SAUT[pas])) (st2.includes(i) ? vals2 : vals)[j] += q.change * (nrj ? 1000 : 1); }
         }));
-        h = { t: Date.now(), vals: ok ? vals : null };
+        h = { t: Date.now(), vals: ok ? vals : null, vals2 };
         this._hist.set(cle, h);
       }
     } catch (e) { h = { t: Date.now(), vals: null }; }
     if (!encore() || ecMode !== per) return;
     if (!h.vals) { svg.style.display = 'none'; return; }
-    const vals = h.vals, mx = Math.max(...vals, nrj ? 1 : 1e-9), cur = ref ? NB : per === 'day' ? now.getHours() : per === 'month' ? now.getDate() - 1 : now.getMonth();
-    const bw = 288 / NB;
+    const cur = ref ? NB : per === 'day' ? now.getHours() : per === 'month' ? now.getDate() - 1 : now.getMonth();
+    const bw = 288 / NB, op = (i) => i === cur ? 1 : i > cur ? 0.15 : 0.55;
+    const tete = ecT({ day: 'Par heure · max ', month: 'Par jour · max ', year: 'Par mois · max ' }[per]);
+    if (st2.length && h.vals2 && h.vals2.some((x) => x > 0)) {
+      const m = this._barres2(svg, h.vals, h.vals2, 288, bw, bw * 0.76, bw * 0.12, col, neg.col, op);
+      lab.textContent = tete + (m.p > 0 ? neg.l1 + ' ' + fmt(m.p) + ' · ' : '') + neg.l2 + ' ' + fmt(m.n);
+      return;
+    }
+    const vals = h.vals, mx = Math.max(...vals, nrj ? 1 : 1e-9);
     svg.setAttribute('viewBox', `0 0 288 48`);
-    svg.innerHTML = vals.map((x, i) => { const hh = x > 0 ? Math.max(1.5, x / mx * 44) : 1; return `<rect x="${(i * bw + bw * 0.12).toFixed(2)}" y="${48 - hh}" width="${(bw * 0.76).toFixed(2)}" height="${hh}" rx="1.5" fill="${col}" opacity="${i === cur ? 1 : i > cur ? 0.15 : 0.55}"/>`; }).join('');
-    lab.textContent = ecT({ day: 'Par heure · max ', month: 'Par jour · max ', year: 'Par mois · max ' }[per]) + fmt(mx);
+    svg.innerHTML = vals.map((x, i) => { const hh = x > 0 ? Math.max(1.5, x / mx * 44) : 1; return `<rect x="${(i * bw + bw * 0.12).toFixed(2)}" y="${48 - hh}" width="${(bw * 0.76).toFixed(2)}" height="${hh}" rx="1.5" fill="${col}" opacity="${op(i)}"/>`; }).join('');
+    lab.textContent = tete + fmt(mx);
   }
 }
 
@@ -4102,4 +4136,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === 'energy-constellation-card')) {
   window.customCards.push({ type: 'energy-constellation-card', name: 'Energy Constellation', description: 'Your home’s power as an animated constellation, with zoom on every circuit and a built-in visual editor', preview: false, documentationURL: 'https://github.com/djedevienne/energy-constellation-card' });
 }
-console.info('%c ENERGY-CONSTELLATION-CARD %c 1.12.0 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');
+console.info('%c ENERGY-CONSTELLATION-CARD %c 1.13.0-beta.1 ', 'color:#2a2008;background:#E9C27A;font-weight:700', 'color:#E9C27A;background:#0c1819');

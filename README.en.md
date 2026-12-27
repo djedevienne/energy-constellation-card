@@ -210,7 +210,7 @@ At the top of the card, the **Live · Day · Month · Year** buttons switch the 
 
 - each orb grows with what it used since midnight, the 1st of the month or 1 January;
 - labels show *"12.4 kWh · €2.61"* and the share of the home;
-- the detail panel adds the average price per kWh and bars **per hour**, **per day** or **per month**.
+- the detail panel adds the average price per kWh and bars **per hour**, **per day** or **per month**; for the grid and the battery, export and charging go below zero, in their own colour.
 
 **Nothing to set up in most cases.** The card finds the energy meter (kWh) of each power sensor by itself: first in the **Home Assistant Energy dashboard**, otherwise among the sensors of the **same device** (a Shelly or Tuya plug has both). Grid, solar and battery come from the Energy dashboard. A circuit without a meter adds up its devices' meters, and the home is the balance *grid − export + solar ± battery*.
 
@@ -304,7 +304,7 @@ Click **Save** at the bottom of the Home Assistant editor. Home Assistant saves 
   In the **Day** view, the solar shows the forecast production if a forecast (Forecast.Solar, Solcast…) is set up in the Energy dashboard. **Gas** and **water** from the Energy dashboard join the bottom bar (amount and cost), in the Day, Month and Year views; click their tile to open their sheet (bars per hour, per-meter details, history). The **‹ ›** arrows step to the previous or next day (month, year), and the **calendar** in the Day view opens any past day.
 - **Pan**: drag the background. **Zoom**: mouse wheel or pinch, or the **− / +** buttons. **⛶** fits everything back on screen.
 - **Click an orb** with children: the camera flies to it, its circuits line up as cards and the devices of the selected card fan out. Click another card to switch fans, a device to see its details.
-- **Detail panel**: live power, share of the home consumption, the last 6 hours, number of devices downstream and how many are running. **History** opens the Home Assistant history of the sensor.
+- **Detail panel**: live power, share of the home consumption, the last 6 hours (for the grid, export goes below zero), number of devices downstream and how many are running. **History** opens the Home Assistant history of the sensor.
 - **Go back**: the breadcrumb at the top left, or the **Escape** key.
 - The bar at the bottom always shows the home, grid, solar and battery at a glance.
 
